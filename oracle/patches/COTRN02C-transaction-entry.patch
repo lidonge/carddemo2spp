@@ -1,0 +1,334 @@
+--- COTRN02C.cbl
++++ COTRN02C.cbl
+@@ -28,0 +29,11 @@
++       INPUT-OUTPUT SECTION.
++       FILE-CONTROL.
++           SELECT XREF-INDEX ASSIGN TO XREFFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-CARD
++               ALTERNATE RECORD KEY INDEX-ACCOUNT
++               FILE STATUS XREF-STATUS.
++           SELECT TRAN-INDEX ASSIGN TO TRANFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-TRAN-ID FILE STATUS TRAN-STATUS.
++
+@@ -29,0 +41,11 @@
++       FILE SECTION.
++       FD XREF-INDEX.
++       01 INDEX-XREF.
++           05 INDEX-CARD PIC X(16).
++           05 FILLER PIC X(9).
++           05 INDEX-ACCOUNT PIC 9(11).
++           05 FILLER PIC X(14).
++       FD TRAN-INDEX.
++       01 INDEX-TRAN.
++           05 INDEX-TRAN-ID PIC X(16).
++           05 FILLER PIC X(334).
+@@ -92,2 +114,5 @@
+-       COPY DFHAID.
+-       COPY DFHBMSCA.
++       01 DFHGREEN PIC X VALUE X'F4'.
++       01 XREF-STATUS PIC XX.
++       01 TRAN-STATUS PIC XX.
++       01 ORACLE-ACTION PIC X(8).
++       01 ORACLE-ADDED-ID PIC X(16) VALUE SPACES.
+@@ -98,5 +122,0 @@
+-       LINKAGE SECTION.
+-       01  DFHCOMMAREA.
+-         05  LK-COMMAREA                           PIC X(01)
+-             OCCURS 1 TO 32767 TIMES DEPENDING ON EIBCALEN.
+-
+@@ -108,10 +128,24 @@
+-
+-           SET ERR-FLG-OFF     TO TRUE
+-           SET USR-MODIFIED-NO TO TRUE
+-
+-           MOVE SPACES TO WS-MESSAGE
+-                          ERRMSGO OF COTRN2AO
+-
+-           IF EIBCALEN = 0
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-               PERFORM RETURN-TO-PREV-SCREEN
++           ACCEPT ORACLE-ACTION FROM ARGUMENT-VALUE
++           ACCEPT ACTIDINI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT CARDNINI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TTYPCDI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TCATCDI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TRNSRCI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TDESCI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TRNAMTI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TORIGDTI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT TPROCDTI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT MIDI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT MNAMEI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT MCITYI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT MZIPI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT CONFIRMI OF COTRN2AI FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-USER-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CUST-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-ACCT-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CARD-NUM FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT02-TRN-SELECTED FROM ARGUMENT-VALUE
++           OPEN INPUT XREF-INDEX
++           OPEN I-O TRAN-INDEX
++           IF ORACLE-ACTION = 'COPY'
++               PERFORM COPY-LAST-TRAN-DATA
+@@ -119,35 +153 @@
+-               MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA
+-               IF NOT CDEMO-PGM-REENTER
+-                   SET CDEMO-PGM-REENTER    TO TRUE
+-                   MOVE LOW-VALUES          TO COTRN2AO
+-                   MOVE -1       TO ACTIDINL OF COTRN2AI
+-                   IF CDEMO-CT02-TRN-SELECTED NOT =
+-                                              SPACES AND LOW-VALUES
+-                       MOVE CDEMO-CT02-TRN-SELECTED TO
+-                            CARDNINI OF COTRN2AI
+-                       PERFORM PROCESS-ENTER-KEY
+-                   END-IF
+-                   PERFORM SEND-TRNADD-SCREEN
+-               ELSE
+-                   PERFORM RECEIVE-TRNADD-SCREEN
+-                   EVALUATE EIBAID
+-                       WHEN DFHENTER
+-                           PERFORM PROCESS-ENTER-KEY
+-                       WHEN DFHPF3
+-                           IF CDEMO-FROM-PROGRAM = SPACES OR LOW-VALUES
+-                               MOVE 'COMEN01C' TO CDEMO-TO-PROGRAM
+-                           ELSE
+-                               MOVE CDEMO-FROM-PROGRAM TO
+-                               CDEMO-TO-PROGRAM
+-                           END-IF
+-                           PERFORM RETURN-TO-PREV-SCREEN
+-                       WHEN DFHPF4
+-                           PERFORM CLEAR-CURRENT-SCREEN
+-                       WHEN DFHPF5
+-                           PERFORM COPY-LAST-TRAN-DATA
+-                       WHEN OTHER
+-                           MOVE 'Y'                       TO WS-ERR-FLG
+-                           MOVE CCDA-MSG-INVALID-KEY      TO WS-MESSAGE
+-                           PERFORM SEND-TRNADD-SCREEN
+-                   END-EVALUATE
+-               END-IF
++               PERFORM PROCESS-ENTER-KEY
+@@ -155,5 +155 @@
+-
+-           EXEC CICS RETURN
+-                     TRANSID (WS-TRANID)
+-                     COMMAREA (CARDDEMO-COMMAREA)
+-           END-EXEC.
++           PERFORM SEND-TRNADD-SCREEN.
+@@ -500,13 +495,0 @@
+-       RETURN-TO-PREV-SCREEN.
+-
+-           IF CDEMO-TO-PROGRAM = LOW-VALUES OR SPACES
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-           END-IF
+-           MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+-           MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+-           MOVE ZEROS        TO CDEMO-PGM-CONTEXT
+-           EXEC CICS
+-               XCTL PROGRAM(CDEMO-TO-PROGRAM)
+-               COMMAREA(CARDDEMO-COMMAREA)
+-           END-EXEC.
+-
+@@ -518,17 +501,21 @@
+-           PERFORM POPULATE-HEADER-INFO
+-
+-           MOVE WS-MESSAGE TO ERRMSGO OF COTRN2AO
+-
+-           EXEC CICS SEND
+-                     MAP('COTRN2A')
+-                     MAPSET('COTRN02')
+-                     FROM(COTRN2AO)
+-                     ERASE
+-                     CURSOR
+-           END-EXEC.
+-
+-           EXEC CICS RETURN
+-                     TRANSID (WS-TRANID)
+-                     COMMAREA (CARDDEMO-COMMAREA)
+-      *              LENGTH(LENGTH OF CARDDEMO-COMMAREA)
+-           END-EXEC.
++           DISPLAY 'RESPONSE=' WS-MESSAGE ORACLE-ADDED-ID
++                   ACTIDINI OF COTRN2AI
++                   CARDNINI OF COTRN2AI
++                   TTYPCDI OF COTRN2AI
++                   TCATCDI OF COTRN2AI
++                   TRNSRCI OF COTRN2AI
++                   TDESCI OF COTRN2AI
++                   TRNAMTI OF COTRN2AI
++                   TORIGDTI OF COTRN2AI
++                   TPROCDTI OF COTRN2AI
++                   MIDI OF COTRN2AI
++                   MNAMEI OF COTRN2AI
++                   MCITYI OF COTRN2AI
++                   MZIPI OF COTRN2AI
++                   CONFIRMI OF COTRN2AI
++           DISPLAY 'COMMAREA=' CDEMO-USER-ID CDEMO-CUST-ID
++                   CDEMO-ACCT-ID CDEMO-CARD-NUM
++                   CDEMO-CT02-TRN-SELECTED
++           CLOSE XREF-INDEX TRAN-INDEX
++           MOVE 0 TO RETURN-CODE
++           STOP RUN.
+@@ -539,10 +525,0 @@
+-       RECEIVE-TRNADD-SCREEN.
+-
+-           EXEC CICS RECEIVE
+-                     MAP('COTRN2A')
+-                     MAPSET('COTRN02')
+-                     INTO(COTRN2AI)
+-                     RESP(WS-RESP-CD)
+-                     RESP2(WS-REAS-CD)
+-           END-EXEC.
+-
+@@ -552,21 +528,0 @@
+-       POPULATE-HEADER-INFO.
+-
+-           MOVE FUNCTION CURRENT-DATE  TO WS-CURDATE-DATA
+-
+-           MOVE CCDA-TITLE01           TO TITLE01O OF COTRN2AO
+-           MOVE CCDA-TITLE02           TO TITLE02O OF COTRN2AO
+-           MOVE WS-TRANID              TO TRNNAMEO OF COTRN2AO
+-           MOVE WS-PGMNAME             TO PGMNAMEO OF COTRN2AO
+-
+-           MOVE WS-CURDATE-MONTH       TO WS-CURDATE-MM
+-           MOVE WS-CURDATE-DAY         TO WS-CURDATE-DD
+-           MOVE WS-CURDATE-YEAR(3:2)   TO WS-CURDATE-YY
+-
+-           MOVE WS-CURDATE-MM-DD-YY    TO CURDATEO OF COTRN2AO
+-
+-           MOVE WS-CURTIME-HOURS       TO WS-CURTIME-HH
+-           MOVE WS-CURTIME-MINUTE      TO WS-CURTIME-MM
+-           MOVE WS-CURTIME-SECOND      TO WS-CURTIME-SS
+-
+-           MOVE WS-CURTIME-HH-MM-SS    TO CURTIMEO OF COTRN2AO.
+-
+@@ -578,9 +534,4 @@
+-           EXEC CICS READ
+-                DATASET   (WS-CXACAIX-FILE)
+-                INTO      (CARD-XREF-RECORD)
+-                LENGTH    (LENGTH OF CARD-XREF-RECORD)
+-                RIDFLD    (XREF-ACCT-ID)
+-                KEYLENGTH (LENGTH OF XREF-ACCT-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           MOVE XREF-ACCT-ID TO INDEX-ACCOUNT
++           READ XREF-INDEX INTO CARD-XREF-RECORD
++                KEY INDEX-ACCOUNT
++           PERFORM ORACLE-XREF-RESPONSE
+@@ -589 +540 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -591 +542 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -611,9 +562,4 @@
+-           EXEC CICS READ
+-                DATASET   (WS-CCXREF-FILE)
+-                INTO      (CARD-XREF-RECORD)
+-                LENGTH    (LENGTH OF CARD-XREF-RECORD)
+-                RIDFLD    (XREF-CARD-NUM)
+-                KEYLENGTH (LENGTH OF XREF-CARD-NUM)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           MOVE XREF-CARD-NUM TO INDEX-CARD
++           READ XREF-INDEX INTO CARD-XREF-RECORD
++                KEY INDEX-CARD
++           PERFORM ORACLE-XREF-RESPONSE
+@@ -622 +568 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -624 +570 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -644,7 +590 @@
+-           EXEC CICS STARTBR
+-                DATASET   (WS-TRANSACT-FILE)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           MOVE 0 TO WS-RESP-CD
+@@ -653 +593 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -655 +595 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -675,9 +615,14 @@
+-           EXEC CICS READPREV
+-                DATASET   (WS-TRANSACT-FILE)
+-                INTO      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           MOVE TRAN-ID TO INDEX-TRAN-ID
++           MOVE 0 TO WS-RESP-CD
++           START TRAN-INDEX KEY IS LESS THAN INDEX-TRAN-ID
++           EVALUATE TRAN-STATUS
++               WHEN '00'
++                   READ TRAN-INDEX PREVIOUS RECORD INTO TRAN-RECORD
++                   EVALUATE TRAN-STATUS
++                       WHEN '00' CONTINUE
++                       WHEN '10' MOVE 20 TO WS-RESP-CD
++                       WHEN OTHER MOVE 12 TO WS-RESP-CD
++                   END-EVALUATE
++               WHEN '23' MOVE 20 TO WS-RESP-CD
++               WHEN OTHER MOVE 12 TO WS-RESP-CD
++           END-EVALUATE
+@@ -686 +631 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -688 +633 @@
+-               WHEN DFHRESP(ENDFILE)
++               WHEN 20
+@@ -704,3 +649 @@
+-           EXEC CICS ENDBR
+-                DATASET   (WS-TRANSACT-FILE)
+-           END-EXEC.
++           CONTINUE.
+@@ -713,9 +656,6 @@
+-           EXEC CICS WRITE
+-                DATASET   (WS-TRANSACT-FILE)
+-                FROM      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           WRITE INDEX-TRAN FROM TRAN-RECORD
++           EVALUATE TRAN-STATUS
++               WHEN '00' MOVE 0 TO WS-RESP-CD
++               WHEN '22' MOVE 15 TO WS-RESP-CD
++               WHEN OTHER MOVE 12 TO WS-RESP-CD
++           END-EVALUATE
+@@ -724 +664,2 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
++                   MOVE TRAN-ID TO ORACLE-ADDED-ID
+@@ -735,2 +676,2 @@
+-               WHEN DFHRESP(DUPKEY)
+-               WHEN DFHRESP(DUPREC)
++               WHEN 15
++               WHEN 14
+@@ -754,5 +694,0 @@
+-       CLEAR-CURRENT-SCREEN.
+-
+-           PERFORM INITIALIZE-ALL-FIELDS.
+-           PERFORM SEND-TRNADD-SCREEN.
+-
+@@ -779,0 +716,7 @@
++
++       ORACLE-XREF-RESPONSE.
++           EVALUATE XREF-STATUS
++               WHEN '00' MOVE 0 TO WS-RESP-CD
++               WHEN '23' MOVE 13 TO WS-RESP-CD
++               WHEN OTHER MOVE 12 TO WS-RESP-CD
++           END-EVALUATE.

@@ -1,0 +1,206 @@
+domain carddemo;
+
+Enum TransactionAddOutcome {
+    FindAccount, FindCard, MissingKey, InvalidAccount, InvalidCard,
+    MissingAccount, AccountLookupError, MissingCard, CardLookupError,
+    BrowseMissing, BrowseError, MissingType, MissingCategory, MissingSource,
+    MissingDescription, MissingAmount, MissingOriginalDate, MissingProcessedDate,
+    MissingMerchant, MissingName, MissingCity, MissingZip, InvalidType, InvalidCategory,
+    InvalidAmount, OriginalDateFormat, ProcessedDateFormat, OriginalDateInvalid,
+    ProcessedDateInvalid, InvalidMerchant, ConfirmationRequired, InvalidConfirmation,
+    ValidateFields, Insert, Added, DuplicateTransaction, WriteError
+}
+Enum TransactionAddLookup { Found, Missing, Failed }
+Enum TransactionAddDate { Valid, UnsupportedRange, Invalid }
+Enum TransactionAddConfirmation { Yes, No, Unspecified, Invalid }
+Enum TransactionAddWrite { Written, Duplicate, Failed }
+
+Role TransactionAddKey {
+    boolean accountPresent;
+    boolean accountNumeric;
+    boolean cardPresent;
+    boolean cardNumeric;
+}
+
+Role TransactionAddFacts {
+    TransactionAddOutcome route;
+    TransactionAddLookup lookup;
+    TransactionAddLookup browse;
+    boolean copyLast;
+    boolean typePresent;
+    boolean categoryPresent;
+    boolean sourcePresent;
+    boolean descriptionPresent;
+    boolean amountPresent;
+    boolean originalDatePresent;
+    boolean processedDatePresent;
+    boolean merchantPresent;
+    boolean namePresent;
+    boolean cityPresent;
+    boolean zipPresent;
+    boolean typeNumeric;
+    boolean categoryNumeric;
+    boolean amountFormat;
+    boolean originalDateFormat;
+    boolean processedDateFormat;
+    TransactionAddDate originalDate;
+    TransactionAddDate processedDate;
+    boolean merchantNumeric;
+    TransactionAddConfirmation confirmation;
+    business("Previous transaction identifier") long previousId;
+    long amount;
+}
+
+Contract TransactionAddPlan {
+    TransactionAddOutcome outcome;
+    boolean normalizeAmount;
+    long amount;
+    business("New transaction identifier") long transactionId;
+}
+
+Role TransactionAddWriteResult {
+    TransactionAddWrite status;
+}
+
+const int TransactionAddIdWidthFactor = 10000000;
+
+atomic calculate selectTransactionAddKey(TransactionAddKey, TransactionAddPlan) {
+    if (TransactionAddKey.accountPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.FindAccount;
+        if (!TransactionAddKey.accountNumeric) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.InvalidAccount;
+        }
+    } else if (TransactionAddKey.cardPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.FindCard;
+        if (!TransactionAddKey.cardNumeric) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.InvalidCard;
+        }
+    } else {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingKey;
+    }
+}
+
+atomic calculate requireTransactionAddFields(TransactionAddFacts, TransactionAddPlan) {
+    if (!TransactionAddFacts.typePresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingType;
+    } else if (!TransactionAddFacts.categoryPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingCategory;
+    } else if (!TransactionAddFacts.sourcePresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingSource;
+    } else if (!TransactionAddFacts.descriptionPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingDescription;
+    } else if (!TransactionAddFacts.amountPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingAmount;
+    } else if (!TransactionAddFacts.originalDatePresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingOriginalDate;
+    } else if (!TransactionAddFacts.processedDatePresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingProcessedDate;
+    } else if (!TransactionAddFacts.merchantPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingMerchant;
+    } else if (!TransactionAddFacts.namePresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingName;
+    } else if (!TransactionAddFacts.cityPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingCity;
+    } else if (!TransactionAddFacts.zipPresent) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.MissingZip;
+    } else {
+        TransactionAddPlan.outcome = TransactionAddOutcome.ValidateFields;
+    }
+}
+
+atomic calculate validateTransactionAddFields(TransactionAddFacts, TransactionAddPlan) {
+    if (!TransactionAddFacts.typeNumeric) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.InvalidType;
+    } else if (!TransactionAddFacts.categoryNumeric) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.InvalidCategory;
+    } else if (!TransactionAddFacts.amountFormat) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.InvalidAmount;
+    } else if (!TransactionAddFacts.originalDateFormat) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.OriginalDateFormat;
+    } else if (!TransactionAddFacts.processedDateFormat) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.ProcessedDateFormat;
+    } else {
+        TransactionAddPlan.normalizeAmount = true;
+        TransactionAddPlan.amount = TransactionAddFacts.amount;
+        if (TransactionAddFacts.originalDate == TransactionAddDate.Invalid) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.OriginalDateInvalid;
+        } else if (TransactionAddFacts.processedDate == TransactionAddDate.Invalid) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.ProcessedDateInvalid;
+        } else if (!TransactionAddFacts.merchantNumeric) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.InvalidMerchant;
+        } else if (TransactionAddFacts.confirmation == TransactionAddConfirmation.Invalid) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.InvalidConfirmation;
+        } else if (TransactionAddFacts.confirmation == TransactionAddConfirmation.Yes) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.Insert;
+        } else {
+            TransactionAddPlan.outcome = TransactionAddOutcome.ConfirmationRequired;
+        }
+    }
+}
+
+atomic calculate planTransactionAdd(TransactionAddFacts, TransactionAddPlan) {
+    TransactionAddPlan.outcome = TransactionAddFacts.route;
+    TransactionAddPlan.normalizeAmount = false;
+    TransactionAddPlan.amount = 0;
+    TransactionAddPlan.transactionId = 0;
+    if (TransactionAddFacts.lookup == TransactionAddLookup.Missing) {
+        if (TransactionAddFacts.route == TransactionAddOutcome.FindAccount) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.MissingAccount;
+        } else {
+            TransactionAddPlan.outcome = TransactionAddOutcome.MissingCard;
+        }
+    } else if (TransactionAddFacts.lookup == TransactionAddLookup.Failed) {
+        if (TransactionAddFacts.route == TransactionAddOutcome.FindAccount) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.AccountLookupError;
+        } else {
+            TransactionAddPlan.outcome = TransactionAddOutcome.CardLookupError;
+        }
+    } else if (TransactionAddFacts.copyLast && TransactionAddFacts.browse != TransactionAddLookup.Found) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.BrowseError;
+        if (TransactionAddFacts.browse == TransactionAddLookup.Missing) {
+            TransactionAddPlan.outcome = TransactionAddOutcome.BrowseMissing;
+        }
+    }
+}
+
+atomic calculate assignTransactionAddId(TransactionAddFacts, TransactionAddPlan) {
+    if (TransactionAddFacts.browse == TransactionAddLookup.Missing) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.BrowseMissing;
+    } else if (TransactionAddFacts.browse == TransactionAddLookup.Failed) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.BrowseError;
+    } else {
+        long modulus = DisplayBase * TransactionAddIdWidthFactor;
+        TransactionAddPlan.transactionId = (TransactionAddFacts.previousId + 1) % modulus;
+    }
+}
+
+atomic calculate completeTransactionAdd(TransactionAddWriteResult, TransactionAddPlan) {
+    if (TransactionAddWriteResult.status == TransactionAddWrite.Duplicate) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.DuplicateTransaction;
+    } else if (TransactionAddWriteResult.status == TransactionAddWrite.Failed) {
+        TransactionAddPlan.outcome = TransactionAddOutcome.WriteError;
+    } else {
+        TransactionAddPlan.outcome = TransactionAddOutcome.Added;
+    }
+}
+
+readonly Scenario serial routeTransactionAdd(TransactionAddKey, TransactionAddPlan) {
+    selectTransactionAddKey;
+}
+
+readonly Scenario serial assessTransactionAdd(TransactionAddFacts, TransactionAddPlan) {
+    planTransactionAdd;
+    if (TransactionAddPlan.outcome == TransactionAddFacts.route) {
+        requireTransactionAddFields;
+    }
+    if (TransactionAddPlan.outcome == TransactionAddOutcome.ValidateFields) {
+        validateTransactionAddFields;
+    }
+    if (TransactionAddPlan.outcome == TransactionAddOutcome.Insert) {
+        assignTransactionAddId;
+    }
+}
+
+readonly Scenario serial reportTransactionAdd(TransactionAddWriteResult, TransactionAddPlan) {
+    completeTransactionAdd;
+}

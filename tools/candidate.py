@@ -14,6 +14,7 @@ from migration_import import import_job
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
 from statement import statement
 from statement_file import statement_file_job
+from transaction_add import transaction_add_job
 
 DEFAULT_GROUP = "DEFAULT"
 INTEREST_TYPE = "01"
@@ -168,6 +169,9 @@ def candidate(program, case, scenarios):
         return verify_daily(case, scenarios)
     if program == "CBTRN03C":
         return daily_report(case, scenarios)
+    if program == "COTRN02C":
+        return transaction_add_job(case, scenarios)
+
     if program == "COBIL00C":
         return bill_job(case, scenarios)
     if program == "CBIMPORT":

@@ -215,6 +215,22 @@ def oracle(program, case, work):
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
 
+    if program == "COTRN02C":
+        from transaction_add import REQUEST
+
+        load("xref-interest", "XREFFILE", XREF, case["xrefs"])
+        load("posted", "TRANFILE", TRAN, case["transactions"])
+        arguments = [case["request"].get(field, "") for field, _ in REQUEST]
+        job = subprocess.run([BIN / "COTRN02C-fallback", case.get("action", "SUBMIT"),
+                              *arguments, *case["session"]], capture_output=True, env=env,
+                             cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        lines = job.stdout.split(b"\n")
+        response, = [line.removeprefix(b"RESPONSE=") for line in lines if line.startswith(b"RESPONSE=")]
+        commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
+        return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
+                    transactions=dump("posted", "TRANFILE"))
+
     if program == "CBEXPORT":
         for dd, schema, layout, name, _ in MIGRATION_INPUTS.values():
             if case.get("missing_dd") == dd:

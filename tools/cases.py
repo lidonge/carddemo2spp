@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146}
 GENERATED = 64
 
 
@@ -472,6 +472,76 @@ def generated_payment(rng, index):
                         request=rng.choice((1, 1, 2, 3)), accounts=accounts, transactions=prior)
 
 
+def transaction_add_fixture(name, *, request=None, transactions=(), action="SUBMIT"):
+    draft = dict(account=account_id(1), card="", type="01", category="0005", source="PUBLIC",
+                 description="Manual adjustment", amount="+00000123.45", original="2024-02-29",
+                 processed="2026-01-20", merchant="000000017", name="Sample store", city="Sample city",
+                 zip="12345", confirm="Y")
+    draft.update(request or {})
+    return name, dict(request=draft, action=action, transactions=list(transactions), xrefs=[xref(), xref(2)],
+                      session=["DEMOUSER", "000000002", account_id(2), card(2), card(3)])
+
+
+def add_previous(sequence, **fields):
+    return payment_transaction(sequence, **(dict(original="2024-02-29 14:32:00.000000",
+                                                 processed="2026-01-20 03:04:05.000000") | fields))
+
+
+def transaction_add_edges():
+    yield transaction_add_fixture("confirmed_empty_browse")
+    yield transaction_add_fixture("card_route", request=dict(account="", card=card(2), confirm="y"))
+    yield transaction_add_fixture("account_priority", request=dict(card=card(2)))
+    yield transaction_add_fixture("invalid_account_masks_card", request=dict(account="A", card=card(2)))
+    yield transaction_add_fixture("short_card", request=dict(account="", card="2"))
+    yield transaction_add_fixture("missing_account_lookup", request=dict(account=account_id(8)))
+    yield transaction_add_fixture("missing_card_lookup", request=dict(account="", card=card(8)))
+    yield transaction_add_fixture("missing_both_keys", request=dict(account="", card=""))
+    yield transaction_add_fixture("blank_confirmation", request=dict(confirm=""))
+    yield transaction_add_fixture("negative_confirmation", request=dict(confirm="n"))
+    yield transaction_add_fixture("invalid_confirmation", request=dict(confirm="?"))
+    for field in ("type", "category", "source", "description", "amount", "original", "processed",
+                  "merchant", "name", "city", "zip"):
+        yield transaction_add_fixture(f"missing_{field}", request={field: ""})
+    for field, broken in dict(type="0X", category="123 ", amount=" 00000123.45",
+                              original="2024/02/29", processed="2026-1-020", merchant="01X").items():
+        yield transaction_add_fixture(f"invalid_{field}", request={field: broken})
+    yield transaction_add_fixture("signed_zero_normalizes", request=dict(amount="-00000000.00", confirm=""))
+    yield transaction_add_fixture("negative_max", request=dict(amount="-99999999.99", merchant="999999999"))
+    yield transaction_add_fixture("positive_max", request=dict(amount="+99999999.99"))
+    yield transaction_add_fixture("missing_before_numeric", request=dict(type="XX", zip=""))
+    yield transaction_add_fixture("invalid_processed_shape_masks_invalid_original",
+                                  request=dict(original="2026-02-29", processed="2026/01/20"))
+    yield transaction_add_fixture("invalid_original_calendar", request=dict(original="1900-02-29"))
+    yield transaction_add_fixture("invalid_processed_calendar", request=dict(processed="2026-04-31"))
+    yield transaction_add_fixture("year_zero", request=dict(original="0000-01-01"))
+    yield transaction_add_fixture("invalid_month", request=dict(original="2024-13-01"))
+    yield transaction_add_fixture("accepted_pre_lilian", request=dict(original="1582-10-14"))
+    yield transaction_add_fixture("first_lilian", request=dict(original="1582-10-15"))
+    yield transaction_add_fixture("last_lilian", request=dict(processed="9999-12-31"))
+    yield transaction_add_fixture("wrap_new_id", transactions=[add_previous(9_999_999_999_999_999)])
+    yield transaction_add_fixture("duplicate_wrap", transactions=[add_previous(0), add_previous(9_999_999_999_999_999)])
+    yield transaction_add_fixture("nonnumeric_highest_id", transactions=[add_previous(2, id="XYZ")])
+    yield transaction_add_fixture("copy_empty", action="COPY")
+    yield transaction_add_fixture("copy_global_latest_without_writing", action="COPY", request=dict(confirm=""),
+                                  transactions=[add_previous(2), add_previous(9, card=card(2), amount=-542)])
+    yield transaction_add_fixture("copy_updates_requested_card_only", action="COPY",
+                                  transactions=[add_previous(9, card=card(2), amount=-542)])
+    yield transaction_add_fixture("copy_narrows_amount", action="COPY", transactions=[add_previous(9, amount=97_654_321_098)])
+    yield transaction_add_fixture("copy_narrows_text", action="COPY", request=dict(confirm="N"),
+                                  transactions=[add_previous(9, description="d" * 100, city="c" * 50, name="n" * 50)])
+
+
+def generated_transaction_add(rng, index):
+    request = dict(confirm=rng.choice(("Y", "Y", "y", "n", " ", "?")),
+                   amount=f"{rng.choice(('+', '-'))}{rng.randrange(10**8):08d}.{rng.randrange(100):02d}",
+                   original=rng.choice(("2024-02-29", "2025-02-28", "1582-10-14", "2025-02-29")),
+                   account=rng.choice((account_id(1), account_id(2), "", account_id(8))),
+                   card=rng.choice((card(1), card(2), "")))
+    previous = [add_previous(n, card=card(rng.randrange(1, 3))) for n in rng.sample(range(1, 60), rng.randrange(5))]
+    return transaction_add_fixture(f"generated_{index:02d}", request=request, transactions=previous,
+                                   action=rng.choice(("SUBMIT", "SUBMIT", "SUBMIT", "COPY")))
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -487,6 +557,7 @@ def cases(program):
         "CBEXPORT": (export_edges, generated_export),
         "CBIMPORT": (import_edges, generated_import),
         "COBIL00C": (payment_edges, generated_payment),
+        "COTRN02C": (transaction_add_edges, generated_transaction_add),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

@@ -97,14 +97,14 @@ CBIMPORT 比较五个定长业务输出、132 字节 ERROUT 和完整应用 tran
 
 在线程序采用 **cb2j（cobol2java）CICS + VSAM** 作 oracle，在 NVMe 上使用转换器的独立副本。cb2j 将 VSAM 操作转为数据库表操作，验收比较操作后 DB rows、响应字段和 COMMAREA 业务字段。逐个程序记录 converter 的失败证据，再决定是否需要 thin CICS stub。
 
-已验证首项 **COBIL00C**。cb2j 对原程序报 map 数据标识错误，剥离 terminal 执行边界后仍因 `FORMATTIME DATESEP` 解析失败，因此该程序用薄 GnuCOBOL indexed oracle。80 例比较完整账户和交易行、业务消息及余额响应、COMMAREA 的用户／客户／账户／卡字段。COTRN02C 已生成 Java，编译被 NUMVAL／NUMVAL-C 和 VSAM record copy 阻断。 [CICS 技术证据](evidence/cics-oracle.md) · [COBIL00C 差分明细](evidence/COBIL00C-difftest.json)
+已验证首项 **COBIL00C**。cb2j 对原程序报 map 数据标识错误，剥离 terminal 执行边界后仍因 `FORMATTIME DATESEP` 解析失败，因此该程序用薄 GnuCOBOL indexed oracle。80 例比较完整账户和交易行、业务消息及余额响应、COMMAREA 的用户／客户／账户／卡字段。COTRN02C 的 cb2j Java 受 NUMVAL／NUMVAL-C、VSAM record copy 和 CSUTLDTC 转换阻断。已切换到 indexed fallback。 [CICS 技术证据](evidence/cics-oracle.md) · [COBIL00C 差分明细](evidence/COBIL00C-difftest.json)
 
 S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。APP 用普通 request 和 response 字段，BMS、屏幕导航及 SEND/RECEIVE MAP 属于原运行环境。
 
 | Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects | Qwen |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | COBIL00C | 572 | 77 | 80 | 0 | 重复交易写失败后仍扣余额，缺 XREF 仍写交易 | 采用确认、账户和余额 guard，lead 修正金额宽度、序号及 quantum transfer |
-| COTRN02C | 783 | — | — | — | cb2j 生成 Java 后仍有 6 个 javac 错误 | — |
+| COTRN02C | 783 | 206 | 112 | 0 | 交易 ID 回绕到 0，保留重复写入时的草稿和上一条流水的 filler | 采用字段检查顺序及写入结果分流，lead 修正确认、序号、查找顺序和语法 |
 | COACCT01 | 620 | — | — | — | — | — |
 | COACTUPC | 4236 | — | — | — | — | — |
 | COACTVWC | 941 | — | — | — | — | — |
@@ -133,4 +133,6 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 
 Round 2 已完成其余 10 个 core batch 程序，共 720 例、0 diffs。两项 pilot 累计 152 例、0 diffs。最终重跑 12 个 batch 程序，872 例结果文件均与已提交证据逐字节一致。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
 
-COBIL00C 已完成 fallback 差分及独立训练样本。下一项是 **COTRN02C**，先定位 cb2j runtime 的 numeric intrinsic 与 VSAM record copy 兼容，再接 DB oracle 和线上日期校验。其余 23 个在线程序已登记行数。
+COBIL00C 和 COTRN02C 已完成 indexed fallback 差分。COTRN02C 的候选实现用生成的 S++ 服务执行规则，迁移 scaffolding 的交易样本存储和 legacy codecs 位于 `tools/transaction_add.py`（104 行）。响应消息及编号格式放在 APP locale。原版 CSUTLDTC 调用 CEEDAYS 兼容模块。APP review 产生 0 个 holes，沿用已编译及执行验证的 shared testing transaction resource。 `leadkit tests` 缺少该程序的 descriptor，未生成 native suite。 [COTRN02C SPEC](specs/COTRN02C.json) · [差分明细](evidence/COTRN02C-difftest.json)
+
+累计完成 12 项 core batch 与 2 项 CICS，1,064 例、0 diffs。下一项是 **COTRN00C**，随后是 COTRN01C。

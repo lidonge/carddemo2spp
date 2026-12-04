@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COTRN02C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COTRN02C.cbl"
+  },
+  "purpose": "Validate a manual card transaction, optionally reuse the last journal entry as a draft, and insert exactly one transaction upon confirmation.",
+  "inputs": [
+    {
+      "name": "TransactionAddKey",
+      "type_or_field": "Presence and numeric shape of fixed-width account and card identifiers."
+    },
+    {
+      "name": "TransactionAddFacts",
+      "type_or_field": "Key lookup outcome, operation, required field presence, digit and date shape, CEEDAYS result for each date, signed cents, confirmation and previous journal key."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "TransactionAddPlan",
+      "type_or_field": "Semantic outcome, selected lookup route, next transaction ID, normalized amount flag and signed cents."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Account is present",
+      "then": "Use the account alternate index. Reject a nonnumeric account even if the card is valid."
+    },
+    {
+      "when": "Account is absent and card is present",
+      "then": "Use the card primary index. Reject a nonnumeric card."
+    },
+    {
+      "when": "Both keys absent",
+      "then": "Return MissingKey."
+    },
+    {
+      "when": "Key lookup missing or failed",
+      "then": "Return the account-specific or card-specific lookup outcome and stop."
+    },
+    {
+      "when": "CopyLast requested and lookup succeeds",
+      "then": "Use the highest journal record across all cards as defaults. Retain the resolved account and card and the request confirmation. Empty journal supplies the initially empty record."
+    },
+    {
+      "when": "Any required field is absent",
+      "then": "Select the first absent field in this order: type, category, source, description, amount, original date, processed date, merchant ID, name, city, ZIP."
+    },
+    {
+      "when": "All fields present",
+      "then": "Check type digits, category digits, amount shape, original date shape and processed date shape in that order."
+    },
+    {
+      "when": "Both date shapes valid",
+      "then": "Normalize the amount before checking original date, processed date, and merchant ID digits. Treat the date service results Valid and UnsupportedRange as accepted."
+    },
+    {
+      "when": "Confirmation blank or No",
+      "then": "Return ConfirmationRequired."
+    },
+    {
+      "when": "Confirmation invalid",
+      "then": "Return InvalidConfirmation."
+    },
+    {
+      "when": "Confirmation Yes",
+      "then": "Advance the highest transaction ID modulo 10 to the power 16. An empty reverse browse supplies zero. Plan one journal insert with signed cents."
+    },
+    {
+      "when": "Insert completed",
+      "then": "Map a successful write to Added and clear the draft. Duplicate or other failure returns the corresponding outcome and retains draft fields."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The operation changes only the transaction journal. Account balances are handled by a separate posting job.",
+    "The APP owns legacy widths, presentation strings and fixed-record projections. A successful insert uses the resolved card and keeps the dates as ten characters followed by padding.",
+    "The legacy response stops at the first send, which returns control to CICS. Neither the standard submit nor the copy operation changes COMMAREA business identity fields."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "GnuCOBOL substitutes an indexed boundary and a CEEDAYS compatibility module. CICS first-entry routing and terminal concerns are outside the direct action comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COTRN02C.cbl:107",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "COPY-LAST-TRAN-DATA",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-TRNADD-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COTRN02C.cbl:164",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "ADD-TRANSACTION",
+          "SEND-TRNADD-SCREEN",
+          "VALIDATE-INPUT-DATA-FIELDS",
+          "VALIDATE-INPUT-KEY-FIELDS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "VALIDATE-INPUT-KEY-FIELDS",
+        "at": "COTRN02C.cbl:193",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "READ-CCXREF-FILE",
+          "READ-CXACAIX-FILE",
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "VALIDATE-INPUT-DATA-FIELDS",
+        "at": "COTRN02C.cbl:235",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": [
+          "CSUTLDTC"
+        ]
+      },
+      {
+        "name": "ADD-TRANSACTION",
+        "at": "COTRN02C.cbl:442",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "ENDBR-TRANSACT-FILE",
+          "READPREV-TRANSACT-FILE",
+          "STARTBR-TRANSACT-FILE",
+          "WRITE-TRANSACT-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COPY-LAST-TRAN-DATA",
+        "at": "COTRN02C.cbl:471",
+        "roles": [],
+        "performs": [
+          "ENDBR-TRANSACT-FILE",
+          "PROCESS-ENTER-KEY",
+          "READPREV-TRANSACT-FILE",
+          "STARTBR-TRANSACT-FILE",
+          "VALIDATE-INPUT-KEY-FIELDS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COTRN02C.cbl:500",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-TRNADD-SCREEN",
+        "at": "COTRN02C.cbl:516",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-TRNADD-SCREEN",
+        "at": "COTRN02C.cbl:539",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COTRN02C.cbl:552",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-CXACAIX-FILE",
+        "at": "COTRN02C.cbl:576",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READ-CCXREF-FILE",
+        "at": "COTRN02C.cbl:609",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "STARTBR-TRANSACT-FILE",
+        "at": "COTRN02C.cbl:642",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READPREV-TRANSACT-FILE",
+        "at": "COTRN02C.cbl:673",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "ENDBR-TRANSACT-FILE",
+        "at": "COTRN02C.cbl:702",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-TRANSACT-FILE",
+        "at": "COTRN02C.cbl:711",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COTRN02C.cbl:754",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-TRNADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COTRN02C.cbl:762",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CSUTLDTC",
+        "at": "COTRN02C.cbl:393"
+      },
+      {
+        "name": "CSUTLDTC",
+        "at": "COTRN02C.cbl:413"
+      }
+    ],
+    "segments": []
+  }
+}

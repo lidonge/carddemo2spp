@@ -97,3 +97,21 @@ The counts use physical lines in each program's source file. Shared APP/PHY and 
 The interest test also exercises a discovered end-of-file behavior. The original job emits interest transactions for the final account group and leaves that group's account balance and cycle counters unchanged. The migration preserves that result.
 
 Source adapted from AWS CardDemo under Apache-2.0. Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. The source and notices are identified in the pilot repository.
+
+## Before and after · adding a transaction at the ID limit
+
+The add-transaction program reads the largest transaction ID across all cards, moves it to a sixteen-digit numeric field, and increments it. [COTRN02C, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L477-L489)
+
+```cobol
+MOVE TRAN-ID TO WS-TRAN-ID-N
+ADD 1 TO WS-TRAN-ID-N
+INITIALIZE TRAN-RECORD
+MOVE WS-TRAN-ID-N TO TRAN-ID
+```
+
+```spp
+long modulus = DisplayBase * TransactionAddIdWidthFactor;
+TransactionAddPlan.transactionId = (TransactionAddFacts.previousId + 1) % modulus;
+```
+
+After `9999999999999999`, the new ID is `0000000000000000`. If zero already exists, the original leaves every transaction row intact and returns the draft with a duplicate response. All 112 cases matched the indexed oracle, including this wrap, calendar checks, and copying the last transaction's details to a different card. [Transaction-add evidence](evidence/COTRN02C-difftest.json)
