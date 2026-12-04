@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBTRN01C/MAIN-PARA",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBTRN01C.cbl"
+  },
+  "purpose": "Verify daily transactions against card cross-reference and account records and report the outcome without writing any business records.",
+  "inputs": [
+    {
+      "name": "TransactionCheckFacts",
+      "type_or_field": "EOF flag plus lookup outcomes for the current or retained daily record."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "TransactionCheckPlan",
+      "type_or_field": "Whether the APP emits the input record, and the verification outcome for the lookup diagnostics."
+    }
+  ],
+  "rules": [
+    {
+      "when": "An input record was read",
+      "then": "Emit its raw data before lookup diagnostics."
+    },
+    {
+      "when": "The first read signaling EOF occurs",
+      "then": "Suppress the input record, but run the same verification against the retained record buffer. The initial buffer is blank for text fields."
+    },
+    {
+      "when": "There is no card cross-reference",
+      "then": "Select MissingCrossReference. Skip account lookup."
+    },
+    {
+      "when": "The card cross-reference exists but the referenced account does not",
+      "then": "Select MissingAccount."
+    },
+    {
+      "when": "Both lookups succeed",
+      "then": "Select Verified. A mismatch never writes business data or changes the return code."
+    }
+  ],
+  "branches": [
+    {
+      "when": "The daily file is empty",
+      "outcome": "The one EOF iteration still attempts to verify the startup buffer."
+    }
+  ],
+  "errors": [
+    {
+      "code": "Abend999",
+      "when": "Any of the six files fails to open or a sequential read returns an unexpected status."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Daily transactions",
+      "key": "Encounter order",
+      "lock": "batch input",
+      "when": "Until EOF"
+    },
+    {
+      "operation": "read",
+      "entity": "Cross-reference",
+      "key": "Card number",
+      "lock": "read-only input",
+      "when": "For each loop iteration including the one that first observes EOF"
+    },
+    {
+      "operation": "read",
+      "entity": "Accounts",
+      "key": "Referenced account ID",
+      "lock": "read-only input",
+      "when": "A cross-reference exists"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Customer, card, and posted transaction masters are required by OPEN and are not used by the verification loop. Display text and byte formatting are APP resources."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "MAIN-PARA",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "CBTRN01C.cbl:155",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-DALYTRAN-OPEN",
+          "0100-CUSTFILE-OPEN",
+          "0200-XREFFILE-OPEN",
+          "0300-CARDFILE-OPEN",
+          "0400-ACCTFILE-OPEN",
+          "0500-TRANFILE-OPEN",
+          "1000-DALYTRAN-GET-NEXT",
+          "2000-LOOKUP-XREF",
+          "3000-READ-ACCOUNT",
+          "9000-DALYTRAN-CLOSE",
+          "9100-CUSTFILE-CLOSE",
+          "9200-XREFFILE-CLOSE",
+          "9300-CARDFILE-CLOSE",
+          "9400-ACCTFILE-CLOSE",
+          "9500-TRANFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-DALYTRAN-GET-NEXT",
+        "at": "CBTRN01C.cbl:202",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-LOOKUP-XREF",
+        "at": "CBTRN01C.cbl:227",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3000-READ-ACCOUNT",
+        "at": "CBTRN01C.cbl:241",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-DALYTRAN-OPEN",
+        "at": "CBTRN01C.cbl:252",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0100-CUSTFILE-OPEN",
+        "at": "CBTRN01C.cbl:271",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0200-XREFFILE-OPEN",
+        "at": "CBTRN01C.cbl:289",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0300-CARDFILE-OPEN",
+        "at": "CBTRN01C.cbl:307",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0400-ACCTFILE-OPEN",
+        "at": "CBTRN01C.cbl:325",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0500-TRANFILE-OPEN",
+        "at": "CBTRN01C.cbl:343",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-DALYTRAN-CLOSE",
+        "at": "CBTRN01C.cbl:361",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-CUSTFILE-CLOSE",
+        "at": "CBTRN01C.cbl:379",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-XREFFILE-CLOSE",
+        "at": "CBTRN01C.cbl:397",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9300-CARDFILE-CLOSE",
+        "at": "CBTRN01C.cbl:415",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9400-ACCTFILE-CLOSE",
+        "at": "CBTRN01C.cbl:433",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-TRANFILE-CLOSE",
+        "at": "CBTRN01C.cbl:451",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "Z-ABEND-PROGRAM",
+        "at": "CBTRN01C.cbl:469",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "Z-DISPLAY-IO-STATUS",
+        "at": "CBTRN01C.cbl:476",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN01C.cbl:473"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planDailyVerification(TransactionCheckFacts, TransactionCheckPlan)"
+  }
+}

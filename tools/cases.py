@@ -2,7 +2,7 @@
 from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
-         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121}
+         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131}
 GENERATED = 64
 
 
@@ -201,6 +201,23 @@ def generated_customer_listing(rng, idx):
     ])
 
 
+def daily_verification_edges():
+    yield job("empty_still_looks_up_blank")
+    yield job("verified_record_rechecked_at_eof", [account()], [xref()], transactions=[txn()])
+    yield job("last_xref_missing", [account()], [xref()], transactions=[txn(), txn(2, owner=2)])
+    yield job("last_account_missing", [account()], [xref(1, 2)], transactions=[txn(amount=-52)])
+    for dd in ("DALYTRAN", "CUSTFILE", "XREFFILE", "CARDFILE", "ACCTFILE", "TRANFILE"):
+        yield f"missing_{dd.lower()}", dict(accounts=[], xrefs=[], transactions=[], missing_dd=dd)
+
+
+def generated_daily_verification(rng, idx):
+    accounts = [account(3), account(1)]
+    xrefs = [xref(1, 3), xref(2, 4), xref(3, 1)]
+    transactions = [txn(number, rng.randrange(-40_000, 40_000), rng.randrange(1, 5))
+                    for number in rng.sample(range(1, 20), rng.randrange(1, 9))]
+    return job(f"generated_{idx:03d}", accounts, xrefs, transactions=transactions)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -209,6 +226,7 @@ def cases(program):
         "CBACT02C": (card_listing_edges, generated_card_listing),
         "CBACT03C": (cross_reference_listing_edges, generated_cross_reference_listing),
         "CBCUS01C": (customer_listing_edges, generated_customer_listing),
+        "CBTRN01C": (daily_verification_edges, generated_daily_verification),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

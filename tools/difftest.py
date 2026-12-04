@@ -9,7 +9,7 @@ from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from indexed_listing import LISTINGS
-from oracle import ACCOUNT, CATEGORY, REJECT, SCRATCH, TRAN, oracle, unpack
+from oracle import ACCOUNT, CATEGORY, REJECT, SCRATCH, TRAN, fields, oracle, unpack
 
 LAYOUTS = dict(accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT)
 KEY_FIELDS = {
@@ -56,7 +56,8 @@ def compare(program, case_name, fixture, work, scenarios):
     if "VBRCFILE" in legacy:
         counts["VBRCFILE"] = count_variable_records(legacy["VBRCFILE"])
     if "listing" in legacy:
-        counts["listing"] = sum(len(line) == LISTINGS[program].width for line in legacy["listing"].split(b"\n"))
+        width = LISTINGS[program].width if program in LISTINGS else sum(size for _, _, size in fields(TRAN))
+        counts["listing"] = sum(len(line) == width for line in legacy["listing"].split(b"\n"))
     report = dict(case=case_name, exit=legacy["exit"], abend=legacy["abend"], records=counts,
                   differences=differences,
                   sha256={key: sha256(legacy[key]).hexdigest() for key in counts})

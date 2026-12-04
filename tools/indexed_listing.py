@@ -39,6 +39,11 @@ def render(key, **values):
     return templates()[key].format(**values).encode("ascii") + b"\n"
 
 
+def render_open_error(dd):
+    return (render("indexedOpenFailed", dd=dd) + render("fileStatus", status=35) +
+            render("jobAbending") + render("oracleAbend", code=999))
+
+
 def listing_result(program, case, scenarios):
     from oracle import pack
 
@@ -60,9 +65,7 @@ def listing_result(program, case, scenarios):
         decision = plan("IoError")
         if not decision["finished"] or decision["copies"]:
             raise RuntimeError(f"{program} did not terminate on I/O error")
-        output += render("indexedOpenFailed", dd=listing.dd)
-        output += render("fileStatus", status=35) + render("jobAbending") + render("oracleAbend", code=999)
-        return dict(exit=99, abend="InputOpen", listing=output)
+        return dict(exit=99, abend="InputOpen", listing=output + render_open_error(listing.dd))
     output += b"".join(planned_rows())
     decision = plan("EndOfFile")
     if not decision["finished"] or decision["copies"]:

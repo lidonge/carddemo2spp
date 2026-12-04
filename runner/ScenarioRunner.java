@@ -10,6 +10,7 @@ import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
 import demo.carddemo.carddemo.model.ExtractAccountRequest;
 import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
+import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +36,7 @@ public final class ScenarioRunner {
                     case "completeInterestGroup" -> mapper.treeToValue(facts, CompleteInterestGroupRequest.class);
                     case "extractAccount" -> mapper.treeToValue(facts, ExtractAccountRequest.class);
                     case "listIndexedRecord" -> mapper.treeToValue(facts, ListIndexedRecordRequest.class);
+                    case "verifyDailyTransaction" -> mapper.treeToValue(facts, VerifyDailyTransactionRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);

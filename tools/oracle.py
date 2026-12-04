@@ -31,6 +31,14 @@ ABENDS = {
     "MissingRate": "ERROR READING DEFAULT DISCLOSURE GROUP",
     "Duplicate": "ERROR WRITING TO TRANSACTION FILE",
 }
+VERIFY_INPUT_NAMES = {
+    "DALYTRAN": "DAILY TRANSACTION FILE",
+    "CUSTFILE": "CUSTOMER FILE",
+    "XREFFILE": "CROSS REF FILE",
+    "CARDFILE": "CARD FILE",
+    "ACCTFILE": "ACCOUNT FILE",
+    "TRANFILE": "TRANSACTION FILE",
+}
 
 
 def fields(layout):
@@ -115,20 +123,44 @@ def oracle(program, case, work):
         env[f"DD_{dd}"] = str(path)
         return path
 
+    def run_listing():
+        job = subprocess.run([BIN / program], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             env=env, cwd=work)
+        (work / "job.log").write_bytes(job.stdout)
+        listing = b"".join(line for line in job.stdout.splitlines(keepends=True)
+                           if not line.startswith(b"libcob: warning: implicit CLOSE of "))
+        if job.returncode == 99 and b"ERROR OPENING" in job.stdout and b"CEE3ABD=" in job.stdout:
+            return dict(exit=99, abend="InputOpen", listing=listing)
+        if job.returncode:
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout!r}")
+        return dict(exit=0, abend=None, listing=listing)
+
     if program in LISTINGS:
         listing = LISTINGS[program]
         if case.get("missing_input"):
             sequential(listing.dd)
         else:
             load(listing.index, listing.dd, listing.layout, case["rows"])
-        job = subprocess.run([BIN / program], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             env=env, cwd=work)
-        (work / "job.log").write_bytes(job.stdout)
-        if job.returncode == 99 and b"ERROR OPENING" in job.stdout and b"CEE3ABD=" in job.stdout:
-            return dict(exit=99, abend="InputOpen", listing=job.stdout)
-        if job.returncode:
-            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout!r}")
-        return dict(exit=0, abend=None, listing=job.stdout)
+        return run_listing()
+
+    if program == "CBTRN01C":
+        daily = sequential("DALYTRAN")
+        missing = case.get("missing_dd")
+        if missing != "DALYTRAN":
+            daily.write_bytes(b"".join(pack(TRAN, row) for row in case["transactions"]))
+        masters = (
+            ("customer", "CUSTFILE", "", []),
+            ("xref-post", "XREFFILE", XREF, case["xrefs"]),
+            ("card", "CARDFILE", "", []),
+            ("account", "ACCTFILE", ACCOUNT, case["accounts"]),
+            ("posted", "TRANFILE", "", []),
+        )
+        for schema, dd, layout, records in masters:
+            if missing == dd:
+                sequential(dd)
+            else:
+                load(schema, dd, layout, records)
+        return run_listing()
 
     if not case.get("missing_account_file"):
         load("account", "ACCTFILE", ACCOUNT, case["accounts"])

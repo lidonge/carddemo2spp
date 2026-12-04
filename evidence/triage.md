@@ -8,3 +8,7 @@
 ## CBACT02C
 
 `leadkit triage CBACT02C` classified `missing_input` as a harness limit and proposed a host binding fix. Lead kept the classification and corrected the cause from the byte diff. GnuCOBOL's CEE3ABD binary DISPLAY emits ten digits after the sign. The APP template omitted one leading zero. After correcting its width, all 67 cases match.
+
+## CBTRN01C
+
+Leadkit marked the five later DD open failures as harness limits. The byte evidence identifies a common cause for all five cases. GnuCOBOL emits implicit CLOSE warnings for previously opened DDs after the CEE3ABD shim runs. The raw oracle log records those warnings and the application transcript comparison filters that diagnostic prefix. The application error text, status, and abend code agree in all six DD open cases.
