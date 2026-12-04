@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COPAUS0C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COPAUS0C.cbl"
+  },
+  "purpose": "Browse a card account's pending authorizations and select a detail key.",
+  "inputs": [
+    {
+      "name": "Account ID",
+      "type_or_field": "Fixed-width account identifier; blank, low values and nonnumeric input are rejected."
+    },
+    {
+      "name": "Business browse state",
+      "type_or_field": "Page, first and last authorization keys and each listed child key."
+    },
+    {
+      "name": "Selection",
+      "type_or_field": "First nonempty row selector and its stored key; S or s are accepted."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Account and summary",
+      "type_or_field": "Customer identity and name, account credit/cash limits, pending balances, approved and declined totals."
+    },
+    {
+      "name": "Pending authorizations",
+      "type_or_field": "Up to five ordered details with stable authorization keys, approval status, match status and amounts."
+    },
+    {
+      "name": "Selection outcome",
+      "type_or_field": "Selected child key or an invalid-selection diagnostic."
+    }
+  ],
+  "rules": [
+    {
+      "when": "A nonempty numeric account is supplied",
+      "then": "Set the account in business COMMAREA and read card cross-reference, account, customer and IMS account summary."
+    },
+    {
+      "when": "A first nonempty row selector has an authorization key",
+      "then": "Accept S or s for detail selection. Any other value yields the invalid-selection diagnostic."
+    },
+    {
+      "when": "The summary exists",
+      "then": "Read child details in DL/I order, at most five per response. Use the extra GNP as lookahead for continuation, and retain the start and last keys in business state."
+    },
+    {
+      "when": "A previous page is requested",
+      "then": "Reposition by saved key before filling the page from ordered child detail records. Preserve observed CDEMO page and key transitions for comparison."
+    },
+    {
+      "when": "IMS reports missing segment or end of database",
+      "then": "Treat as end of that browse; distinguish other IMS status as a read error."
+    },
+    {
+      "when": "A detail response code equals 00",
+      "then": "Project approval. Any other stored code projects decline."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "AccountRequired",
+      "when": "Account is blank or low values."
+    },
+    {
+      "code": "AccountNotNumeric",
+      "when": "Account contains a nondigit."
+    },
+    {
+      "code": "InvalidSelection",
+      "when": "A selected row has a key and the selection is neither S nor s."
+    },
+    {
+      "code": "ReadFailed",
+      "when": "An unexpected VSAM or IMS read status occurs."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Card XREF and account/customer masters",
+      "key": "Account then related customer",
+      "lock": "VSAM read",
+      "when": "Account detail lookup"
+    },
+    {
+      "operation": "read",
+      "entity": "PAUTSUM0",
+      "key": "Account ID",
+      "lock": "DL/I GU",
+      "when": "Account browse"
+    },
+    {
+      "operation": "read",
+      "entity": "PAUTDTL1",
+      "key": "Within positioned account, optionally at a saved child key",
+      "lock": "DL/I GNP",
+      "when": "Browse and lookahead"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The transaction makes no persistent updates.",
+    "The response preserves DL/I child order and binds a selected row to its stored key."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "SPEC only. DL/I positioning, status and unit-of-work effects require an IMS-compatible runtime. Paragraph locations use the original public source. A scratch-only AST pass replaced EXEC DLI with CONTINUE and retained line positions; the rules were checked against the original statements."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COPAUS0C.cbl:178",
+        "roles": [],
+        "performs": [
+          "GATHER-DETAILS",
+          "PROCESS-ENTER-KEY",
+          "PROCESS-PF7-KEY",
+          "PROCESS-PF8-KEY",
+          "RECEIVE-PAULST-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COPAUS0C.cbl:261",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "GATHER-DETAILS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GATHER-DETAILS",
+        "at": "COPAUS0C.cbl:342",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "GATHER-ACCOUNT-DETAILS",
+          "INITIALIZE-AUTH-DATA",
+          "PROCESS-PAGE-FORWARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF7-KEY",
+        "at": "COPAUS0C.cbl:362",
+        "roles": [],
+        "performs": [
+          "GET-AUTH-SUMMARY",
+          "INITIALIZE-AUTH-DATA",
+          "PROCESS-PAGE-FORWARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF8-KEY",
+        "at": "COPAUS0C.cbl:388",
+        "roles": [],
+        "performs": [
+          "GET-AUTH-SUMMARY",
+          "INITIALIZE-AUTH-DATA",
+          "PROCESS-PAGE-FORWARD",
+          "REPOSITION-AUTHORIZATIONS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PAGE-FORWARD",
+        "at": "COPAUS0C.cbl:415",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "GET-AUTHORIZATIONS",
+          "POPULATE-AUTH-LIST",
+          "REPOSITION-AUTHORIZATIONS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-AUTHORIZATIONS",
+        "at": "COPAUS0C.cbl:458",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "REPOSITION-AUTHORIZATIONS",
+        "at": "COPAUS0C.cbl:488",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-AUTH-LIST",
+        "at": "COPAUS0C.cbl:522",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-AUTH-DATA",
+        "at": "COPAUS0C.cbl:608",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COPAUS0C.cbl:665",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-PAULST-SCREEN",
+        "at": "COPAUS0C.cbl:681",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-PAULST-SCREEN",
+        "at": "COPAUS0C.cbl:712",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COPAUS0C.cbl:726",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "GATHER-ACCOUNT-DETAILS",
+        "at": "COPAUS0C.cbl:750",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "GET-AUTH-SUMMARY",
+          "GETACCTDATA-BYACCT",
+          "GETCARDXREF-BYACCT",
+          "GETCUSTDATA-BYCUST"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GETCARDXREF-BYACCT",
+        "at": "COPAUS0C.cbl:812",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GETACCTDATA-BYACCT",
+        "at": "COPAUS0C.cbl:865",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GETCUSTDATA-BYCUST",
+        "at": "COPAUS0C.cbl:915",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-AUTH-SUMMARY",
+        "at": "COPAUS0C.cbl:966",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SCHEDULE-PSB",
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "SCHEDULE-PSB",
+        "at": "COPAUS0C.cbl:1001",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-PAULST-SCREEN"
+        ],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
