@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COPAUA0C/5000-PROCESS-AUTH",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COPAUA0C.cbl"
+  },
+  "purpose": "Decide and record a pending card authorization from an MQ request.",
+  "inputs": [
+    {
+      "name": "Authorization request",
+      "type_or_field": "Card number, merchant, source, transaction identifiers, original date/time and amount."
+    },
+    {
+      "name": "Credit basis",
+      "type_or_field": "Card cross-reference, account and customer master rows, and any IMS authorization summary."
+    },
+    {
+      "name": "Runtime inputs",
+      "type_or_field": "Request queue message, IMS PCB status, clock sample and reply queue status."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Decision",
+      "type_or_field": "Transaction identity, result code, reason code and approved amount."
+    },
+    {
+      "name": "Persisted authorization",
+      "type_or_field": "IMS account summary and child detail, subject to keyed lookups and write status."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Processing a request",
+      "then": "Find the card cross-reference first. With a cross-reference, read account, customer and pending summary. Compare the requested amount against credit limit minus credit balance using the summary if found, otherwise the account master."
+    },
+    {
+      "when": "Amount exceeds available credit or the account is absent",
+      "then": "Decline. A missing card, account or customer flag has priority when assigning a decline reason, then insufficient funds, inactive card, closed account, card fraud, merchant fraud and generic failure. Flags used for reason selection do not independently force a decline in the decision paragraph."
+    },
+    {
+      "when": "The decision approves",
+      "then": "Set response code 00 and approve the full submitted amount. Decline uses 05 and zero approved amount. The reply carries request card/transaction identity and the request authorization time as code."
+    },
+    {
+      "when": "A cross-reference exists after the reply",
+      "then": "Update or create the summary, copy limits from the account and increment the relevant count and amount. Approval increases pending credit balance and resets cash balance. The declined amount uses the retained PA-TRANSACTION-AMT field in the summary paragraph."
+    },
+    {
+      "when": "Insert the detail",
+      "then": "Store the request and result plus a complemented current YYDDD and HHMMSSmmm key under the account. The original request date/time remain available separately."
+    },
+    {
+      "when": "IMS summary or detail write fails",
+      "then": "Record the IMS return status through the existing error flow. A reply can have been sent before either write."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "SummaryWriteFailed",
+      "when": "Summary REPL or ISRT returns a non-success IMS status."
+    },
+    {
+      "code": "DetailWriteFailed",
+      "when": "Child ISRT returns a non-success IMS status."
+    }
+  ],
+  "quantum": [
+    {
+      "amount": "approved amount",
+      "from": "approved transaction",
+      "to": "pending authorization credit balance",
+      "when": "The decision approves and a card cross-reference allows summary persistence."
+    }
+  ],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Card XREF and account/customer masters",
+      "key": "Card then related account/customer keys",
+      "lock": "VSAM read",
+      "when": "Per request"
+    },
+    {
+      "operation": "read",
+      "entity": "PAUTSUM0",
+      "key": "Account ID",
+      "lock": "DL/I GU",
+      "when": "After resolving a card cross-reference"
+    },
+    {
+      "operation": "update",
+      "entity": "PAUTSUM0",
+      "key": "Account ID",
+      "lock": "DL/I REPL",
+      "when": "Existing summary"
+    },
+    {
+      "operation": "insert",
+      "entity": "PAUTSUM0",
+      "key": "Account ID",
+      "lock": "DL/I ISRT",
+      "when": "Missing summary"
+    },
+    {
+      "operation": "insert",
+      "entity": "PAUTDTL1",
+      "key": "Account and complemented time key",
+      "lock": "DL/I ISRT",
+      "when": "After the summary attempt"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "A missing cross-reference prevents IMS writes.",
+    "The reply is produced before the summary and detail attempts.",
+    "The exact receiving amount widths and error classifications remain acceptance cases."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "SPEC only. DL/I positioning, status and unit-of-work effects require an IMS-compatible runtime. Paragraph locations use the original public source. A scratch-only AST pass replaced EXEC DLI with CONTINUE and retained line positions; the rules were checked against the original statements. The AST copy also commented the unavailable vendor MQ copybooks; MQ transport behavior is unverified."
+    }
+  ],
+  "evidence": {
+    "entry": "5000-PROCESS-AUTH",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COPAUA0C.cbl:220",
+        "roles": [],
+        "performs": [
+          "1000-INITIALIZE",
+          "2000-MAIN-PROCESS",
+          "9000-TERMINATE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-INITIALIZE",
+        "at": "COPAUA0C.cbl:230",
+        "roles": [],
+        "performs": [
+          "1100-OPEN-REQUEST-QUEUE",
+          "3100-READ-REQUEST-MQ"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-EXIT",
+        "at": "COPAUA0C.cbl:249",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-OPEN-REQUEST-QUEUE",
+        "at": "COPAUA0C.cbl:255",
+        "roles": [],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "1100-EXIT",
+        "at": "COPAUA0C.cbl:286",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-SCHEDULE-PSB",
+        "at": "COPAUA0C.cbl:292",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-EXIT",
+        "at": "COPAUA0C.cbl:319",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-MAIN-PROCESS",
+        "at": "COPAUA0C.cbl:323",
+        "roles": [],
+        "performs": [
+          "2100-EXTRACT-REQUEST-MSG",
+          "3100-READ-REQUEST-MQ",
+          "5000-PROCESS-AUTH"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-EXIT",
+        "at": "COPAUA0C.cbl:347",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-EXTRACT-REQUEST-MSG",
+        "at": "COPAUA0C.cbl:351",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-EXIT",
+        "at": "COPAUA0C.cbl:382",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3100-READ-REQUEST-MQ",
+        "at": "COPAUA0C.cbl:386",
+        "roles": [],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": [
+          "MQGET"
+        ]
+      },
+      {
+        "name": "3100-EXIT",
+        "at": "COPAUA0C.cbl:434",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5000-PROCESS-AUTH",
+        "at": "COPAUA0C.cbl:438",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1200-SCHEDULE-PSB",
+          "5100-READ-XREF-RECORD",
+          "5200-READ-ACCT-RECORD",
+          "5300-READ-CUST-RECORD",
+          "5500-READ-AUTH-SUMMRY",
+          "5600-READ-PROFILE-DATA",
+          "6000-MAKE-DECISION",
+          "7100-SEND-RESPONSE",
+          "8000-WRITE-AUTH-TO-DB"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5000-EXIT",
+        "at": "COPAUA0C.cbl:468",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5100-READ-XREF-RECORD",
+        "at": "COPAUA0C.cbl:472",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5100-EXIT",
+        "at": "COPAUA0C.cbl:516",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5200-READ-ACCT-RECORD",
+        "at": "COPAUA0C.cbl:520",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5200-EXIT",
+        "at": "COPAUA0C.cbl:564",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5300-READ-CUST-RECORD",
+        "at": "COPAUA0C.cbl:568",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5300-EXIT",
+        "at": "COPAUA0C.cbl:612",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5500-READ-AUTH-SUMMRY",
+        "at": "COPAUA0C.cbl:616",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5500-EXIT",
+        "at": "COPAUA0C.cbl:643",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5600-READ-PROFILE-DATA",
+        "at": "COPAUA0C.cbl:647",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5600-EXIT",
+        "at": "COPAUA0C.cbl:653",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "6000-MAKE-DECISION",
+        "at": "COPAUA0C.cbl:657",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "6000-EXIT",
+        "at": "COPAUA0C.cbl:734",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "7100-SEND-RESPONSE",
+        "at": "COPAUA0C.cbl:738",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": [
+          "MQPUT1"
+        ]
+      },
+      {
+        "name": "7100-EXIT",
+        "at": "COPAUA0C.cbl:782",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8000-WRITE-AUTH-TO-DB",
+        "at": "COPAUA0C.cbl:786",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "8400-UPDATE-SUMMARY",
+          "8500-INSERT-AUTH"
+        ],
+        "calls": []
+      },
+      {
+        "name": "8000-EXIT",
+        "at": "COPAUA0C.cbl:794",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8400-UPDATE-SUMMARY",
+        "at": "COPAUA0C.cbl:798",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "8400-EXIT",
+        "at": "COPAUA0C.cbl:850",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8500-INSERT-AUTH",
+        "at": "COPAUA0C.cbl:854",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "8500-EXIT",
+        "at": "COPAUA0C.cbl:935",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-TERMINATE",
+        "at": "COPAUA0C.cbl:940",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9100-CLOSE-REQUEST-QUEUE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-EXIT",
+        "at": "COPAUA0C.cbl:950",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-CLOSE-REQUEST-QUEUE",
+        "at": "COPAUA0C.cbl:953",
+        "roles": [
+          "external-call",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-LOG-ERROR"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      },
+      {
+        "name": "9100-EXIT",
+        "at": "COPAUA0C.cbl:979",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9500-LOG-ERROR",
+        "at": "COPAUA0C.cbl:983",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9990-END-ROUTINE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-EXIT",
+        "at": "COPAUA0C.cbl:1012",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9990-END-ROUTINE",
+        "at": "COPAUA0C.cbl:1016",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9000-TERMINATE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9990-EXIT",
+        "at": "COPAUA0C.cbl:1024",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQPUT1",
+        "at": "COPAUA0C.cbl:758"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COPAUA0C.cbl:956"
+      }
+    ],
+    "segments": []
+  }
+}
