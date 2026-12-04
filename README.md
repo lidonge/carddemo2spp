@@ -23,6 +23,7 @@ python3 tools/inventory.py .pilot-scratch/upstream
 `--case NAME` 可重放单个差分案例。job driver 为每例新建文件并使用固定的 COBOL clock。S++ 由 Basic CLI 生成 Java，runner 从生成的 APP 启动本地应用，并通过 scenario entry 执行。APP/PHY 注册 H2 quantum journal。Python 负责 JCL 式输入输出、legacy 文件顺序、定长记录格式和 APP locale 渲染；业务结果来自真实 oracle 或生成的 S++ 服务。批处理的合成 fixture 在 `tools/cases.py`。
 
 可删除本项目的 `.pilot-scratch/` 以清理编译、上游 checkout 和测试临时文件。提交中的 evidence 供离线复核。项目不分发 GnuCOBOL、预编译的 AWS runtime bundles 或 S++ 工具链。
+`.pilot-scratch/` 可包含 private cb2j 副本。发布、归档和演示分发时必须排除整个目录。
 
 ## Db2 oracle probe
 

@@ -26,10 +26,10 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 
 ## 差分与代码量
 
-| Program | COBOL 行 | S++ 行 | 物理行差 | Generated + edge cases | 差异 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| CBTRN02C | 731 | 102 | 629（86.0%） | 64 + 12 | 0 |
-| CBACT04C | 652 | 103 | 549（84.2%） | 64 + 12 | 0 |
+| Program | COBOL 行 | S++ 行 | Cases | Diffs |
+| --- | ---: | ---: | ---: | ---: |
+| CBTRN02C | 731 | 102 | 76 | 0 |
+| CBACT04C | 652 | 103 | 76 | 0 |
 
 独立作业共 **152 例，0 差异**。差分比较定长文件完整字节、退出码与已覆盖的 abend 类别。每个 case 的输出记录数和 SHA-256 随报告保存。 [CBTRN02C 差分](evidence/CBTRN02C-difftest.json) · [CBACT04C 差分](evidence/CBACT04C-difftest.json)
 
@@ -95,9 +95,37 @@ CBIMPORT 比较五个定长业务输出、132 字节 ERROUT 和完整应用 tran
 
 ## CICS oracle 路线
 
-在线程序采用 **cb2j（cobol2java）CICS + VSAM** 作 oracle，在 NVMe 上使用转换器的独立副本。cb2j 将 VSAM 操作转为数据库表操作，验收比较操作后 DB rows、响应字段和 COMMAREA 业务字段。逐个程序记录 converter 的失败证据，再决定是否需要 thin CICS stub。
+在线程序逐项先试 **cb2j（cobol2java）**。已转换的 22 个流程在所用版本遇到下表问题，已提交的差分采用 GnuCOBOL 3.1.2 fallback，三个 Db2 流程另用 OCESQL 和 PostgreSQL。验收比较业务响应、COMMAREA 投影及适用的记录或 DB rows。 [CICS 技术证据](evidence/cics-oracle.md)
 
-已验证首项 **COBIL00C**。cb2j 对原程序报 map 数据标识错误，剥离 terminal 执行边界后仍因 `FORMATTIME DATESEP` 解析失败，因此该程序用薄 GnuCOBOL indexed oracle。80 例比较完整账户和交易行、业务消息及余额响应、COMMAREA 的用户／客户／账户／卡字段。COTRN02C 的 cb2j Java 受 NUMVAL／NUMVAL-C、VSAM record copy 和 CSUTLDTC 转换阻断。已切换到 indexed fallback。 [CICS 技术证据](evidence/cics-oracle.md) · [COBIL00C 差分明细](evidence/COBIL00C-difftest.json)
+| Program | 当时的 cb2j 阻塞 |
+| --- | --- |
+| COACCT01 | 缺少 6 个 IBM MQ COPY，预处理在 CMQGMOV 停止 |
+| COACTUPC | Missing DATA source declaration、未解析 CALL 和交易入口拆分失败 |
+| COACTVWC | 两处 INPUT-PENDING 生成冲突的 DATA 88 声明 |
+| COADM01C | SEND MAP 的 COADM1AO 缺唯一 DATA 标识 |
+| COBIL00C | SEND MAP 的 COBIL0AO 无法解析，绕过终端后 FORMATTIME 拒绝 DATESEP |
+| COCRDLIC | CCRDLIAO 标识缺失，绕过后 CRDSEL2A 接收类型不一致 |
+| COCRDSLC | CCRDSLAO 标识缺失，绕过后 INFOMSGC 接收类型不一致 |
+| COCRDUPC | EIBAID 未解析、RESP/RESP2 生成非法 Java 字段、VSAM 仓储映射为空 |
+| CODATE01 | 缺少同一组 IBM MQ COPY，预处理在 CMQGMOV 停止 |
+| COMEN01C | SEND MAP 的 COMEN1AO 缺唯一 DATA 标识 |
+| COPAUA0C | 拒绝 EXEC DLI（293:16），SPEC-only |
+| COPAUS0C | 拒绝 EXEC DLI（461:16），SPEC-only |
+| COPAUS1C | 拒绝 EXEC DLI（439:16），SPEC-only |
+| COPAUS2C | 较早版本拒绝 CURRENT DATE，710e8390 进入生成阶段后缺 +9(06) SQLCODE 显示格式 |
+| CORPT00C | CORPT0AO 标识缺失，绕过后 ERRMSGC 接收类型不一致 |
+| COSGN00C | COSGN0AO 标识缺失，绕过后无法解析 USERIDL OF COSGN00 |
+| COTRN00C | COPY 日期初值、STARTBR 注释、未解析 EIBAID，以及 abbreviated conditions 生成 boolean/String 类型错误 |
+| COTRN01C | COPY 日期初值。绕过后 EIB 长度固定为 0、AID 为空、TRANSACT 仓储名及映射错误 |
+| COTRN02C | COTRN2AO 标识缺失，绕过后 Java 缺 NUMVAL／NUMVAL-C、VSAM record copy 不匹配，CSUTLDTC 缺 DATA 声明 |
+| COTRTLIC | Db2 priming query 的 FETCH FIRST 解析失败，删去限制后 REDEFINES 子项超出底层存储 |
+| COTRTUPC | 较早版本独立编译 CSUTLDWY 时缺 DATA 声明，710e8390 报 CARDDEMO-COMMAREA 的 group byte 类型不一致 |
+| COUSR00C | COUSR0AO 标识缺失，绕过后无法解析 COMMAREA 下 NEXT-PAGE-NO 的 COPY 88 owner |
+| COUSR01C | COUSR1AO 标识缺失，绕过后无法解析 FNAMEL OF COUSR01 |
+| COUSR02C | COUSR2AO 标识缺失，绕过后无法解析 USRIDINL OF COUSR02 |
+| COUSR03C | COUSR3AO 标识缺失，绕过后无法解析 USRIDINL OF COUSR03 |
+
+cb2j Round 3 在 `fix/cics-vsam@710e8390` 完成 **COCRDUPC** 和 **COACTUPC** 的转换及 Java 编译，两项 H2 COMMAREA 读探针均返回 RESP=0、RESP2=0。COCRDUPC 从 CARDDAT 读到 CARD HOLDER，COACTUPC 沿 CXACAIX → ACCTDAT → CUSTDAT 读到 ALICE 和 GROUP00001。该轮验证范围为读路径，更新和 COMMAREA 返回字节仍待验收。本轮沿用已提交的 difftest。 [Round 3 读探针](evidence/cics-oracle.md#cb2j-round-3-card-and-account-read-probes)
 
 S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。APP 用普通 request 和 response 字段，BMS、屏幕导航及 SEND/RECEIVE MAP 属于原运行环境。
 
