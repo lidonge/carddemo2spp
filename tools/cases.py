@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143}
 GENERATED = 64
 
 
@@ -356,6 +356,41 @@ def generated_statement_file(rng, index):
     return name, dict(job, requests=requests)
 
 
+def migration_job(name, customers=(), accounts=(), xrefs=(), transactions=(), cards=(), **options):
+    return name, dict(customers=list(customers), accounts=list(accounts), xrefs=list(xrefs),
+                      transactions=list(transactions), cards=list(cards), **options)
+
+
+def export_edges():
+    yield migration_job("empty")
+    yield migration_job("all_types", [statement_customer()], [account()], [xref()], [txn()], [card_row(1)])
+    yield migration_job("orphan_records", [statement_customer(9)], [account(3)], [xref(8, 100)],
+                        [txn(3, owner=51)], [card_row(5, account=77)])
+    yield migration_job("numeric_limits",
+                        [statement_customer(999_999_999, fico=999, ssn=999_999_999)],
+                        [account(99_999_999_999, balance=-999_999_999_999, cashLimit=999_999_999_999,
+                                 debit=-999_999_999_999, credit=999_999_999_999)], [xref(1, 99_999_999_999)],
+                        [dict(txn(amount=-99_999_999_999), merchant=999_999_999)],
+                        [card_row(1, account=99_999_999_999, cvv=999)])
+    yield migration_job("sequence_crosses_byte", transactions=[txn(i) for i in range(257, 0, -1)])
+    for missing in ("CUSTFILE", "ACCTFILE", "XREFFILE", "TRANSACT", "CARDFILE"):
+        yield migration_job(f"missing_{missing.lower()}", missing_dd=missing)
+
+
+def generated_export(rng, index):
+    ids = list(range(1, rng.randrange(2, 9)))
+    rng.shuffle(ids)
+    return migration_job(
+        f"generated_{index:02d}",
+        (statement_customer(i, ssn=rng.randrange(10**9), fico=rng.randrange(1000)) for i in ids if rng.random() < 0.8),
+        (account(i, balance=rng.randrange(-10**12 + 1, 10**12), cashLimit=rng.randrange(10**12),
+                 debit=rng.randrange(-10**12 + 1, 10**12)) for i in ids if rng.random() < 0.8),
+        (xref(i, rng.choice(ids)) for i in ids if rng.random() < 0.8),
+        (txn(i, rng.randrange(-10**11 + 1, 10**11), rng.choice(ids)) for i in ids if rng.random() < 0.8),
+        (card_row(i, account=rng.choice(ids), cvv=rng.randrange(1000)) for i in ids if rng.random() < 0.8),
+    )
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -368,6 +403,7 @@ def cases(program):
         "CBTRN03C": (daily_report_edges, generated_daily_report),
         "CBSTM03A": (statement_edges, generated_statement),
         "CBSTM03B": (statement_file_edges, generated_statement_file),
+        "CBEXPORT": (export_edges, generated_export),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

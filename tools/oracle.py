@@ -22,6 +22,14 @@ REJECT = "original:350 reason:n4 description:76"
 TRAN_TYPE = "type:2 description:50 filler:8"
 TRAN_CATEGORY = "type:2 category:n4 description:50 filler:4"
 STATEMENT_TRANSACTION = "card:16 " + " ".join(field for field in TRAN.split() if field != "card:16")
+MIGRATION_INPUTS = {
+    "Customer": ("CUSTFILE", "customer", CUSTOMER, "customers", "customer"),
+    "Account": ("ACCTFILE", "account", ACCOUNT, "accounts", "id"),
+    "CrossReference": ("XREFFILE", "xref-post", XREF, "xrefs", "card"),
+    "Transaction": ("TRANSACT", "posted", TRAN, "transactions", "id"),
+    "Card": ("CARDFILE", "card", LISTINGS["CBACT02C"].layout, "cards", "card"),
+}
+MIGRATION_RECORD_SIZE = 500
 STATEMENT_INPUTS = {
     "TRNXFILE": ("statement-transaction", STATEMENT_TRANSACTION, "transactions"),
     "XREFFILE": ("xref-post", XREF, "xrefs"),
@@ -193,6 +201,21 @@ def oracle(program, case, work):
         if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
             raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
         return dict(exit=job.returncode, abend=abend, report=report.read_bytes())
+
+    if program == "CBEXPORT":
+        for dd, schema, layout, name, _ in MIGRATION_INPUTS.values():
+            if case.get("missing_dd") == dd:
+                sequential(dd)
+            else:
+                load(schema, dd, layout, case[name])
+        path = sequential("EXPFILE")
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        abend = next((line.decode("ascii") for line in job.stdout.splitlines() if line.startswith(b"ERROR: ")), None)
+        if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout + job.stderr!r}")
+        output = dump("migration-export", "EXPFILE") if path.exists() else b""
+        return dict(exit=job.returncode, abend=abend, EXPFILE=output, transcript=job.stdout)
 
     if program in ("CBSTM03A", "CBSTM03B"):
         for dd, (schema, layout, name) in STATEMENT_INPUTS.items():

@@ -15,10 +15,12 @@ SCHEMAS = {
     "customer": (500, 9, None),
     "transaction-type": (60, 2, None),
     "transaction-category": (60, 6, None),
+    "migration-export": (500, 4, None, 27),
 }
 
 
-def program(name, length, key, alternate):
+def program(name, length, key, alternate, key_offset=0):
+    prefix = f"    05 record-prefix pic x({key_offset})." if key_offset else ""
     alternate_key = "alternate record key is secondary-key" if alternate else ""
     if alternate:
         start, size = alternate
@@ -26,7 +28,7 @@ def program(name, length, key, alternate):
     05 secondary-key pic x({size}).
     05 record-tail pic x({length - start - size})."""
     else:
-        rest = f"    05 record-tail pic x({length - key})."
+        rest = f"    05 record-tail pic x({length - key_offset - key})."
     return f"""identification division.
 program-id. io-{name}.
 environment division.
@@ -44,6 +46,7 @@ fd raw-file.
 01 raw-record pic x({length}).
 fd keyed-file.
 01 keyed-record.
+{prefix}
     05 primary-key pic x({key}).
 {rest}
 working-storage section.

@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBEXPORT/0000-MAIN-PROCESSING",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBEXPORT.cbl"
+  },
+  "purpose": "Export branch migration records from five primary-key ordered input files into one indexed stream.",
+  "inputs": [
+    {
+      "name": "ExportFacts",
+      "type_or_field": "Semantic input read result: Row, End, or Error."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ExportPlan",
+      "type_or_field": "Emit a record or advance, finish or abort."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Successful read",
+      "then": "Emit the current type. Increment the global sequence and current dataset count modulo one billion."
+    },
+    {
+      "when": "EOF",
+      "then": "Close the current dataset count. Advance Customer \u2192 Account \u2192 CrossReference \u2192 Transaction \u2192 Card \u2192 Done and reset the dataset count."
+    },
+    {
+      "when": "Read error",
+      "then": "Abort without emitting a record."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "calls": [],
+  "invariants": [
+    "The caller starts with Customer and zero sequence.",
+    "All five files are opened before any rows are exported. Input files are scanned independently; relationships are not used to filter.",
+    "APP owns the timestamp, branch code, region, record type wire codes, and log templates.",
+    "One indexed 500-byte output row per input record. The global sequence is the only output primary key.",
+    "APP maps the shared fields of each semantic record into the CVEXPORT layout, using its binary and packed numerics."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "GnuCOBOL oracle exposes the original 4-byte sequence at offset 27 as the FD primary key."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN-PROCESSING",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN-PROCESSING",
+        "at": "CBEXPORT.cbl:149",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-INITIALIZE",
+          "2000-EXPORT-CUSTOMERS",
+          "3000-EXPORT-ACCOUNTS",
+          "4000-EXPORT-XREFS",
+          "5000-EXPORT-TRANSACTIONS",
+          "5500-EXPORT-CARDS",
+          "6000-FINALIZE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-INITIALIZE",
+        "at": "CBEXPORT.cbl:161",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1050-GENERATE-TIMESTAMP",
+          "1100-OPEN-FILES"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1050-GENERATE-TIMESTAMP",
+        "at": "CBEXPORT.cbl:172",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-OPEN-FILES",
+        "at": "CBEXPORT.cbl:198",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-EXPORT-CUSTOMERS",
+        "at": "CBEXPORT.cbl:243",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2100-READ-CUSTOMER-RECORD",
+          "2200-CREATE-CUSTOMER-EXP-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2100-READ-CUSTOMER-RECORD",
+        "at": "CBEXPORT.cbl:258",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2200-CREATE-CUSTOMER-EXP-REC",
+        "at": "CBEXPORT.cbl:269",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-EXPORT-ACCOUNTS",
+        "at": "CBEXPORT.cbl:312",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "3100-READ-ACCOUNT-RECORD",
+          "3200-CREATE-ACCOUNT-EXP-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3100-READ-ACCOUNT-RECORD",
+        "at": "CBEXPORT.cbl:327",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3200-CREATE-ACCOUNT-EXP-REC",
+        "at": "CBEXPORT.cbl:338",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4000-EXPORT-XREFS",
+        "at": "CBEXPORT.cbl:376",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "4100-READ-XREF-RECORD",
+          "4200-CREATE-XREF-EXPORT-RECORD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4100-READ-XREF-RECORD",
+        "at": "CBEXPORT.cbl:391",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4200-CREATE-XREF-EXPORT-RECORD",
+        "at": "CBEXPORT.cbl:402",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5000-EXPORT-TRANSACTIONS",
+        "at": "CBEXPORT.cbl:431",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "5100-READ-TRANSACTION-RECORD",
+          "5200-CREATE-TRAN-EXP-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5100-READ-TRANSACTION-RECORD",
+        "at": "CBEXPORT.cbl:446",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5200-CREATE-TRAN-EXP-REC",
+        "at": "CBEXPORT.cbl:457",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5500-EXPORT-CARDS",
+        "at": "CBEXPORT.cbl:496",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "5600-READ-CARD-RECORD",
+          "5700-CREATE-CARD-EXPORT-RECORD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5600-READ-CARD-RECORD",
+        "at": "CBEXPORT.cbl:511",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5700-CREATE-CARD-EXPORT-RECORD",
+        "at": "CBEXPORT.cbl:522",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "6000-FINALIZE",
+        "at": "CBEXPORT.cbl:554",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBEXPORT.cbl:576",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBEXPORT.cbl:579"
+      }
+    ],
+    "segments": []
+  },
+  "persistence": []
+}

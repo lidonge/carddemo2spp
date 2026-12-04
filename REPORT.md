@@ -61,7 +61,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | CBTRN03C | 649 | 90 | 77 | 0 | 首条范围外交易结束扫描，EOF 重计最后金额，最后账户无 subtotal | 采用金额宽度及 page/subtotal 概念，lead 重排控制流并修正收尾累计 |
 | CBSTM03A | 924 | 56 | 80 | 0 | 首读 EOF abend，HTML footer 省略金额，保留两项行为 | 采用客户优先和总额累计，lead 修正 EOF、类型和总额保留 |
 | CBSTM03B | 230 | 39 | 74 | 0 | 不支持的操作返回各文件最近一次状态，未知 DD 保留调用方响应 | 采用未知 DD 和状态保留分支，lead 补齐按 DD 限制读操作 |
-| CBEXPORT | 582 | — | — | — | 索引键需要在 FD 中声明 | — |
+| CBEXPORT | 582 | 50 | 74 | 0 | 五路输入独立扫描，保留没有关联记录的导出行 | 采用序号及计数，lead 修正枚举跳转和 S++ 语法 |
 | CBIMPORT | 487 | — | — | — | 索引键需要在 FD 中声明 | — |
 
 CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、110 字节 ARRYFILE、12/39 字节 VBRCFILE payload、原生 GnuCOBOL 变长 framing、退出码和缺失输入文件 abend。COBDATFT shim 依据公开汇编的 type 2 → type 2 分支复制日期字符，涵盖非标准分隔符。Octet 比较采用 ASCII DISPLAY 与 GnuCOBOL 的 4 字节记录头。z/OS BDW/RDW、DISPLAY 诊断和未注入的 I/O 故障仍待验证。 [差分明细](evidence/CBACT01C-difftest.json) · [公开 assembler](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/COBDATFT.asm)
@@ -82,12 +82,14 @@ CBSTM03A 逐字节比较 80 字节文本和 100 字节 HTML 对账单，并比�
 
 CBSTM03B 用独立的 COBOL driver 执行原版 subroutine。74 例比较每次调用返回的 2 字节状态和 1000 字节 record area，覆盖四个 DD 的 open/close、两类读取、EOF、键不存在、重复调用及未知操作。CBSTM03A 已接入这份 S++ dispatch，重跑 80 例的结果文件与先前完全相同。另重跑先前八项 batch，结果均为 0 diffs。APP review 有 0 个 holes，两项 statement 的 native suite 均缺少 typed binding。 [差分明细](evidence/CBSTM03B-difftest.json) · [规则卡](specs/CBSTM03B.json)
 
+CBEXPORT 比较五类输入产生的 500 字节 EXPFILE 和完整应用 transcript。74 例覆盖空输入、孤立关联、二进制序号跨过 255、有符号金额极限、packed decimal 和缺失 DD。APP locale 渲染时间、计数和诊断，并按 CVEXPORT 处理字节布局。APP review 有 0 个 holes，native suite 工具报告缺少 typed binding。 [差分明细](evidence/CBEXPORT-difftest.json) · [规则卡](specs/CBEXPORT.json)
+
 ### GnuCOBOL oracle 兼容
 
 - **CBSTM03A** 用 `-std=ibm -ftab-width=4` 编译。默认 tab 展开会把 `CUSTREC.cpy` 的 PICTURE 子句推到 fixed-format 第 72 列之外。该选项只用于这份 oracle 的编译。Oracle patch 省略仅用于诊断的 z/OS PSA/TCB/TIOT 访问。实际运行加载原版 CBSTM03B。CEE3ABD shim 同时支持有参数和无参数调用。 [Statement patch](oracle/patches/CBSTM03A.patch)
 - **CBEXPORT / CBIMPORT** 的 indexed SELECT 需要在关联 FD 记录中声明主键。Oracle 补丁在字节偏移 27 处暴露原有的 4 字节 `PIC 9(9) COMP` 序号，两侧保留 27 和 469 字节，记录仍为 500 字节。编译脚本仅对 scratch 副本打补丁。 [Export patch](oracle/patches/CBEXPORT.patch) · [Import patch](oracle/patches/CBIMPORT.patch)
 
-三个可执行文件已由 GnuCOBOL 3.1.2 生成。CBEXPORT 与 CBIMPORT 的作业级比较留待各自的转换。
+三个可执行文件已由 GnuCOBOL 3.1.2 生成。CBEXPORT 已通过作业级差分，CBIMPORT 的比较留待转换。
 
 ## CICS oracle 路线
 
@@ -125,6 +127,6 @@ CBSTM03B 用独立的 COBOL driver 执行原版 subroutine。74 例比较每次�
 
 ## Handoff
 
-Round 2 已完成 8 个 core batch 程序，共 575 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
+Round 2 已完成 9 个 core batch 程序，共 649 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
 
-下一项是 **CBEXPORT**，然后是 **CBIMPORT**。批处理结束后，先用 **COBIL00C** 和 **COTRN02C** 验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。
+下一项是 **CBIMPORT**。批处理结束后，先用 **COBIL00C** 和 **COTRN02C** 验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。
