@@ -244,6 +244,19 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
+    if program == "COSGN00C":
+        from sign_on import REQUEST, USER_SECURITY
+
+        sequential("REQUEST").write_bytes(pack(REQUEST, case["submission"]))
+        if not case["missing_file"]:
+            load("security", "USRSEC", USER_SECURITY, case["users"])
+        run = subprocess.run([BIN / "COSGN00C-fallback"], capture_output=True, env=env, cwd=work, check=True)
+        response, commarea = run.stdout.split(b"\n")[:2]
+        if not response.startswith(b"@RESPONSE ") or not commarea.startswith(b"@COMMAREA "):
+            raise RuntimeError(f"Missing sign-on result: {run.stdout!r}")
+        return dict(exit=run.returncode, abend=None, response=response[10:], commarea=commarea[10:],
+                    users=b"" if case["missing_file"] else dump("security", "USRSEC"))
+
     if program == "COACCT01":
         from account_inquiry import account_inquiry_request
 

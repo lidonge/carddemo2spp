@@ -13,14 +13,15 @@ from indexed_listing import LISTINGS
 from oracle import ACCOUNT, CATEGORY, CUSTOMER, IMPORT_OUTPUTS, MIGRATION_RECORD_SIZE, QUEUE_RECORD_SIZE, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, XREF, fields, oracle, unpack
 
 from report_submission import RECORD_SIZE as REPORT_JOB_SIZE
+from sign_on import USER_SECURITY
 
 FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"JOBS": REPORT_JOB_SIZE, "REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE,
     "inquiryReply": QUEUE_RECORD_SIZE, "inquiryError": QUEUE_RECORD_SIZE, "systemDateReply": QUEUE_RECORD_SIZE,
 }
-LAYOUTS = dict(cards=LISTINGS["CBACT02C"].layout, accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF)
+LAYOUTS = dict(cards=LISTINGS["CBACT02C"].layout, accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF, users=USER_SECURITY)
 KEY_FIELDS = {
     "cards": ("card",), "accounts": ("id",), "categories": ("account", "type", "category"),
-    "transactions": ("id",), "rejects": ("reason",), "customers": ("customer",), "xrefs": ("card",),
+    "transactions": ("id",), "rejects": ("reason",), "customers": ("customer",), "xrefs": ("card",), "users": ("userId",),
 }
 
 

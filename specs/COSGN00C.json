@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COSGN00C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COSGN00C.cbl"
+  },
+  "purpose": "Verify CardDemo credentials and assign the authenticated user role and session context.",
+  "inputs": [
+    {
+      "name": "User ID and password",
+      "type_or_field": "Two fixed-width eight-byte values. All spaces or all low values indicate omission."
+    },
+    {
+      "name": "Security lookup",
+      "type_or_field": "Exact user ID key; can return one record, a missing record, or a read failure."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Sign-on result",
+      "type_or_field": "Semantic outcome and authenticated destination. Return the normalized user ID even on rejection."
+    },
+    {
+      "name": "Session context",
+      "type_or_field": "Successful sign-on sets source transaction and program, user type and entering context."
+    }
+  ],
+  "rules": [
+    {
+      "when": "User ID omitted",
+      "then": "Return MissingUserId, even if the password is omitted. Skip lookup."
+    },
+    {
+      "when": "Password omitted with a supplied user ID",
+      "then": "Return MissingPassword and skip lookup."
+    },
+    {
+      "when": "Both values supplied",
+      "then": "Look up the uppercase user ID. Compare the stored password byte-for-byte with the uppercased input password."
+    },
+    {
+      "when": "Exact password match",
+      "then": "Authenticate, record the stored user type without change and set the entering context. Only the exact administrator type selects the administrative destination; every other type selects the regular destination."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "UserNotFound",
+      "when": "Exact key absent."
+    },
+    {
+      "code": "VerificationUnavailable",
+      "when": "Security data read failed."
+    },
+    {
+      "code": "WrongPassword",
+      "when": "Found record does not match the normalized password."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "User security master",
+      "key": "Uppercase user ID",
+      "lock": "none",
+      "when": "Both values supplied and master available"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The normalized user ID is published for every submission, including failed validation; password data stays internal.",
+    "The session starts empty for this entry. Only successful authentication changes source program, transaction and user type.",
+    "The security master remains byte-for-byte unchanged."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "APP owns fixed-width normalization and display text. The migration harness substitutes an indexed file at the read boundary and captures the authenticated destination and business COMMAREA fields. Terminal behavior is excluded."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COSGN00C.cbl:73",
+        "roles": [],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "SEND-PLAIN-TEXT",
+          "SEND-SIGNON-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COSGN00C.cbl:108",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "READ-USER-SEC-FILE",
+          "SEND-SIGNON-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "SEND-SIGNON-SCREEN",
+        "at": "COSGN00C.cbl:145",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "SEND-PLAIN-TEXT",
+        "at": "COSGN00C.cbl:162",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COSGN00C.cbl:177",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-USER-SEC-FILE",
+        "at": "COSGN00C.cbl:209",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-SIGNON-SCREEN"
+        ],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

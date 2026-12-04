@@ -19,6 +19,7 @@ from migration_export import export_job
 from migration_import import import_job
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
 from report_submission import report_submission_job
+from sign_on import sign_on_job
 from statement import statement
 from statement_file import statement_file_job
 from system_date import system_date_job
@@ -50,7 +51,7 @@ class Scenarios:
             raise RuntimeError(f"Generated S++ runner exited {result}")
 
     def run(self, scenario, *, journal_fixture=None, account_update_fixture=None,
-            card_master_fixture=None, **request):
+            card_master_fixture=None, user_security_fixture=None, **request):
         envelope = {"scenario": scenario, "request": request}
         if journal_fixture is not None:
             envelope["journalFixture"] = journal_fixture
@@ -58,6 +59,8 @@ class Scenarios:
             envelope["accountUpdateFixture"] = account_update_fixture
         if card_master_fixture is not None:
             envelope["cardMasterFixture"] = card_master_fixture
+        if user_security_fixture is not None:
+            envelope["userSecurityFixture"] = user_security_fixture
         self.process.stdin.write(json.dumps(envelope) + "\n")
         self.process.stdin.flush()
         for line in self.process.stdout:
@@ -181,6 +184,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "COSGN00C":
+        return sign_on_job(case, scenarios)
     if program == "CODATE01":
         return system_date_job(case, scenarios)
     if program == "COACCT01":

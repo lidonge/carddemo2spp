@@ -30,6 +30,7 @@ import demo.carddemo.carddemo.model.SaveCardAccountUpdateRequest;
 import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
+import demo.carddemo.carddemo.model.SignOnRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import demo.carddemo.carddemo.model.ViewCardAccountRequest;
 import demo.carddemo.carddemo.model.UpdateCardRequest;
@@ -66,6 +67,10 @@ public final class ScenarioRunner {
                 if (seedCards) {
                     CardMasterFixture.seed(datasource, envelope.required("cardMasterFixture"));
                 }
+                boolean seedUsers = envelope.has("userSecurityFixture");
+                if (seedUsers) {
+                    UserSecurityFixture.seed(datasource, envelope.required("userSecurityFixture"));
+                }
                 Object request = switch (scenario) {
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
@@ -79,6 +84,7 @@ public final class ScenarioRunner {
                     case "processExportRow" -> mapper.treeToValue(facts, ProcessExportRowRequest.class);
                     case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     case "assessBillPayment" -> mapper.treeToValue(facts, AssessBillPaymentRequest.class);
+                    case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);
                     case "settleBillPayment" -> mapper.treeToValue(facts, SettleBillPaymentRequest.class);
                     case "assessTransactionAdd" -> mapper.treeToValue(facts, AssessTransactionAddRequest.class);
                     case "reportTransactionAdd" -> mapper.treeToValue(facts, ReportTransactionAddRequest.class);
@@ -100,6 +106,12 @@ public final class ScenarioRunner {
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);
                 ObjectNode response = mapper.valueToTree(request);
+                if (scenario.equals("signOn")) {
+                    response.retain("signOnResult");
+                }
+                if (seedUsers) {
+                    response.set("userSecurityFixture", UserSecurityFixture.read(datasource, mapper));
+                }
                 if (seedJournal) {
                     response.set("journalFixture", TransactionViewFixture.read(datasource, mapper));
                 }

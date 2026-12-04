@@ -119,7 +119,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COPAUS1C | 604 | — | — | — | — | — |
 | COPAUS2C | 244 | — | — | — | — | — |
 | CORPT00C | 649 | 175 | 109 | 0 | 反向日期区间仍提交。写入失败保留已接受的前缀。 | 采用类型优先级、月末规则及写入结果，lead 修正确认范围、日期编辑和场景调用 |
-| COSGN00C | 260 | — | — | — | — | — |
+| COSGN00C | 260 | 79 | 79 | 0 | 大写仅作用于输入，只有精确类型 A 选择管理入口 | 采用凭据缺失优先级和阶段拆分，lead 修正查询绑定、错误分类和角色分流 |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
 | COTRTLIC | 2098 | — | — | — | — | — |
@@ -157,6 +157,9 @@ CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜�
 
 累计完成 12 项 core batch 与 12 项 CICS，共 2,001 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 
-剩余 16 项 CICS。下一项为 **CORPT00C**（交易报表提交），优先对照日期校验、提交参数和作业请求的业务结果。
 
-剩余 13 项 CICS 程序。COTRTLIC 已建 SPEC 卡。cb2j 尚无法执行两项 Db2 transaction-type 流程或四项 IMS/Db2 authorization 流程，具体 converter 错误见 oracle 记录。下一阶段需要为这两类数据源确定可验收的 oracle；现有 indexed VSAM fixtures 已可覆盖账户与卡片主档。按既定顺序，菜单、sign-on 和用户管理留在这些业务程序之后。 [后续 oracle 记录](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+COSGN00C 完成 79 例、0 diffs，比较业务响应、COMMAREA 业务字段和全部 80 字节 USRSEC after-images。APP 负责固定宽度和大写输入转换、响应文案和生成的 H2 主键查询。35 行 codec、49 行 Java fixture 与 74 行 GnuCOBOL boundary 单列为迁移 scaffolding。APP review 拒绝 1 个无改动的 query 提案。最终主键绑定经 Basic CLI 与 H2 验证。`leadkit tests` 缺少 COSGN00C native descriptor，未生成 `.spptest`。 [规则卡](specs/COSGN00C.json) · [差分明细](evidence/COSGN00C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cosgn00c-sign-on)
+
+累计完成 12 项 core batch 与 13 项 CICS，共 2,080 例、0 diffs。剩余 12 项 CICS。下一项 **COUSR00C**，随后处理 COUSR01C/02C/03C 和两项菜单的业务规则。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+
+COTRN01C、COACCT01 和 COCRDSLC 的 242 例回归报告与已提交证据逐字节一致。

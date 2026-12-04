@@ -12,6 +12,7 @@ SCHEMAS = {
     "posted": (350, 16, None),
     "statement-transaction": (350, 32, None),
     "card": (150, 16, None),
+    "security": (80, 8, None),
     "customer": (500, 9, None),
     "transaction-type": (60, 2, None),
     "transaction-category": (60, 6, None),

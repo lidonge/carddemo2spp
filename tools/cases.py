@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157}
 GENERATED = 64
 
 
@@ -1115,6 +1115,45 @@ def generated_system_date(rng, index):
     return f"generated_{index:03d}", dict(timestamp=f"{day} {time}", message=f"fixture {index}")
 
 
+
+def sign_on_fixture(name, user="demo", password="phrase", *, rows=None, missing_file=False):
+    if rows is None:
+        rows = [dict(userId="DEMO", password="PHRASE", userType="U", firstName="Demo",
+                     lastName="Fixture", filler="retained")]
+    return name, dict(submission=dict(userId=user, password=password), users=rows,
+                      missing_file=missing_file)
+
+
+def sign_on_edges():
+    yield sign_on_fixture("regular_casefold")
+    yield sign_on_fixture("admin_casefold", rows=[dict(userId="DEMO", password="PHRASE", userType="A")])
+    yield sign_on_fixture("unknown_type_routes_to_regular", rows=[
+        dict(userId="DEMO", password="PHRASE", userType="?")])
+    yield sign_on_fixture("both_blank", "", "")
+    yield sign_on_fixture("low_user", "\0" * 8)
+    yield sign_on_fixture("blank_password", password="")
+    yield sign_on_fixture("low_password", password="\0" * 8)
+    yield sign_on_fixture("mixed_low_password", password="\0A")
+    yield sign_on_fixture("exact_leading_space", " demo")
+    yield sign_on_fixture("wrong_password", password="phrase!")
+    yield sign_on_fixture("stored_lowercase_is_exact", rows=[dict(userId="DEMO", password="phrase")])
+    yield sign_on_fixture("missing_user", "other")
+    yield sign_on_fixture("empty_index", rows=[])
+    yield sign_on_fixture("missing_index", missing_file=True)
+    yield sign_on_fixture("missing_password_precedes_missing_index", password="", missing_file=True)
+
+
+def generated_sign_on(rng, index):
+    suffix = rng.randrange(1000)
+    user = f"u{suffix:03}"
+    password = f"Pa{rng.randrange(10000):04}"
+    rows = [dict(userId=user.upper(), password=password.upper(), userType=rng.choice(("A", "U", "?")),
+                 filler=f"fixture {index}"),
+            dict(userId="OTHER", password="UNUSED", userType="A", lastName="Other")]
+    return sign_on_fixture(f"generated_{index:03d}", user if index % 7 else "absent",
+                           password if index % 3 else "other", rows=rows,
+                           missing_file=index % 19 == 0)
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1141,6 +1180,7 @@ def cases(program):
         "CORPT00C": (report_submission_edges, generated_report_submission),
         "COACCT01": (account_inquiry_edges, generated_account_inquiry),
         "CODATE01": (system_date_edges, generated_system_date),
+        "COSGN00C": (sign_on_edges, generated_sign_on),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

@@ -1,0 +1,79 @@
+domain carddemo;
+
+Enum SignOnOutcome { Lookup, MissingUserId, MissingPassword, UserNotFound, VerificationUnavailable, WrongPassword, Authenticated }
+const String AdministratorType = "A";
+const String SignOnTransaction = "CC00";
+const String SignOnProgram = "COSGN00C";
+
+Enum SignOnDestination { Pending, Administration, CardServices }
+
+Role SignOnCredentials {
+    business("Exact sign-on user name") String userId;
+    String password;
+    boolean userIdMissing;
+    boolean passwordMissing;
+    boolean securityAvailable;
+}
+
+Entity UserSecurityRow {
+    business("Exact sign-on user name") String userId;
+    String firstName;
+    String lastName;
+    String password;
+    String userType;
+    String filler;
+}
+
+Contract SignOnResult {
+    SignOnOutcome outcome;
+    SignOnDestination destination;
+    business("Exact sign-on user name") String userId;
+    String userType;
+    String sourceTransaction;
+    String sourceProgram;
+}
+
+atomic query findSignOnUser(UserSecurityRow, UserSecurityRow[]);
+atomic calculate assessSignOnCredentials(SignOnCredentials, UserSecurityRow, SignOnResult) {
+    SignOnResult.userId = SignOnCredentials.userId;
+    SignOnResult.destination = SignOnDestination.Pending;
+    SignOnResult.sourceProgram = null;
+    SignOnResult.sourceTransaction = null;
+    SignOnResult.userType = null;
+    if (SignOnCredentials.userIdMissing) {
+        SignOnResult.outcome = SignOnOutcome.MissingUserId;
+    } else if (SignOnCredentials.passwordMissing) {
+        SignOnResult.outcome = SignOnOutcome.MissingPassword;
+    } else if (!SignOnCredentials.securityAvailable) {
+        SignOnResult.outcome = SignOnOutcome.VerificationUnavailable;
+    } else {
+        UserSecurityRow.userId = SignOnCredentials.userId;
+        SignOnResult.outcome = SignOnOutcome.Lookup;
+    }
+}
+
+atomic calculate verifySignOnPassword(SignOnCredentials, UserSecurityRow[], SignOnResult) {
+    SignOnResult.outcome = SignOnOutcome.UserNotFound;
+    for (UserSecurityRow user : UserSecurityRow[]) {
+        if (user.password == SignOnCredentials.password) {
+            SignOnResult.outcome = SignOnOutcome.Authenticated;
+            SignOnResult.sourceProgram = SignOnProgram;
+            SignOnResult.sourceTransaction = SignOnTransaction;
+            SignOnResult.userType = user.userType;
+            SignOnResult.destination = SignOnDestination.CardServices;
+            if (user.userType == AdministratorType) {
+                SignOnResult.destination = SignOnDestination.Administration;
+            }
+        } else {
+            SignOnResult.outcome = SignOnOutcome.WrongPassword;
+        }
+    }
+}
+
+readonly Scenario serial signOn(SignOnCredentials, UserSecurityRow, UserSecurityRow[], SignOnResult) {
+    assessSignOnCredentials;
+    if (SignOnResult.outcome == SignOnOutcome.Lookup) {
+        findSignOnUser;
+        verifySignOnPassword;
+    }
+}

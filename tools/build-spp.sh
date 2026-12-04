@@ -26,6 +26,6 @@ gen="$base/generated"
 mkdir -p "$gen/classes"
 find "$gen/src/main/java/demo/carddemo" -type f -name '*.java' ! -name ApiUtil.java ! -name CarddemoApi.java ! -name CarddemoApiController.java | sort > "$gen/sources"
 printf '%s\n' "$PWD/runner/ScenarioRunner.java" "$PWD/runner/TransactionViewFixture.java" \
-    "$PWD/runner/AccountUpdateFixture.java" "$PWD/runner/CardMasterFixture.java" >> "$gen/sources"
+    "$PWD/runner/AccountUpdateFixture.java" "$PWD/runner/CardMasterFixture.java" "$PWD/runner/UserSecurityFixture.java" >> "$gen/sources"
 "$JAVA_HOME/bin/javac" -cp "$classpath" -d "$gen/classes" @"$gen/sources"
 printf '%s\n' "$gen/classes:$gen/src/main/resources:$classpath" > "$gen/classpath"

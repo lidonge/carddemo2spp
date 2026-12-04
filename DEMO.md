@@ -178,3 +178,19 @@ transaction {
 ```
 
 The `confirm_changed_name` fixture returns the refreshed holder for review and preserves every card-record byte. The `confirm_save` fixture commits the change and checks the after-image, response fields and COMMAREA business fields. [Card-update evidence](evidence/COCRDUPC-difftest.json)
+
+## Signing on with a legacy user record
+
+The COBOL sign-on uppercases both submitted fields before an exact keyed read and compares the normalized password with the stored bytes. It selects administration only for the exact administrator user type. [COSGN00C source](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COSGN00C.cbl#L117-L139)
+
+```spp
+readonly Scenario serial signOn(SignOnCredentials, UserSecurityRow, UserSecurityRow[], SignOnResult) {
+    assessSignOnCredentials;
+    if (SignOnResult.outcome == SignOnOutcome.Lookup) {
+        findSignOnUser;
+        verifySignOnPassword;
+    }
+}
+```
+
+The `admin_casefold` fixture reaches the administrator destination. The `stored_lowercase_is_exact` fixture rejects a stored lowercase password. All 79 cases match the business response, session fields and security rows. [Sign-on evidence](evidence/COSGN00C-difftest.json)

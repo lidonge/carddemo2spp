@@ -1,6 +1,9 @@
 domain carddemo;
 
 tables entities {
+    table USER_SECURITY(UserSecurityRow) {
+        primarykey(UserSecurityRow.userId);
+    }
     table CARD_ACCOUNT_MASTER(CardAccountUpdateRow) {
         primarykey(CardAccountUpdateRow.id);
     }
