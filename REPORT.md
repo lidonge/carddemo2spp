@@ -112,7 +112,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COCRDLIC | 1459 | 173 | 93 | 0 | 续页键取满页后的下一条物理记录，零页码倒查减一后变成 1 | 采用有序行与位置标记的表示，lead 重写筛选、游标与错误处理 |
 | COCRDSLC | 887 | 89（含共享卡主档新增 3 行） | 87 | 0 | 只按卡号读取，保留请求账号与卡所属账号不一致时返回详情的行为 | 采用直接与预选请求的分流，lead 重写校验、结果和 APP 查询绑定 |
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
-| CODATE01 | 524 | — | — | — | — | — |
+| CODATE01 | 524 | 18 | 70 | 0 | 忽略请求体，日期和时间来自同一次采样 | 采用 clock 整体投影，lead 修正参与者和场景调用 |
 | COMEN01C | 308 | — | — | — | — | — |
 | COPAUA0C | 1026 | — | — | — | — | — |
 | COPAUS0C | 1032 | — | — | — | — | — |
@@ -153,6 +153,8 @@ CORPT00C 比较 JOBS 队列的全部 80 字节记录、响应诊断与字段重�
 
 COACCT01 比较完整的 1000 字节 MQ reply 或 error payload，以及全部账户行。请求为四字节功能码和十一字节账户键。S++ 使用 APP 生成的主键 repository 查询账户，APP locale 渲染标签及有符号 DISPLAY 字段。53 行请求／格式适配和 91 行 oracle boundary 单列为 scaffolding。APP review 拒绝 1 个 query hole，最终绑定通过 Basic CLI 和 H2 差分。工具缺少 native descriptor，未生成 `.spptest`。 [COACCT01 SPEC](specs/COACCT01.json) · [差分明细](evidence/COACCT01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coacct01-account-inquiry)
 
-累计完成 12 项 core batch 与 11 项 CICS，共 1,931 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜、年末、闰日和小时的前导零。APP locale 保留日期时间格式和标签，16 行格式适配、43 行 oracle boundary 单列为 scaffolding。APP review 没有 holes，沿用 shared testing application。工具缺少 native descriptor，未生成 `.spptest`。 [CODATE01 SPEC](specs/CODATE01.json) · [差分明细](evidence/CODATE01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#codate01-system-clock-inquiry)
+
+累计完成 12 项 core batch 与 12 项 CICS，共 2,001 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 
 剩余 16 项 CICS。下一项为 **CORPT00C**（交易报表提交），优先对照日期校验、提交参数和作业请求的业务结果。

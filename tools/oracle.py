@@ -40,6 +40,7 @@ STATEMENT_INPUTS = {
 STATEMENT_REPLY_SIZE = 1002
 STATEMENT_OUTPUTS = {"STMTFILE": 80, "HTMLFILE": 100}
 REPORT_SIZE = 133
+QUEUE_RECORD_SIZE = 1000
 REASONS = {
     "InvalidCard": (100, "INVALID CARD NUMBER FOUND"),
     "MissingAccount": (101, "ACCOUNT RECORD NOT FOUND"),
@@ -233,6 +234,15 @@ def oracle(program, case, work):
         response, commarea = job.stdout.splitlines()
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
+
+    if program == "CODATE01":
+        date, time = case["timestamp"].split()
+        env["COB_CURRENT_DATE"] = date.replace("-", "/") + " " + time + ".00"
+        message = case["message"].encode("ascii").ljust(QUEUE_RECORD_SIZE) + b"\n"
+        job = subprocess.run([BIN / "CODATE01-fallback"], input=message, capture_output=True,
+                             env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
     if program == "COACCT01":
         from account_inquiry import account_inquiry_request

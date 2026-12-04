@@ -1,0 +1,18 @@
+domain carddemo;
+
+Role SystemClockSample {
+    int localDate;
+    int localTime;
+}
+
+Contract SystemClockReply {
+    SystemClockSample clock;
+}
+
+atomic calculate publishSystemClock(SystemClockSample, SystemClockReply) {
+    SystemClockReply.clock = SystemClockSample;
+}
+
+readonly Scenario serial inquireSystemClock(SystemClockSample, SystemClockReply) {
+    publishSystemClock;
+}

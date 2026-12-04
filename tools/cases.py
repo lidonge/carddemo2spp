@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156}
 GENERATED = 64
 
 
@@ -1097,6 +1097,24 @@ def generated_account_inquiry(rng, index):
                                    missing_file=index % 13 == 0)
 
 
+def system_date_edges():
+    for name, timestamp in (
+        ("midnight", "2027-01-01 00:00:00"),
+        ("last_second_of_year", "2026-12-31 23:59:59"),
+        ("leap_day", "2024-02-29 08:07:06"),
+        ("single_digits", "2026-01-02 03:04:05"),
+        ("last_second_of_leap_day", "2024-02-29 23:59:59"),
+    ):
+        yield name, dict(timestamp=timestamp, message="")
+    yield "arbitrary_request", dict(timestamp="2026-01-02 03:04:05", message="NOT-A-COMMAND 99999999999")
+
+
+def generated_system_date(rng, index):
+    day = f"{rng.randint(1970, 2099):04}-{rng.randint(1, 12):02}-{rng.randint(1, 28):02}"
+    time = f"{rng.randint(0, 23):02}:{rng.randint(0, 59):02}:{rng.randint(0, 59):02}"
+    return f"generated_{index:03d}", dict(timestamp=f"{day} {time}", message=f"fixture {index}")
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1122,6 +1140,7 @@ def cases(program):
         "COCRDUPC": (card_update_edges, generated_card_update),
         "CORPT00C": (report_submission_edges, generated_report_submission),
         "COACCT01": (account_inquiry_edges, generated_account_inquiry),
+        "CODATE01": (system_date_edges, generated_system_date),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

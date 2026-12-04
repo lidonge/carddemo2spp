@@ -1,10 +1,9 @@
 """Render COACCT01's fixed-width queue records from the generated inquiry."""
 from account_update import DB_FIELDS, database_row
 from indexed_listing import templates
-from oracle import ACCOUNT, pack
+from oracle import ACCOUNT, QUEUE_RECORD_SIZE, pack
 from transaction_add import fixed
 
-QUEUE_RECORD_SIZE = 1000
 ACCOUNT_KEY_SIZE = 11
 REQUEST_FUNCTION = "INQA"
 DISPLAY_ZERO_ACCOUNT = "0" * ACCOUNT_KEY_SIZE

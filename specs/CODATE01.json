@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CODATE01/4000-PROCESS-REQUEST-REPLY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CODATE01.cbl"
+  },
+  "purpose": "Return the system date and local time as a single response to each accepted request envelope.",
+  "inputs": [
+    {
+      "name": "Clock sample",
+      "type_or_field": "One reading containing local calendar date and time to whole-second precision."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Clock reply",
+      "type_or_field": "The same date and time from the one reading; the application formats the legacy 1000-byte reply."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Request received",
+      "then": "Read the clock once and return both the date and time derived from that reading. Request body bytes do not gate or change the reply."
+    },
+    {
+      "when": "Reply rendered",
+      "then": "APP uses month-day-year, hours-minutes-seconds with colon separators and fixed-width ASCII padding."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "A single response uses a consistent clock reading, including at midnight.",
+    "APP owns clock acquisition and reply labels.",
+    "No account or transaction data is read or updated."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The oracle obtains a frozen local timestamp from GnuCOBOL and substitutes CICS clock and MQ calls. Native CICS timezone configuration, CCSID and MQ syncpoint are outside the comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "4000-PROCESS-REQUEST-REPLY",
+    "paragraphs": [
+      {
+        "name": "1000-CONTROL",
+        "at": "CODATE01.cbl:127",
+        "roles": [],
+        "performs": [
+          "2100-OPEN-ERROR-QUEUE",
+          "2300-OPEN-INPUT-QUEUE",
+          "2400-OPEN-OUTPUT-QUEUE",
+          "3000-GET-REQUEST",
+          "4000-MAIN-PROCESS",
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2300-OPEN-INPUT-QUEUE",
+        "at": "CODATE01.cbl:171",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "2400-OPEN-OUTPUT-QUEUE",
+        "at": "CODATE01.cbl:204",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "2100-OPEN-ERROR-QUEUE",
+        "at": "CODATE01.cbl:238",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "4000-MAIN-PROCESS",
+        "at": "CODATE01.cbl:274",
+        "roles": [],
+        "performs": [
+          "3000-GET-REQUEST"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-GET-REQUEST",
+        "at": "CODATE01.cbl:283",
+        "roles": [],
+        "performs": [
+          "4000-PROCESS-REQUEST-REPLY",
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQGET"
+        ]
+      },
+      {
+        "name": "4000-PROCESS-REQUEST-REPLY",
+        "at": "CODATE01.cbl:339",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "4100-PUT-REPLY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4100-PUT-REPLY",
+        "at": "CODATE01.cbl:366",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQPUT"
+        ]
+      },
+      {
+        "name": "9000-ERROR",
+        "at": "CODATE01.cbl:405",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQPUT"
+        ]
+      },
+      {
+        "name": "8000-TERMINATION",
+        "at": "CODATE01.cbl:442",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "5000-CLOSE-INPUT-QUEUE",
+          "5100-CLOSE-OUTPUT-QUEUE",
+          "5200-CLOSE-ERROR-QUEUE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5000-CLOSE-INPUT-QUEUE",
+        "at": "CODATE01.cbl:456",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      },
+      {
+        "name": "5100-CLOSE-OUTPUT-QUEUE",
+        "at": "CODATE01.cbl:478",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      },
+      {
+        "name": "5200-CLOSE-ERROR-QUEUE",
+        "at": "CODATE01.cbl:501",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "MQPUT",
+        "at": "CODATE01.cbl:383"
+      },
+      {
+        "name": "MQPUT",
+        "at": "CODATE01.cbl:420"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:461"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:483"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:506"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:461"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:483"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "CODATE01.cbl:506"
+      },
+      {
+        "name": "MQPUT",
+        "at": "CODATE01.cbl:420"
+      }
+    ],
+    "segments": []
+  }
+}

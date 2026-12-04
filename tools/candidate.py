@@ -21,6 +21,7 @@ from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, 
 from report_submission import report_submission_job
 from statement import statement
 from statement_file import statement_file_job
+from system_date import system_date_job
 from transaction_add import transaction_add_job
 from transaction_browse import transaction_browse_job
 from transaction_view import transaction_view_job
@@ -180,6 +181,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "CODATE01":
+        return system_date_job(case, scenarios)
     if program == "COACCT01":
         return account_inquiry_job(case, scenarios)
     if program == "CORPT00C":

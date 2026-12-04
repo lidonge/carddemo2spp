@@ -93,6 +93,9 @@ python3 tools/prepare_report_submission_oracle.py "$upstream/app/cbl/CORPT00C.cb
 source="$dest/patched/COACCT01.cbl"
 python3 tools/prepare_account_inquiry_oracle.py "$upstream/app/app-vsam-mq/cbl/COACCT01.cbl" "$source"
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/COACCT01-fallback" "$source"
+source="$dest/patched/CODATE01.cbl"
+python3 tools/prepare_system_date_oracle.py "$upstream/app/app-vsam-mq/cbl/CODATE01.cbl" "$source"
+"${cobc[@]}" -std=ibm -x -o "$dest/CODATE01-fallback" "$source"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"
