@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from account_extract import extract_accounts
+from billing import bill_job
 from daily_report import daily_report
 from daily_verification import verify_daily
 from indexed_listing import LISTINGS, listing_result
@@ -167,6 +168,8 @@ def candidate(program, case, scenarios):
         return verify_daily(case, scenarios)
     if program == "CBTRN03C":
         return daily_report(case, scenarios)
+    if program == "COBIL00C":
+        return bill_job(case, scenarios)
     if program == "CBIMPORT":
         return import_job(case, scenarios)
     if program == "CBEXPORT":

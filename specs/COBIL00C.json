@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COBIL00C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COBIL00C.cbl"
+  },
+  "purpose": "Preview an account balance or confirm payment of the outstanding balance, producing a payment transaction and a revised balance.",
+  "inputs": [
+    {
+      "name": "BillPaymentFacts",
+      "type_or_field": "Account identifier presence, confirmation mode, account lookup outcome, and prior highest transaction ID."
+    },
+    {
+      "name": "BillPaymentAccount",
+      "type_or_field": "Read account and its balance in signed cents."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "BillPaymentPlan",
+      "type_or_field": "Business outcome, payment amount in cents and next transaction ID."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Absent account ID",
+      "then": "Return MissingAccountId without a lookup."
+    },
+    {
+      "when": "Confirmation is No or Invalid",
+      "then": "Return Cancelled or InvalidConfirmation respectively without a lookup."
+    },
+    {
+      "when": "Account lookup is missing or failed",
+      "then": "Return the corresponding lookup outcome."
+    },
+    {
+      "when": "Account balance is zero or negative",
+      "then": "Return NothingDue."
+    },
+    {
+      "when": "Confirmation is omitted and balance is positive",
+      "then": "Return ConfirmationRequired and expose the current balance."
+    },
+    {
+      "when": "Confirmation is Yes and balance is positive",
+      "then": "Attempt the payment using the low eleven digits of positive balance cents. Use the next sixteen-digit transaction ID, with zero as the preceding ID when the browse reports EOF."
+    },
+    {
+      "when": "Payment write is attempted",
+      "then": "Subtract the narrowed payment amount from the account even when WRITE returns a duplicate or other error. Transfer the same cents from outstanding balance to the payment clearing leg."
+    },
+    {
+      "when": "Card cross-reference is absent",
+      "then": "The source still attempts the insert and balance rewrite; the card defaults to blanks."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Before the initial account gate the source treats both spaces and low values as missing and accepts both upper- and lower-case confirmations.",
+    "APP owns mappings for payment transaction codes, origin, description, merchant defaults, timestamps, and response message keys.",
+    "The S++ use case scope excludes the CICS session and screen handling. Compare account and transaction DB outcomes and the business response and COMMAREA fields.",
+    "The APP normalizes account and previous transaction identifiers using the legacy unsigned DISPLAY move before numeric decisions."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The fallback starts at the business paragraph, substitutes indexed READ/WRITE/REWRITE/browse and the frozen clock, and projects business response fields and COMMAREA identity. Native terminal behavior is outside this comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COBIL00C.cbl:99",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-BILLPAY-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COBIL00C.cbl:154",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "ENDBR-TRANSACT-FILE",
+          "GET-CURRENT-TIMESTAMP",
+          "READ-ACCTDAT-FILE",
+          "READ-CXACAIX-FILE",
+          "READPREV-TRANSACT-FILE",
+          "SEND-BILLPAY-SCREEN",
+          "STARTBR-TRANSACT-FILE",
+          "UPDATE-ACCTDAT-FILE",
+          "WRITE-TRANSACT-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-CURRENT-TIMESTAMP",
+        "at": "COBIL00C.cbl:249",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COBIL00C.cbl:273",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-BILLPAY-SCREEN",
+        "at": "COBIL00C.cbl:289",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-BILLPAY-SCREEN",
+        "at": "COBIL00C.cbl:306",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COBIL00C.cbl:319",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-ACCTDAT-FILE",
+        "at": "COBIL00C.cbl:343",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-ACCTDAT-FILE",
+        "at": "COBIL00C.cbl:377",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READ-CXACAIX-FILE",
+        "at": "COBIL00C.cbl:408",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "STARTBR-TRANSACT-FILE",
+        "at": "COBIL00C.cbl:441",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READPREV-TRANSACT-FILE",
+        "at": "COBIL00C.cbl:472",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "ENDBR-TRANSACT-FILE",
+        "at": "COBIL00C.cbl:501",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-TRANSACT-FILE",
+        "at": "COBIL00C.cbl:510",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COBIL00C.cbl:552",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-BILLPAY-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COBIL00C.cbl:560",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

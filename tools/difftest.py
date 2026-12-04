@@ -64,9 +64,10 @@ def compare(program, case_name, fixture, work, scenarios):
     if "listing" in legacy:
         width = LISTINGS[program].width if program in LISTINGS else sum(size for _, _, size in fields(TRAN))
         counts["listing"] = sum(len(line) == width for line in legacy["listing"].split(b"\n"))
+    hashed = dict.fromkeys((*counts, *(key for key in ("response", "commarea") if key in legacy)))
     report = dict(case=case_name, exit=legacy["exit"], abend=legacy["abend"], records=counts,
                   differences=differences,
-                  sha256={key: sha256(legacy[key]).hexdigest() for key in counts})
+                  sha256={key: sha256(legacy[key]).hexdigest() for key in hashed})
     if differences:
         report["facts"] = fixture
     return report

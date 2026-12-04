@@ -1,0 +1,77 @@
+domain carddemo;
+
+Enum BillConfirmation { Unspecified, Yes, No, Invalid }
+Enum BillAccountLookup { Found, NotFound, Failed }
+Enum BillOutcome { MissingAccountId, Cancelled, InvalidConfirmation, MissingAccount, AccountLookupError, NothingDue, ConfirmationRequired, AttemptPayment }
+
+Role BillPaymentFacts {
+    boolean accountIdPresent;
+    BillConfirmation confirmation;
+    BillAccountLookup lookup;
+    business("Highest legacy transaction reference") long previousTransactionId;
+}
+
+Role BillPaymentAccount {
+    business("Payment journal position reference") String positionId;
+    quantum long balance;
+}
+
+Role BillPaymentLeg {
+    business("Payment journal position reference") String positionId;
+    quantum long clearing;
+}
+
+Contract BillPaymentPlan {
+    BillOutcome outcome;
+    long amount;
+    business("Bill payment transaction reference") long transactionId;
+}
+
+const int BillAmountWidthFactor = 100;
+const int BillTransactionIdWidthFactor = 10000000;
+
+atomic calculate planBillPayment(BillPaymentFacts, BillPaymentAccount, BillPaymentPlan) {
+    BillPaymentPlan.amount = 0;
+    BillPaymentPlan.transactionId = 0;
+    if (!BillPaymentFacts.accountIdPresent) {
+        BillPaymentPlan.outcome = BillOutcome.MissingAccountId;
+    } else if (BillPaymentFacts.confirmation == BillConfirmation.No) {
+        BillPaymentPlan.outcome = BillOutcome.Cancelled;
+    } else if (BillPaymentFacts.confirmation == BillConfirmation.Invalid) {
+        BillPaymentPlan.outcome = BillOutcome.InvalidConfirmation;
+    } else if (BillPaymentFacts.lookup == BillAccountLookup.NotFound) {
+        BillPaymentPlan.outcome = BillOutcome.MissingAccount;
+    } else if (BillPaymentFacts.lookup == BillAccountLookup.Failed) {
+        BillPaymentPlan.outcome = BillOutcome.AccountLookupError;
+    } else if (BillPaymentAccount.balance <= 0) {
+        BillPaymentPlan.outcome = BillOutcome.NothingDue;
+    } else if (BillPaymentFacts.confirmation == BillConfirmation.Unspecified) {
+        BillPaymentPlan.outcome = BillOutcome.ConfirmationRequired;
+        BillPaymentPlan.amount = BillPaymentAccount.balance;
+    } else {
+        long amountModulus = DisplayBase * BillAmountWidthFactor;
+        long transactionIdModulus = DisplayBase * BillTransactionIdWidthFactor;
+        BillPaymentPlan.outcome = BillOutcome.AttemptPayment;
+        BillPaymentPlan.amount = BillPaymentAccount.balance % amountModulus;
+        BillPaymentPlan.transactionId = (BillPaymentFacts.previousTransactionId + 1) % transactionIdModulus;
+    }
+}
+
+readonly Scenario serial assessBillPayment(BillPaymentFacts, BillPaymentAccount, BillPaymentPlan) {
+    planBillPayment;
+}
+
+quantum update applyBillPayment(BillPaymentAccount, BillPaymentLeg, BillPaymentPlan) {
+    BillPaymentAccount.balance -> BillPaymentLeg.clearing : BillPaymentPlan.amount;
+}
+
+Scenario serial settleBillPayment(BillPaymentAccount, BillPaymentLeg, BillPaymentPlan) {
+    if (BillPaymentPlan.outcome == BillOutcome.AttemptPayment) {
+        transaction {
+            applyBillPayment bounds {
+                BillPaymentAccount.balance: [null, null];
+                BillPaymentLeg.clearing: [null, null];
+            };
+        }
+    }
+}

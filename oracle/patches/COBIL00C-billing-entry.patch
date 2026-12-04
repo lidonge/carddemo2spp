@@ -1,0 +1,331 @@
+--- COBIL00C.cbl
++++ COBIL00C.cbl
+@@ -29,0 +30,14 @@
++       INPUT-OUTPUT SECTION.
++       FILE-CONTROL.
++           SELECT ACCOUNT-INDEX ASSIGN TO ACCTFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-ACCOUNT-ID FILE STATUS INDEX-STATUS.
++           SELECT XREF-INDEX ASSIGN TO XREFFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-CARD-ID
++               ALTERNATE RECORD KEY INDEX-XREF-ACCOUNT-ID
++               FILE STATUS INDEX-STATUS.
++           SELECT TRAN-INDEX ASSIGN TO TRANFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-TRAN-ID FILE STATUS INDEX-STATUS.
++
+@@ -30,0 +45,15 @@
++       FILE SECTION.
++       FD ACCOUNT-INDEX.
++       01 INDEX-ACCOUNT.
++           05 INDEX-ACCOUNT-ID PIC 9(11).
++           05 FILLER PIC X(289).
++       FD XREF-INDEX.
++       01 INDEX-XREF.
++           05 INDEX-CARD-ID PIC X(16).
++           05 FILLER PIC X(9).
++           05 INDEX-XREF-ACCOUNT-ID PIC 9(11).
++           05 FILLER PIC X(14).
++       FD TRAN-INDEX.
++       01 INDEX-TRAN.
++           05 INDEX-TRAN-ID PIC X(16).
++           05 FILLER PIC X(334).
+@@ -84,2 +113 @@
+-       COPY DFHAID.
+-       COPY DFHBMSCA.
++       01 DFHGREEN PIC X VALUE X'F4'.
+@@ -90,4 +118,4 @@
+-       LINKAGE SECTION.
+-       01  DFHCOMMAREA.
+-         05  LK-COMMAREA                           PIC X(01)
+-             OCCURS 1 TO 32767 TIMES DEPENDING ON EIBCALEN.
++       01 INDEX-STATUS PIC XX.
++       01 REQUEST-ACCOUNT PIC X(11).
++       01 REQUEST-CONFIRM PIC X.
++       01 ORACLE-DATETIME PIC X(21).
+@@ -95,3 +122,0 @@
+-      *----------------------------------------------------------------*
+-      *                       PROCEDURE DIVISION
+-      *----------------------------------------------------------------*
+@@ -99,46 +124,16 @@
+-       MAIN-PARA.
+-
+-           SET ERR-FLG-OFF     TO TRUE
+-           SET USR-MODIFIED-NO TO TRUE
+-
+-           MOVE SPACES TO WS-MESSAGE
+-                          ERRMSGO OF COBIL0AO
+-
+-           IF EIBCALEN = 0
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-               PERFORM RETURN-TO-PREV-SCREEN
+-           ELSE
+-               MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA
+-               IF NOT CDEMO-PGM-REENTER
+-                   SET CDEMO-PGM-REENTER    TO TRUE
+-                   MOVE LOW-VALUES          TO COBIL0AO
+-                   MOVE -1       TO ACTIDINL OF COBIL0AI
+-                   IF CDEMO-CB00-TRN-SELECTED NOT =
+-                                              SPACES AND LOW-VALUES
+-                       MOVE CDEMO-CB00-TRN-SELECTED TO
+-                            ACTIDINI OF COBIL0AI
+-                       PERFORM PROCESS-ENTER-KEY
+-                   END-IF
+-                   PERFORM SEND-BILLPAY-SCREEN
+-               ELSE
+-                   PERFORM RECEIVE-BILLPAY-SCREEN
+-                   EVALUATE EIBAID
+-                       WHEN DFHENTER
+-                           PERFORM PROCESS-ENTER-KEY
+-                       WHEN DFHPF3
+-                           IF CDEMO-FROM-PROGRAM = SPACES OR LOW-VALUES
+-                               MOVE 'COMEN01C' TO CDEMO-TO-PROGRAM
+-                           ELSE
+-                               MOVE CDEMO-FROM-PROGRAM TO
+-                               CDEMO-TO-PROGRAM
+-                           END-IF
+-                           PERFORM RETURN-TO-PREV-SCREEN
+-                       WHEN DFHPF4
+-                           PERFORM CLEAR-CURRENT-SCREEN
+-                       WHEN OTHER
+-                           MOVE 'Y'                       TO WS-ERR-FLG
+-                           MOVE CCDA-MSG-INVALID-KEY      TO WS-MESSAGE
+-                           PERFORM SEND-BILLPAY-SCREEN
+-                   END-EVALUATE
+-               END-IF
+-           END-IF
++           ACCEPT REQUEST-ACCOUNT FROM ARGUMENT-VALUE
++           ACCEPT REQUEST-CONFIRM FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-USER-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CUST-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-ACCT-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CARD-NUM FROM ARGUMENT-VALUE
++           MOVE REQUEST-ACCOUNT TO ACTIDINI OF COBIL0AI
++           MOVE REQUEST-CONFIRM TO CONFIRMI OF COBIL0AI
++           OPEN I-O ACCOUNT-INDEX TRAN-INDEX
++           OPEN INPUT XREF-INDEX
++           PERFORM PROCESS-ENTER-KEY
++           DISPLAY WS-MESSAGE CURBALI OF COBIL0AI
++           DISPLAY CDEMO-USER-ID CDEMO-CUST-ID
++                   CDEMO-ACCT-ID CDEMO-CARD-NUM
++           CLOSE ACCOUNT-INDEX XREF-INDEX TRAN-INDEX
++           GOBACK.
+@@ -146,8 +140,0 @@
+-           EXEC CICS RETURN
+-                     TRANSID (WS-TRANID)
+-                     COMMAREA (CARDDEMO-COMMAREA)
+-           END-EXEC.
+-
+-      *----------------------------------------------------------------*
+-      *                      PROCESS-ENTER-KEY
+-      *----------------------------------------------------------------*
+@@ -251,11 +238,3 @@
+-           EXEC CICS ASKTIME
+-             ABSTIME(WS-ABS-TIME)
+-           END-EXEC
+-
+-           EXEC CICS FORMATTIME
+-             ABSTIME(WS-ABS-TIME)
+-             YYYYMMDD(WS-CUR-DATE-X10)
+-             DATESEP('-')
+-             TIME(WS-CUR-TIME-X08)
+-             TIMESEP(':')
+-           END-EXEC
++           MOVE 0 TO WS-RESP-CD
++
++           PERFORM ORACLE-TIMESTAMP
+@@ -273,16 +251,0 @@
+-       RETURN-TO-PREV-SCREEN.
+-
+-           IF CDEMO-TO-PROGRAM = LOW-VALUES OR SPACES
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-           END-IF
+-           MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+-           MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+-           MOVE ZEROS        TO CDEMO-PGM-CONTEXT
+-           EXEC CICS
+-               XCTL PROGRAM(CDEMO-TO-PROGRAM)
+-               COMMAREA(CARDDEMO-COMMAREA)
+-           END-EXEC.
+-
+-      *----------------------------------------------------------------*
+-      *                      SEND-BILLPAY-SCREEN
+-      *----------------------------------------------------------------*
+@@ -295,7 +258 @@
+-           EXEC CICS SEND
+-                     MAP('COBIL0A')
+-                     MAPSET('COBIL00')
+-                     FROM(COBIL0AO)
+-                     ERASE
+-                     CURSOR
+-           END-EXEC.
++           MOVE 0 TO WS-RESP-CD.
+@@ -308,7 +265 @@
+-           EXEC CICS RECEIVE
+-                     MAP('COBIL0A')
+-                     MAPSET('COBIL00')
+-                     INTO(COBIL0AI)
+-                     RESP(WS-RESP-CD)
+-                     RESP2(WS-REAS-CD)
+-           END-EXEC.
++           MOVE 0 TO WS-RESP-CD.
+@@ -345,10 +296 @@
+-           EXEC CICS READ
+-                DATASET   (WS-ACCTDAT-FILE)
+-                INTO      (ACCOUNT-RECORD)
+-                LENGTH    (LENGTH OF ACCOUNT-RECORD)
+-                RIDFLD    (ACCT-ID)
+-                KEYLENGTH (LENGTH OF ACCT-ID)
+-                UPDATE
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           PERFORM ORACLE-READ-ACCOUNT
+@@ -357 +299 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -359 +301 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -379,7 +321 @@
+-           EXEC CICS REWRITE
+-                DATASET   (WS-ACCTDAT-FILE)
+-                FROM      (ACCOUNT-RECORD)
+-                LENGTH    (LENGTH OF ACCOUNT-RECORD)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           PERFORM ORACLE-REWRITE
+@@ -388 +324 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -390 +326 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -410,9 +346 @@
+-           EXEC CICS READ
+-                DATASET   (WS-CXACAIX-FILE)
+-                INTO      (CARD-XREF-RECORD)
+-                LENGTH    (LENGTH OF CARD-XREF-RECORD)
+-                RIDFLD    (XREF-ACCT-ID)
+-                KEYLENGTH (LENGTH OF XREF-ACCT-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           PERFORM ORACLE-READ-XREF
+@@ -421 +349 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -423 +351 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -443,7 +371 @@
+-           EXEC CICS STARTBR
+-                DATASET   (WS-TRANSACT-FILE)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           MOVE 0 TO WS-RESP-CD
+@@ -452 +374 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -454 +376 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -474,9 +396 @@
+-           EXEC CICS READPREV
+-                DATASET   (WS-TRANSACT-FILE)
+-                INTO      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           PERFORM ORACLE-READPREV
+@@ -485 +399 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -487 +401 @@
+-               WHEN DFHRESP(ENDFILE)
++               WHEN 20
+@@ -503,3 +417 @@
+-           EXEC CICS ENDBR
+-                DATASET   (WS-TRANSACT-FILE)
+-           END-EXEC.
++           MOVE 0 TO WS-RESP-CD.
+@@ -512,9 +424 @@
+-           EXEC CICS WRITE
+-                DATASET   (WS-TRANSACT-FILE)
+-                FROM      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC
++           PERFORM ORACLE-WRITE
+@@ -523 +427 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -533,2 +437,2 @@
+-               WHEN DFHRESP(DUPKEY)
+-               WHEN DFHRESP(DUPREC)
++               WHEN 15
++               WHEN 14
+@@ -572,0 +477,52 @@
++
++       ORACLE-READ-ACCOUNT.
++           MOVE ACCT-ID TO INDEX-ACCOUNT-ID
++           READ ACCOUNT-INDEX
++           IF INDEX-STATUS = '00'
++               MOVE INDEX-ACCOUNT TO ACCOUNT-RECORD
++           END-IF
++           PERFORM ORACLE-STATUS.
++       ORACLE-READ-XREF.
++           MOVE XREF-ACCT-ID TO INDEX-XREF-ACCOUNT-ID
++           READ XREF-INDEX KEY INDEX-XREF-ACCOUNT-ID
++           IF INDEX-STATUS = '00'
++               MOVE INDEX-XREF TO CARD-XREF-RECORD
++           END-IF
++           PERFORM ORACLE-STATUS.
++       ORACLE-READPREV.
++           MOVE HIGH-VALUES TO INDEX-TRAN-ID
++           START TRAN-INDEX KEY LESS THAN INDEX-TRAN-ID
++           IF INDEX-STATUS = '00'
++               READ TRAN-INDEX PREVIOUS RECORD
++               IF INDEX-STATUS = '00'
++                   MOVE INDEX-TRAN TO TRAN-RECORD
++               END-IF
++               PERFORM ORACLE-STATUS
++           ELSE
++               MOVE 20 TO WS-RESP-CD
++           END-IF.
++       ORACLE-WRITE.
++           WRITE INDEX-TRAN FROM TRAN-RECORD
++           PERFORM ORACLE-STATUS.
++       ORACLE-REWRITE.
++           REWRITE INDEX-ACCOUNT FROM ACCOUNT-RECORD
++           PERFORM ORACLE-STATUS.
++       ORACLE-STATUS.
++           MOVE 0 TO WS-REAS-CD
++           EVALUATE INDEX-STATUS
++               WHEN '00' MOVE 0 TO WS-RESP-CD
++               WHEN '10' MOVE 20 TO WS-RESP-CD
++               WHEN '22' MOVE 14 TO WS-RESP-CD
++               WHEN '23' MOVE 13 TO WS-RESP-CD
++               WHEN OTHER MOVE 99 TO WS-RESP-CD
++           END-EVALUATE.
++       ORACLE-TIMESTAMP.
++           MOVE FUNCTION CURRENT-DATE TO ORACLE-DATETIME
++           STRING ORACLE-DATETIME(1:4) '-'
++                  ORACLE-DATETIME(5:2) '-'
++                  ORACLE-DATETIME(7:2)
++                  INTO WS-CUR-DATE-X10 END-STRING
++           STRING ORACLE-DATETIME(9:2) ':'
++                  ORACLE-DATETIME(11:2) ':'
++                  ORACLE-DATETIME(13:2)
++                  INTO WS-CUR-TIME-X08 END-STRING.

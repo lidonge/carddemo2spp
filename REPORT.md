@@ -62,7 +62,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | CBSTM03A | 924 | 56 | 80 | 0 | 首读 EOF abend，HTML footer 省略金额，保留两项行为 | 采用客户优先和总额累计，lead 修正 EOF、类型和总额保留 |
 | CBSTM03B | 230 | 39 | 74 | 0 | 不支持的操作返回各文件最近一次状态，未知 DD 保留调用方响应 | 采用未知 DD 和状态保留分支，lead 补齐按 DD 限制读操作 |
 | CBEXPORT | 582 | 53 | 74 | 0 | 五路输入独立扫描，保留没有关联记录的导出行 | 采用序号及计数，lead 修正枚举跳转和 S++ 语法 |
-| CBIMPORT | 487 | 31 | 71 | 0 | 未知记录写 ERROUT 后继续，验证段仅输出消息 | 采用类型分派和计数，lead 修正错误序号来源和计数宽度 |
+| CBIMPORT | 487 | 34 | 71 | 0 | 未知记录写 ERROUT 后继续，验证段仅输出消息 | 采用类型分派和计数，lead 修正错误序号来源和计数宽度 |
 
 CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、110 字节 ARRYFILE、12/39 字节 VBRCFILE payload、原生 GnuCOBOL 变长 framing、退出码和缺失输入文件 abend。COBDATFT shim 依据公开汇编的 type 2 → type 2 分支复制日期字符，涵盖非标准分隔符。Octet 比较采用 ASCII DISPLAY 与 GnuCOBOL 的 4 字节记录头。z/OS BDW/RDW、DISPLAY 诊断和未注入的 I/O 故障仍待验证。 [差分明细](evidence/CBACT01C-difftest.json) · [公开 assembler](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/COBDATFT.asm)
 
@@ -78,7 +78,7 @@ CBTRN01C 比较 350 字节交易打印行、查找输出、六种 DD open 失败
 
 CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查找 abend。77 例覆盖分页、日期边界、同一账户不同卡的 subtotal、signed DISPLAY 溢出、零值抑制和最后一笔重复累计。APP locale 与文件适配器渲染标题、栏位和金额编辑。诊断日志和未注入的物理 I/O 故障留待验证。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBTRN03C-difftest.json) · [规则卡](specs/CBTRN03C.json)
 
-CBSTM03A 逐字节比较 80 字节文本和 100 字节 HTML 对账单，并比较退出码及 abend 类别。覆盖空交易文件、缺失 DD、账户及客户缺失、同账户多卡、有符号金额溢出和 51 × 10 表容量。APP locale 和文件适配器渲染文本及 HTML。APP review 有 0 个 holes，\`leadkit tests\` 缺少该程序的 native descriptor 与 binding。 [差分明细](evidence/CBSTM03A-difftest.json) · [规则卡](specs/CBSTM03A.json)
+CBSTM03A 逐字节比较 80 字节文本和 100 字节 HTML 对账单，并比较退出码及 abend 类别。覆盖空交易文件、缺失 DD、账户及客户缺失、同账户多卡、有符号金额溢出和 51 × 10 表容量。APP locale 和文件适配器渲染文本及 HTML。APP review 有 0 个 holes，`leadkit tests` 缺少该程序的 native descriptor 与 binding。 [差分明细](evidence/CBSTM03A-difftest.json) · [规则卡](specs/CBSTM03A.json)
 
 CBSTM03B 用独立的 COBOL driver 执行原版 subroutine。74 例比较每次调用返回的 2 字节状态和 1000 字节 record area，覆盖四个 DD 的 open/close、两类读取、EOF、键不存在、重复调用及未知操作。CBSTM03A 已接入这份 S++ dispatch，重跑 80 例的结果文件与先前完全相同。另重跑先前八项 batch，结果均为 0 diffs。APP review 有 0 个 holes，两项 statement 的 native suite 均缺少 typed binding。 [差分明细](evidence/CBSTM03B-difftest.json) · [规则卡](specs/CBSTM03B.json)
 
@@ -97,12 +97,14 @@ CBIMPORT 比较五个定长业务输出、132 字节 ERROUT 和完整应用 tran
 
 在线程序采用 **cb2j（cobol2java）CICS + VSAM** 作 oracle，在 NVMe 上使用转换器的独立副本。cb2j 将 VSAM 操作转为数据库表操作，验收比较操作后 DB rows、响应字段和 COMMAREA 业务字段。逐个程序记录 converter 的失败证据，再决定是否需要 thin CICS stub。
 
-优先验证 **COBIL00C** 和 **COTRN02C**。S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。APP 用普通 request 和 response 字段，BMS、屏幕导航及 SEND/RECEIVE MAP 属于原运行环境。
+已验证首项 **COBIL00C**。cb2j 对原程序报 map 数据标识错误，剥离 terminal 执行边界后仍因 `FORMATTIME DATESEP` 解析失败，因此该程序用薄 GnuCOBOL indexed oracle。80 例比较完整账户和交易行、业务消息及余额响应、COMMAREA 的用户／客户／账户／卡字段。COTRN02C 已生成 Java，编译被 NUMVAL／NUMVAL-C 和 VSAM record copy 阻断。 [CICS 技术证据](evidence/cics-oracle.md) · [COBIL00C 差分明细](evidence/COBIL00C-difftest.json)
+
+S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。APP 用普通 request 和 response 字段，BMS、屏幕导航及 SEND/RECEIVE MAP 属于原运行环境。
 
 | Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects | Qwen |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| COBIL00C | 572 | — | — | — | — | — |
-| COTRN02C | 783 | — | — | — | — | — |
+| COBIL00C | 572 | 77 | 80 | 0 | 重复交易写失败后仍扣余额，缺 XREF 仍写交易 | 采用确认、账户和余额 guard，lead 修正金额宽度、序号及 quantum transfer |
+| COTRN02C | 783 | — | — | — | cb2j 生成 Java 后仍有 6 个 javac 错误 | — |
 | COACCT01 | 620 | — | — | — | — | — |
 | COACTUPC | 4236 | — | — | — | — | — |
 | COACTVWC | 941 | — | — | — | — | — |
@@ -129,6 +131,6 @@ CBIMPORT 比较五个定长业务输出、132 字节 ERROUT 和完整应用 tran
 
 ## Handoff
 
-Round 2 已完成其余 10 个 core batch 程序，共 720 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
+Round 2 已完成其余 10 个 core batch 程序，共 720 例、0 diffs。两项 pilot 累计 152 例、0 diffs。最终重跑 12 个 batch 程序，872 例结果文件均与已提交证据逐字节一致。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
 
-下一项是 **COBIL00C**，然后是 **COTRN02C**，用来验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。
+COBIL00C 已完成 fallback 差分及独立训练样本。下一项是 **COTRN02C**，先定位 cb2j runtime 的 numeric intrinsic 与 VSAM record copy 兼容，再接 DB oracle 和线上日期校验。其余 23 个在线程序已登记行数。

@@ -64,6 +64,24 @@ if (ImportFacts.kind == ImportDestination.Error) {
 
 Sequence 87,654,321 is written as `7654321` in the 132-byte error record. The APP supplies the timestamp, text and fixed-record layout. All 71 import cases and 74 export cases match GnuCOBOL. [Import evidence](evidence/CBIMPORT-difftest.json) · [Export evidence](evidence/CBEXPORT-difftest.json)
 
+## Before and after · bill payment and a duplicate transaction
+
+The COBOL program writes the payment transaction before rewriting the account. If the transaction ID wraps to a key already in the index, the original response reports a duplicate and the account still loses the payment amount. [COBIL00C, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L218-L238)
+
+```cobol
+PERFORM WRITE-TRANSACT-FILE
+COMPUTE ACCT-CURR-BAL = ACCT-CURR-BAL - TRAN-AMT
+PERFORM UPDATE-ACCTDAT-FILE
+```
+
+```spp
+quantum update applyBillPayment(BillPaymentAccount, BillPaymentLeg, BillPaymentPlan) {
+    BillPaymentAccount.balance -> BillPaymentLeg.clearing : BillPaymentPlan.amount;
+}
+```
+
+In the synthetic duplicate case, a $123.45 balance drops to zero, the two existing transaction rows remain byte-for-byte identical, and the response reports the duplicate. The GnuCOBOL fallback matched all 80 cases for account rows, transaction rows, business responses, and COMMAREA identity fields. [Bill-payment evidence](evidence/COBIL00C-difftest.json) · [Oracle boundary](evidence/cics-oracle.md)
+
 ## What the batch conversion measured
 
 | Batch job | COBOL source | S++ source | Differential tests |

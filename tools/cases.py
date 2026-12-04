@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145}
 GENERATED = 64
 
 
@@ -426,6 +426,52 @@ def generated_import(rng, index):
     return name, dict(migration_rows=rows)
 
 
+def bill_fixture(name, confirmation="Y", request=1, balance=12345, accounts=None, xrefs=None, transactions=()):
+    account_key = account_id(request) if isinstance(request, int) else request
+    return name, dict(
+        request=dict(account=account_key, confirm=confirmation),
+        session=["DEMOUSER", "000000002", account_id(2), card(2)],
+        accounts=[account(balance=balance), account(2, balance=56789)] if accounts is None else accounts,
+        xrefs=[xref(), xref(2)] if xrefs is None else xrefs,
+        transactions=list(transactions),
+    )
+
+
+def payment_transaction(sequence, **values):
+    return dict(dict(txn(), id=f"{sequence:016d}"), **values)
+
+
+def payment_edges():
+    yield bill_fixture("confirmed_empty_browse")
+    yield bill_fixture("preview", confirmation=" ")
+    yield bill_fixture("cancel", confirmation="n")
+    yield bill_fixture("invalid_confirmation", confirmation="X")
+    yield bill_fixture("account_absent", request="")
+    yield bill_fixture("short_account_id", request="1")
+    yield bill_fixture("edited_account_id", request="1,2", accounts=[account(12)], xrefs=[xref(12)])
+    yield bill_fixture("unknown_account", request=8)
+    yield bill_fixture("zero_due", balance=0)
+    yield bill_fixture("negative_due", balance=-500)
+    yield bill_fixture("missing_xref_still_posts", xrefs=[xref(2)])
+    yield bill_fixture("narrowed_amount", balance=123_456_789_012, transactions=[payment_transaction(4)])
+    yield bill_fixture("narrowed_amount_is_zero", balance=100_000_000_000)
+    yield bill_fixture("global_highest_id", transactions=[payment_transaction(19, card=card(2)),
+                                                        payment_transaction(2)])
+    yield bill_fixture("nonnumeric_highest_id", transactions=[payment_transaction(1, id="XYZ"),
+                                                            payment_transaction(1)])
+    yield bill_fixture("duplicate_still_rewrites", transactions=[payment_transaction(0),
+                                                                payment_transaction(9_999_999_999_999_999)])
+
+
+def generated_payment(rng, index):
+    count = rng.randrange(5)
+    balance = rng.choice([0, rng.randrange(-10**8, 10**8), rng.randrange(10**12)])
+    accounts = [account(1, balance=balance), account(2, balance=rng.randrange(1, 10**7))]
+    prior = [payment_transaction(n, card=card(rng.randrange(1, 3))) for n in rng.sample(range(1, 150), count)]
+    return bill_fixture(f"generated_{index:02d}", confirmation=rng.choice((" ", "Y", "y", "n", "?")),
+                        request=rng.choice((1, 1, 2, 3)), accounts=accounts, transactions=prior)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -440,6 +486,7 @@ def cases(program):
         "CBSTM03B": (statement_file_edges, generated_statement_file),
         "CBEXPORT": (export_edges, generated_export),
         "CBIMPORT": (import_edges, generated_import),
+        "COBIL00C": (payment_edges, generated_payment),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

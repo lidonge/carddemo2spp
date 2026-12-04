@@ -203,6 +203,18 @@ def oracle(program, case, work):
             raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
         return dict(exit=job.returncode, abend=abend, report=report.read_bytes())
 
+    if program == "COBIL00C":
+        load("account", "ACCTFILE", ACCOUNT, case["accounts"])
+        load("xref-interest", "XREFFILE", XREF, case["xrefs"])
+        load("posted", "TRANFILE", TRAN, case["transactions"])
+        request = case["request"]
+        job = subprocess.run([BIN / "COBIL00C-fallback", request["account"], request["confirm"], *case["session"]],
+                             capture_output=True, env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        response, commarea = job.stdout.splitlines()
+        return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
+                    accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
+
     if program == "CBEXPORT":
         for dd, schema, layout, name, _ in MIGRATION_INPUTS.values():
             if case.get("missing_dd") == dd:
