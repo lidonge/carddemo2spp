@@ -29,6 +29,7 @@ from transaction_view import transaction_view_job
 from user_add import user_add_job
 from user_update import user_update_job
 from user_delete import user_delete_job
+from menu import menu_job
 from user_browse import user_browse_job
 
 DEFAULT_GROUP = "DEFAULT"
@@ -188,6 +189,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "COMEN01C":
+        return menu_job(program, case, scenarios)
     if program == "COUSR03C":
         return user_delete_job(case, scenarios)
     if program == "COUSR02C":

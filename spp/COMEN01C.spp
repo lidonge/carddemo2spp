@@ -1,0 +1,26 @@
+domain carddemo;
+const int StandardMenuOptionCount = 11;
+const int AuthorizationMenuOption = 11;
+
+Enum MenuOptionOutcome { Accepted, Invalid, Unavailable }
+Role StandardMenuOption {
+    int option;
+    boolean authorizationInstalled;
+}
+Contract MenuOptionResult {
+    MenuOptionOutcome outcome;
+}
+
+atomic calculate assessStandardMenuOption(StandardMenuOption, MenuOptionResult) {
+    if (StandardMenuOption.option < 1 || StandardMenuOption.option > StandardMenuOptionCount) {
+        MenuOptionResult.outcome = MenuOptionOutcome.Invalid;
+    } else if (StandardMenuOption.option == AuthorizationMenuOption && !StandardMenuOption.authorizationInstalled) {
+        MenuOptionResult.outcome = MenuOptionOutcome.Unavailable;
+    } else {
+        MenuOptionResult.outcome = MenuOptionOutcome.Accepted;
+    }
+}
+
+readonly Scenario serial validateStandardMenuOption(StandardMenuOption, MenuOptionResult) {
+    assessStandardMenuOption;
+}

@@ -244,6 +244,19 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
+    if program == "COMEN01C":
+        from menu import REQUEST as MENU_REQUEST
+
+        sequential("REQUEST").write_bytes(pack(MENU_REQUEST, {
+            "option": case["option"], "userType": case["user_type"],
+            "installed": "Y" if case["installed"] else "N",
+        }))
+        run = subprocess.run([BIN / f"{program}-fallback"], capture_output=True, env=env, cwd=work, check=True)
+        records = run.stdout.split(b"\n")
+        response, = [line[10:] for line in records if line.startswith(b"@RESPONSE ")]
+        commarea, = [line[10:] for line in records if line.startswith(b"@COMMAREA ")]
+        return dict(exit=0, abend=None, response=response, commarea=commarea)
+
     if program in ("COSGN00C", "COUSR00C", "COUSR01C", "COUSR02C", "COUSR03C"):
         from sign_on import REQUEST as SIGN_ON_REQUEST, USER_SECURITY
         from user_add import REQUEST as USER_ADD_REQUEST

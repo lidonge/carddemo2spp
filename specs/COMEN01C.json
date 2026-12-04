@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COMEN01C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COMEN01C.cbl"
+  },
+  "purpose": "Validate a requested menu capability against the pinned option catalog.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "A two-character option field. The APP trims trailing spaces, right-justifies and converts remaining spaces to zero before supplying the numeric selection. Under GnuCOBOL the move to unsigned DISPLAY retains a leading digit sequence and accepts an optional sign. For example 2A becomes 02, A2 becomes 00 and -1 becomes 01."
+    },
+    {
+      "name": "Caller type and optional installation state",
+      "type_or_field": "Role from business COMMAREA and whether authorization list service is installed."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Availability",
+      "type_or_field": "A semantic acceptance or rejection of the requested option."
+    }
+  ],
+  "rules": [
+    {
+      "when": "The normalized option equals zero or exceeds the catalog count",
+      "then": "Reject. The pinned COMEN01C catalog accepts numbers 1 through 11."
+    },
+    {
+      "when": "The caller has exact type U and the selected option is marked A",
+      "then": "Reject as administrator-only. The pinned COMEN02Y catalog marks every option U."
+    },
+    {
+      "when": "Option 11 is selected and the authorization list program is unavailable",
+      "then": "Return option unavailable."
+    },
+    {
+      "when": "The selected catalog item is a placeholder",
+      "then": "Return the coming-soon outcome. The pinned catalog contains no placeholders."
+    },
+    {
+      "when": "A numbered installed option passes the checks",
+      "then": "Accept the business capability."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The rules do not change the authenticated user, user type, customer, account or card fields."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "BMS display, terminal navigation, XCTL execution, and program/transaction routing metadata are outside the service. The APP renders the existing diagnostic messages."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COMEN01C.cbl:75",
+        "roles": [],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-MENU-SCREEN",
+          "RETURN-TO-SIGNON-SCREEN",
+          "SEND-MENU-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COMEN01C.cbl:115",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-MENU-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-SIGNON-SCREEN",
+        "at": "COMEN01C.cbl:196",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-MENU-SCREEN",
+        "at": "COMEN01C.cbl:208",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "BUILD-MENU-OPTIONS",
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-MENU-SCREEN",
+        "at": "COMEN01C.cbl:225",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COMEN01C.cbl:238",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "BUILD-MENU-OPTIONS",
+        "at": "COMEN01C.cbl:262",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

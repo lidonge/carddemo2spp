@@ -114,3 +114,8 @@ for program in COUSR02C COUSR03C; do
     python3 tools/prepare_user_maintenance_oracle.py "$upstream/app/cbl/$program.cbl" "$source"
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/$program-fallback" "$source"
 done
+for program in COMEN01C COADM01C; do
+    source="$dest/patched/$program.cbl"
+    python3 tools/prepare_menu_oracle.py "$upstream/app/cbl/$program.cbl" "$source"
+    "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/$program-fallback" "$source"
+done

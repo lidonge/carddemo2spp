@@ -34,6 +34,7 @@ import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.SignOnRequest;
+import demo.carddemo.carddemo.model.ValidateStandardMenuOptionRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import demo.carddemo.carddemo.model.ViewCardAccountRequest;
 import demo.carddemo.carddemo.model.UpdateCardRequest;
@@ -93,6 +94,7 @@ public final class ScenarioRunner {
                     case "addSecurityUser" -> mapper.treeToValue(facts, AddSecurityUserRequest.class);
                     case "browseSecurityUsers" -> mapper.treeToValue(facts, BrowseSecurityUsersRequest.class);
                     case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);
+                    case "validateStandardMenuOption" -> mapper.treeToValue(facts, ValidateStandardMenuOptionRequest.class);
                     case "settleBillPayment" -> mapper.treeToValue(facts, SettleBillPaymentRequest.class);
                     case "assessTransactionAdd" -> mapper.treeToValue(facts, AssessTransactionAddRequest.class);
                     case "reportTransactionAdd" -> mapper.treeToValue(facts, ReportTransactionAddRequest.class);

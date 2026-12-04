@@ -113,7 +113,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COCRDSLC | 887 | 89（含共享卡主档新增 3 行） | 87 | 0 | 只按卡号读取，保留请求账号与卡所属账号不一致时返回详情的行为 | 采用直接与预选请求的分流，lead 重写校验、结果和 APP 查询绑定 |
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
 | CODATE01 | 524 | 18 | 70 | 0 | 忽略请求体，日期和时间来自同一次采样 | 采用 clock 整体投影，lead 修正参与者和场景调用 |
-| COMEN01C | 308 | — | — | — | — | — |
+| COMEN01C | 308 | 26 | 92 | 0 | 原程序无效选项后仍用该值索引目录，GnuCOBOL 的 U 用户选 99 会 SIGSEGV。 | 采用范围与安装状态判断，lead 修正优先级和 S++ 语法 |
 | COPAUA0C | 1026 | — | — | — | — | — |
 | COPAUS0C | 1032 | — | — | — | — | — |
 | COPAUS1C | 604 | — | — | — | — | — |
@@ -171,4 +171,6 @@ COUSR02C 完成 85 例、0 diffs，比较业务响应、COMMAREA 与完整 USRSE
 
 COUSR03C 完成 78 例、0 diffs，比较响应、业务 COMMAREA 和完整 USRSEC after-images。S++ 锁定同一主键后通过 APP 删除；H2 外键约束模拟删除失败。37 行 codec、109 行共用 indexed maintenance boundary 与新增 H2 fault fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无改动提案，最终 binding 通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。 [规则卡](specs/COUSR03C.json) · [差分明细](evidence/COUSR03C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr03c-user-profile-lookup-and-deletion)
 
-累计完成 12 项 core batch 与 17 项 CICS，共 2,413 例、0 diffs。剩余 8 项 CICS。下一项 **COMEN01C**，再处理 COADM01C。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+COMEN01C 完成 92 例、0 diffs，比较 80 字节诊断与 121 字节业务 COMMAREA。11 个 pinned 菜单项均为 U，无占位。选项 11 检查 pending authorization 服务是否安装。原 COBOL 在给出无效选项诊断后仍按该值查目录。本地 GnuCOBOL 对 U 用户输入 99 触发 SIGSEGV，差分 oracle 的 scratch 程序先保护无效索引，S++ 返回无效选项。20 行迁移 codec 与共用 CICS boundary 单列为 scaffolding。APP review 有 0 个 holes，工具缺少 native descriptor。 [规则卡](specs/COMEN01C.json) · [差分明细](evidence/COMEN01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#comen01c-standard-menu-business-rules)
+
+累计完成 12 项 core batch 与 18 项 CICS，共 2,505 例、0 diffs。剩余 7 项 CICS。下一项 **COADM01C**。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
