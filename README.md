@@ -26,4 +26,4 @@ python3 tools/inventory.py .pilot-scratch/upstream
 
 ## Db2 oracle probe
 
-安装 user-level Open COBOL ESQL 1.4.0 后，设置 `OCESQL_PREFIX` 指向安装目录，并把 PostgreSQL 14.24 的 `initdb`、`pg_ctl`、`psql` 加入 PATH。运行 `tools/probe-db2.sh`。脚本在 NVMe scratch 启动独立 PostgreSQL 实例，加载 pinned extension DDL，并通过 GnuCOBOL 执行从 COTRTLIC 提取的实际 SQL。探针覆盖游标、查询、修改和外键拒删。程序级差分另见 [Oracle 记录](evidence/cics-oracle.md#round-9-db2-oracle-probe)。
+安装 user-level Open COBOL ESQL 1.4.0 后，设置 `OCESQL_PREFIX` 指向安装目录，并把 PostgreSQL 14.24 的 `initdb`、`pg_ctl`、`psql` 加入 PATH。运行 `tools/probe-db2.sh`。脚本在 NVMe scratch 启动独立 PostgreSQL 实例，加载 pinned extension DDL，并通过 GnuCOBOL 执行从 COTRTLIC 提取的实际 SQL。探针覆盖游标、查询、修改和外键拒删，也运行原 COTRTLIC 正向翻页段，校验满页及不满页的 continuation。程序级差分另见 [Oracle 记录](evidence/cics-oracle.md#round-9-db2-oracle-probe)。

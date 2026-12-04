@@ -179,6 +179,6 @@ COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项
 
 COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。 [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
 
-下一项 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。全程序 oracle 仍需接入原 COBOL 业务段，处理 VARCHAR host variable、SQLCODE 适配和事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
+下一项 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。原 COTRTLIC 正向浏览段已通过满页和不满页两个原始段 probe。全程序 oracle 仍需接入选项校验、反向翻页、确认、写入和业务响应，处理 SQLCODE 映射及事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
 
 `tools/indexed.py` 在接手时已有一行新增的 `user-security` schema 别名。用户安全 oracle 使用已有的 `security` schema，该行保留在工作树中。
