@@ -1,0 +1,754 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COTRTUPC/0000-MAIN",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COTRTUPC.cbl"
+  },
+  "purpose": "Look up, create, update or delete a transaction type using a review and confirmation state.",
+  "inputs": [
+    {
+      "name": "Type and description",
+      "type_or_field": "Two-character type key and fifty-byte description."
+    },
+    {
+      "name": "Maintenance state",
+      "type_or_field": "Previous and new type/description, field edits and pending creation, update or deletion."
+    },
+    {
+      "name": "Action",
+      "type_or_field": "Lookup, review, confirm an update or deletion, or cancel a pending action."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Response",
+      "type_or_field": "Original or proposed values, validation and database outcomes, and next maintenance phase."
+    },
+    {
+      "name": "Database effects",
+      "type_or_field": "The confirmed write or deletion of one transaction type."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Search keys arrive",
+      "then": "Reject an omitted or invalid type. Evaluate the numeric type edit and normalize the two-digit key before the exact SELECT."
+    },
+    {
+      "when": "The selected type exists",
+      "then": "Preserve the original returned description and make the detail available for review. SQL +100 enables the new-type path. Other negative status leaves lookup failed."
+    },
+    {
+      "when": "The description is edited",
+      "then": "Trim and validate the required alphanumeric description using the legacy character set. Ignore case when deciding whether trimmed old and new values are equal. Compare trimmed lengths too."
+    },
+    {
+      "when": "Review accepts changed values",
+      "then": "Publish a pending confirmation. Cancel returns to the detail or preceding stage while preserving database rows."
+    },
+    {
+      "when": "An update is confirmed",
+      "then": "Send the trimmed description through its declared host length. UPDATE success synchronizes the unit of work. SQL +100 falls back to INSERT. Distinguish lock failure and general write failure."
+    },
+    {
+      "when": "A deletion is confirmed",
+      "then": "Delete the type by exact key and synchronize on success. Preserve the legacy pending or failed states on rejection, including the -532 dependent-row branch."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "NotFound",
+      "when": "SELECT returns +100."
+    },
+    {
+      "code": "WriteLockFailed",
+      "when": "UPDATE returns -911."
+    },
+    {
+      "code": "DependentRows",
+      "when": "DELETE returns -532."
+    },
+    {
+      "code": "WriteFailed",
+      "when": "Other write failure."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Transaction type",
+      "key": "Normalized type key",
+      "lock": "Db2 SELECT",
+      "when": "Lookup and review-related reads"
+    },
+    {
+      "operation": "update",
+      "entity": "Transaction type",
+      "key": "Confirmed type key",
+      "lock": "Db2 UPDATE",
+      "when": "Confirmed write"
+    },
+    {
+      "operation": "insert",
+      "entity": "Transaction type",
+      "key": "Confirmed type key",
+      "lock": "Db2 INSERT",
+      "when": "Confirmed write after UPDATE returns +100"
+    },
+    {
+      "operation": "delete",
+      "entity": "Transaction type and category references",
+      "key": "Confirmed type key",
+      "lock": "Db2 DELETE",
+      "when": "Confirmed deletion"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Terminal routing, PF-key handling and field attributes remain outside the service.",
+    "Description length and SQL status mapping are independent acceptance requirements."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Oracle pending. Current cb2j fails before DB execution. The OCESQL test environment is ready. Full-program SQL host values, Db2 status translation and business responses still require differential validation."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COTRTUPC.cbl:345",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "0001-CHECK-PFKEYS",
+          "1000-PROCESS-INPUTS",
+          "2000-DECIDE-ACTION",
+          "3000-SEND-MAP",
+          "9600-WRITE-PROCESSING",
+          "9800-DELETE-PROCESSING",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COTRTUPC.cbl:559",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-MAIN-EXIT",
+        "at": "COTRTUPC.cbl:573",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0001-CHECK-PFKEYS",
+        "at": "COTRTUPC.cbl:577",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0001-CHECK-PFKEYS-EXIT",
+        "at": "COTRTUPC.cbl:621",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-PROCESS-INPUTS",
+        "at": "COTRTUPC.cbl:625",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1100-RECEIVE-MAP",
+          "1150-STORE-MAP-IN-NEW",
+          "1200-EDIT-MAP-INPUTS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-PROCESS-INPUTS-EXIT",
+        "at": "COTRTUPC.cbl:638",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-MAP",
+        "at": "COTRTUPC.cbl:641",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-MAP-EXIT",
+        "at": "COTRTUPC.cbl:649",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1150-STORE-MAP-IN-NEW",
+        "at": "COTRTUPC.cbl:652",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1150-STORE-MAP-IN-NEW-EXIT",
+        "at": "COTRTUPC.cbl:686",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-MAP-INPUTS",
+        "at": "COTRTUPC.cbl:689",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1205-COMPARE-OLD-NEW",
+          "1210-EDIT-TRANTYPE",
+          "1230-EDIT-ALPHANUM-REQD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-MAP-INPUTS-EXIT",
+        "at": "COTRTUPC.cbl:779",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1205-COMPARE-OLD-NEW",
+        "at": "COTRTUPC.cbl:783",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1205-COMPARE-OLD-NEW-EXIT",
+        "at": "COTRTUPC.cbl:814",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-TRANTYPE",
+        "at": "COTRTUPC.cbl:820",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1245-EDIT-NUM-REQD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-TRANTYPE-EXIT",
+        "at": "COTRTUPC.cbl:845",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-ALPHANUM-REQD",
+        "at": "COTRTUPC.cbl:849",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-ALPHANUM-REQD-EXIT",
+        "at": "COTRTUPC.cbl:903",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1245-EDIT-NUM-REQD",
+        "at": "COTRTUPC.cbl:907",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1245-EDIT-NUM-REQD-EXIT",
+        "at": "COTRTUPC.cbl:974",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-DECIDE-ACTION",
+        "at": "COTRTUPC.cbl:978",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9000-READ-TRANTYPE",
+          "ABEND-ROUTINE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-DECIDE-ACTION-EXIT",
+        "at": "COTRTUPC.cbl:1083",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3000-SEND-MAP",
+        "at": "COTRTUPC.cbl:1089",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "3100-SCREEN-INIT",
+          "3200-SETUP-SCREEN-VARS",
+          "3250-SETUP-INFOMSG",
+          "3300-SETUP-SCREEN-ATTRS",
+          "3390-SETUP-INFOMSG-ATTRS",
+          "3391-SETUP-PFKEY-ATTRS",
+          "3400-SEND-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-SEND-MAP-EXIT",
+        "at": "COTRTUPC.cbl:1106",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3100-SCREEN-INIT",
+        "at": "COTRTUPC.cbl:1110",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3100-SCREEN-INIT-EXIT",
+        "at": "COTRTUPC.cbl:1136",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3200-SETUP-SCREEN-VARS",
+        "at": "COTRTUPC.cbl:1140",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "3201-SHOW-INITIAL-VALUES",
+          "3202-SHOW-ORIGINAL-VALUES",
+          "3203-SHOW-UPDATED-VALUES"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3200-SETUP-SCREEN-VARS-EXIT",
+        "at": "COTRTUPC.cbl:1172",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3201-SHOW-INITIAL-VALUES",
+        "at": "COTRTUPC.cbl:1176",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3201-SHOW-INITIAL-VALUES-EXIT",
+        "at": "COTRTUPC.cbl:1181",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3202-SHOW-ORIGINAL-VALUES",
+        "at": "COTRTUPC.cbl:1185",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3202-SHOW-ORIGINAL-VALUES-EXIT",
+        "at": "COTRTUPC.cbl:1194",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3203-SHOW-UPDATED-VALUES",
+        "at": "COTRTUPC.cbl:1197",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3203-SHOW-UPDATED-VALUES-EXIT",
+        "at": "COTRTUPC.cbl:1203",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3250-SETUP-INFOMSG",
+        "at": "COTRTUPC.cbl:1210",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3250-SETUP-INFOMSG-EXIT",
+        "at": "COTRTUPC.cbl:1266",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3300-SETUP-SCREEN-ATTRS",
+        "at": "COTRTUPC.cbl:1269",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "3310-PROTECT-ALL-ATTRS",
+          "3320-UNPROTECT-FEW-ATTRS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3300-SETUP-SCREEN-ATTRS-EXIT",
+        "at": "COTRTUPC.cbl:1364",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3310-PROTECT-ALL-ATTRS",
+        "at": "COTRTUPC.cbl:1368",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3310-PROTECT-ALL-ATTRS-EXIT",
+        "at": "COTRTUPC.cbl:1373",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3320-UNPROTECT-FEW-ATTRS",
+        "at": "COTRTUPC.cbl:1377",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3320-UNPROTECT-FEW-ATTRS-EXIT",
+        "at": "COTRTUPC.cbl:1382",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3390-SETUP-INFOMSG-ATTRS",
+        "at": "COTRTUPC.cbl:1386",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3390-SETUP-INFOMSG-ATTRS-EXIT",
+        "at": "COTRTUPC.cbl:1393",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3391-SETUP-PFKEY-ATTRS",
+        "at": "COTRTUPC.cbl:1397",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3391-SETUP-PFKEY-ATTRS-EXIT",
+        "at": "COTRTUPC.cbl:1424",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3400-SEND-SCREEN",
+        "at": "COTRTUPC.cbl:1428",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3400-SEND-SCREEN-EXIT",
+        "at": "COTRTUPC.cbl:1442",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-TRANTYPE",
+        "at": "COTRTUPC.cbl:1447",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9100-GET-TRANSACTION-TYPE",
+          "9500-STORE-FETCHED-DATA"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-TRANTYPE-EXIT",
+        "at": "COTRTUPC.cbl:1466",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-GET-TRANSACTION-TYPE",
+        "at": "COTRTUPC.cbl:1469",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-GET-TRANSACTION-TYPE-EXIT",
+        "at": "COTRTUPC.cbl:1512",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9500-STORE-FETCHED-DATA",
+        "at": "COTRTUPC.cbl:1517",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9500-STORE-FETCHED-DATA-EXIT",
+        "at": "COTRTUPC.cbl:1528",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9600-WRITE-PROCESSING",
+        "at": "COTRTUPC.cbl:1531",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9700-INSERT-RECORD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9600-WRITE-PROCESSING-EXIT",
+        "at": "COTRTUPC.cbl:1593",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9700-INSERT-RECORD",
+        "at": "COTRTUPC.cbl:1596",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9700-INSERT-RECORD-EXIT",
+        "at": "COTRTUPC.cbl:1621",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9800-DELETE-PROCESSING",
+        "at": "COTRTUPC.cbl:1624",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9800-DELETE-PROCESSING-EXIT",
+        "at": "COTRTUPC.cbl:1664",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY",
+        "at": "CSSTRPFY.cpy:17",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY-EXIT",
+        "at": "CSSTRPFY.cpy:80",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ABEND-ROUTINE",
+        "at": "COTRTUPC.cbl:1675",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ABEND-ROUTINE-EXIT",
+        "at": "COTRTUPC.cbl:1699",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
