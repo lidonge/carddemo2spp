@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COPAUS2C/MAIN-PARA",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COPAUS2C.cbl"
+  },
+  "purpose": "Write the Db2 fraud entry for a pending authorization and report its outcome to the caller.",
+  "inputs": [
+    {
+      "name": "Authorization detail",
+      "type_or_field": "Card, original authorization date, complemented time, authorization and transaction data, and merchant fields."
+    },
+    {
+      "name": "Fraud action and identities",
+      "type_or_field": "The exact supplied fraud action byte and account/customer IDs from the LINK area."
+    },
+    {
+      "name": "Clock and database responses",
+      "type_or_field": "CICS report date, DB current date, and SQL status."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Fraud link response",
+      "type_or_field": "Preserved detail with report date, success/failure status, and operation diagnostic."
+    },
+    {
+      "name": "Database effects",
+      "type_or_field": "Inserted authorization fraud row or a status-and-date update to the existing keyed row."
+    }
+  ],
+  "rules": [
+    {
+      "when": "The call starts",
+      "then": "Copy the CICS formatted current date to the returned authorization record. Build the timestamp key from the original date and the nine-digit complement of stored authorization time."
+    },
+    {
+      "when": "The keyed row is absent",
+      "then": "Attempt INSERT with the authorization projection, supplied fraud action and SQL current date. On SQLCODE zero return add success."
+    },
+    {
+      "when": "INSERT returns duplicate key (-803)",
+      "then": "Update only fraud action and report date for the exact card and timestamp key. Return update success on SQLCODE zero."
+    },
+    {
+      "when": "Another SQL error is reported",
+      "then": "Set failed status. Preserve the phase-specific diagnostic and numeric SQLCODE/SQLSTATE edit in APP formatting."
+    },
+    {
+      "when": "The caller requests fraud removal",
+      "then": "Persist the removal action using the same insert or duplicate-update path. The original does not delete the fraud row."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "Duplicate",
+      "when": "Db2 INSERT returns -803 and routes to update."
+    },
+    {
+      "code": "InsertFailed",
+      "when": "INSERT returns a nonzero status other than -803."
+    },
+    {
+      "code": "UpdateFailed",
+      "when": "Duplicate-path UPDATE returns a nonzero status."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "CARDDEMO.AUTHFRDS",
+      "key": "Exact card number and derived timestamp",
+      "lock": "Db2 INSERT",
+      "when": "Each call before duplicate handling"
+    },
+    {
+      "operation": "update",
+      "entity": "CARDDEMO.AUTHFRDS",
+      "key": "Same card and timestamp",
+      "lock": "Db2 UPDATE",
+      "when": "INSERT returns -803"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Existing fraud-row fields other than the action and report date remain unchanged on duplicate.",
+    "The caller COPAUS1C controls the coordinated transaction outcome."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Oracle pending. Current cb2j fails before DB execution. The OCESQL test environment is ready. Full-program SQL host values, Db2 status translation and business responses still require differential validation."
+    }
+  ],
+  "evidence": {
+    "entry": "MAIN-PARA",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COPAUS2C.cbl:89",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "FRAUD-UPDATE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "FRAUD-UPDATE",
+        "at": "COPAUS2C.cbl:221",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
