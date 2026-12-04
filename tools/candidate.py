@@ -27,6 +27,7 @@ from transaction_add import transaction_add_job
 from transaction_browse import transaction_browse_job
 from transaction_view import transaction_view_job
 from user_add import user_add_job
+from user_update import user_update_job
 from user_browse import user_browse_job
 
 DEFAULT_GROUP = "DEFAULT"
@@ -186,6 +187,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "COUSR02C":
+        return user_update_job(case, scenarios)
     if program == "COUSR01C":
         return user_add_job(case, scenarios)
     if program == "COUSR00C":

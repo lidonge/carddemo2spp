@@ -22,6 +22,7 @@ final class UserSecurityFixture {
                      "INSERT INTO USER_SECURITY (" + String.join(", ", FIELDS) + ") VALUES (?, ?, ?, ?, ?, ?)")) {
             connection.setAutoCommit(false);
             reset.executeUpdate("ALTER TABLE USER_SECURITY DROP CONSTRAINT IF EXISTS FIXTURE_USER_ADD_FAILURE");
+            reset.executeUpdate("ALTER TABLE USER_SECURITY DROP CONSTRAINT IF EXISTS FIXTURE_USER_UPDATE_FAILURE");
             reset.executeUpdate("DELETE FROM spp_object_snapshot WHERE object_type = 'UserSecurityRow'");
             reset.executeUpdate("DELETE FROM USER_SECURITY");
             for (JsonNode row : users) {
@@ -32,6 +33,10 @@ final class UserSecurityFixture {
             }
             insert.executeBatch();
             connection.commit();
+            if (fixtures.path("failUpdate").asBoolean()) {
+                reset.executeUpdate("ALTER TABLE USER_SECURITY ADD CONSTRAINT FIXTURE_USER_UPDATE_FAILURE "
+                        + "CHECK (firstName <> 'Disallowed fixture  ')");
+            }
             if (fixtures.path("failWrite").asBoolean()) {
                 reset.executeUpdate("ALTER TABLE USER_SECURITY ADD CONSTRAINT FIXTURE_USER_ADD_FAILURE "
                         + "CHECK (userId <> 'REJECT  ')");

@@ -126,7 +126,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COTRTUPC | 1702 | — | — | — | — | — |
 | COUSR00C | 695 | 121 | 88 | 0 | 下一页定位失败后仍读一次，后续读取诊断覆盖起点诊断 | 草稿误判键宽且缺少业务分支，lead 重写 |
 | COUSR01C | 299 | 65 | 82 | 0 | 保留提交大小写和任意非空用户类型，成功文案的 ID 截于首个空格 | 采用校验顺序和结果思路，lead 修正事务、查询和写入失败分类 |
-| COUSR02C | 414 | — | — | — | — | — |
+| COUSR02C | 414 | 116 | 85 | 0 | 保存缺失键时，REWRITE 诊断覆盖 READ 的 NOTFND。相同资料跳过写入。 | 草稿只声明了 profile contract，lead 实现规则与持久化 |
 | COUSR03C | 359 | — | — | — | — | — |
 
 ## Handoff
@@ -167,4 +167,6 @@ COUSR00C 完成 88 例、0 diffs。测试覆盖双向分页、首尾键、页号
 
 COUSR01C 完成 82 例、0 diffs，比较创建结果、字段清空标记、业务 COMMAREA 和全量 USRSEC after-images。S++ 在事务中调用 APP 生成的 H2 INSERT，失败后按主键区分重复键和一般写入失败。30 行 codec 与 79 行 GnuCOBOL boundary 单列为迁移 scaffolding。APP review 拒绝 1 个无改动的查询提案，最终绑定通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。COSGN00C 与 COUSR00C 的 167 例回归报告逐字节复现。 [规则卡](specs/COUSR01C.json) · [差分明细](evidence/COUSR01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr01c-create-user)
 
-累计完成 12 项 core batch 与 15 项 CICS，共 2,250 例、0 diffs。剩余 10 项 CICS。下一项 **COUSR02C**，随后处理 COUSR03C 和两项菜单的业务规则。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+COUSR02C 完成 85 例、0 diffs，比较业务响应、COMMAREA 与完整 USRSEC after-images。S++ 在一次事务内按键锁定后比较并 patch 四个字段，保留主键和 filler。APP 渲染诊断和成功消息。32 行 codec、96 行 GnuCOBOL boundary 及 5 行 H2 故障 fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无改动的提案，最终锁定和写入绑定通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。 [规则卡](specs/COUSR02C.json) · [差分明细](evidence/COUSR02C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr02c-user-profile-lookup-and-update)
+
+累计完成 12 项 core batch 与 16 项 CICS，共 2,335 例、0 diffs。剩余 9 项 CICS。下一项 **COUSR03C**，随后处理两项菜单的业务规则。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)

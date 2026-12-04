@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160}
 GENERATED = 64
 
 
@@ -1241,6 +1241,50 @@ def generated_user_add(rng, index):
                             userType=rng.choice(("A", "U", "X")),
                             lastName="" if index % 11 == 0 else f"Personal {index}")
 
+def user_update_fixture(name, *, save=True, users=None, **options):
+    if users is None:
+        users = [dict(userId="NewUser", firstName="Case Sensitive", lastName="Sample",
+                      password="MixPass", userType="U", filler="retain this filler")]
+    label, payload = user_add_fixture(name, users=users, **options)
+    return label, payload | {"save": save}
+
+
+def user_update_edges():
+    case = user_update_fixture
+    yield case("lookup_existing", save=False, firstName="Request only")
+    yield case("lookup_missing", save=False, users=[])
+    yield case("lookup_unavailable", save=False, missing_file=True)
+    yield case("lookup_missing_input_preserves_profile", save=False, userId="")
+    yield case("lookup_low_key", save=False, userId="\0" * 8)
+    yield case("lookup_case_sensitive", save=False, userId="NEWUSER")
+    yield case("save_unchanged")
+    yield case("save_first_name", firstName="Changed")
+    yield case("save_last_name", lastName="Changed")
+    yield case("save_password", password="CHANGED")
+    yield case("save_other_user_type", userType="?")
+    yield case("save_missing_user", userId="MISSING")
+    yield case("save_unavailable", missing_file=True)
+    yield case("save_id_validation_priority", userId="", firstName="", missing_file=True)
+    yield case("save_blank_first", firstName="", lastName="")
+    yield case("save_blank_last", lastName="")
+    yield case("save_low_password", password="\0" * 8)
+    yield case("save_blank_type", userType="")
+    yield case("save_failed", firstName="Disallowed fixture", fail_write=True)
+    yield case("save_embedded_key_space", userId="A USER", users=[dict(userId="A USER")])
+    yield case("save_leading_key_space", userId=" USER", users=[dict(userId=" USER")])
+
+
+def generated_user_update(rng, index):
+    key = f"u{rng.randrange(1000000):06}"
+    rows = [dict(userId="OTHER", filler="independent row")]
+    if index % 3:
+        rows.append(dict(userId=key, firstName="Old", lastName="Old name", password="OLDPASS",
+                         userType="A", filler=f"fixture {index}"))
+    return user_update_fixture(f"generated_{index:03d}", save=index % 4 != 0,
+                               users=rows, userId=key, firstName=f"Profile {index}",
+                               userType=rng.choice(("A", "U", "x")))
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1270,6 +1314,7 @@ def cases(program):
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),
+        "COUSR02C": (user_update_edges, generated_user_update),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

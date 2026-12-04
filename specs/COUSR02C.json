@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COUSR02C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COUSR02C.cbl"
+  },
+  "purpose": "Look up a user security profile or update an existing user by the exact submitted key.",
+  "inputs": [
+    {
+      "name": "Operation",
+      "type_or_field": "Lookup or update; first entry can select a lookup key from the calling directory."
+    },
+    {
+      "name": "User ID",
+      "type_or_field": "Exact eight-byte key with no case folding; all spaces or all low values mean omitted."
+    },
+    {
+      "name": "Proposed profile",
+      "type_or_field": "First name, last name, credential and one-byte user type."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Result",
+      "type_or_field": "Business outcome, profile on successful lookup and business COMMAREA."
+    }
+  ],
+  "rules": [
+    {
+      "when": "User ID is omitted",
+      "then": "Return missing ID and preserve fields and master records."
+    },
+    {
+      "when": "Lookup uses a nonempty key",
+      "then": "Clear the editable profile first. Return the stored profile when found, missing ID in the index on NOTFND, or lookup failure for other CICS responses."
+    },
+    {
+      "when": "A save field is omitted",
+      "then": "After the ID check, reject the first omission in first name, last name, credential, user type order."
+    },
+    {
+      "when": "Save reads an existing row whose four mutable fields equal the request",
+      "then": "Return no changes and skip REWRITE."
+    },
+    {
+      "when": "Any editable value differs",
+      "then": "Rewrite that profile under the same lock. Preserve the key and filler and keep the submitted byte case."
+    },
+    {
+      "when": "The preliminary read fails",
+      "then": "COBOL still compares the requested profile and may call REWRITE. Preserve the observed final write error classification without creating a row. A failed READ UPDATE leaves no lock. REWRITE returns INVREQ and the final outcome is WriteFailed."
+    },
+    {
+      "when": "REWRITE succeeds",
+      "then": "Return updated and keep the submission visible. APP formats the success message using the ID up to its first space."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "UserNotFound",
+      "when": "The keyed operation returns NOTFND."
+    },
+    {
+      "code": "LookupFailed",
+      "when": "A lookup fails for any other reason."
+    },
+    {
+      "code": "WriteFailed",
+      "when": "The maintenance write fails for any other reason."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "User security master",
+      "key": "Exact submitted user ID",
+      "lock": "CICS READ UPDATE for maintenance",
+      "when": "Valid request"
+    },
+    {
+      "operation": "update",
+      "entity": "User security master",
+      "key": "Locked user ID",
+      "lock": "Same transaction as the read",
+      "when": "Valid maintenance request"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Preserve the business COMMAREA for lookup and maintenance.",
+    "Only the exact keyed row can change."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Plain request operations and business response fields replace the terminal boundary. APP locale owns message text and user ID formatting."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COUSR02C.cbl:82",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-USRUPD-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-USRUPD-SCREEN",
+          "UPDATE-USER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COUSR02C.cbl:143",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "READ-USER-SEC-FILE",
+          "SEND-USRUPD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-USER-INFO",
+        "at": "COUSR02C.cbl:177",
+        "roles": [],
+        "performs": [
+          "READ-USER-SEC-FILE",
+          "SEND-USRUPD-SCREEN",
+          "UPDATE-USER-SEC-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COUSR02C.cbl:250",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-USRUPD-SCREEN",
+        "at": "COUSR02C.cbl:266",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-USRUPD-SCREEN",
+        "at": "COUSR02C.cbl:283",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COUSR02C.cbl:296",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-USER-SEC-FILE",
+        "at": "COUSR02C.cbl:320",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-USRUPD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-USER-SEC-FILE",
+        "at": "COUSR02C.cbl:358",
+        "roles": [],
+        "performs": [
+          "SEND-USRUPD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COUSR02C.cbl:395",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-USRUPD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COUSR02C.cbl:403",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

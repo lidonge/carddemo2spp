@@ -1,0 +1,116 @@
+domain carddemo;
+Enum UserUpdateOutcome {
+    Lookup, Save, MissingUserId, MissingFirstName, MissingLastName, MissingPassword, MissingUserType,
+    Found, UserNotFound, LookupFailed, NoChanges, Updated, WriteFailed
+}
+Role UserUpdateRequest {
+    business("Exact user security key") String userId;
+    String firstName;
+    String lastName;
+    String password;
+    String userType;
+    boolean save;
+    boolean userIdMissing;
+    boolean firstNameMissing;
+    boolean lastNameMissing;
+    boolean passwordMissing;
+    boolean userTypeMissing;
+    boolean securityAvailable;
+}
+Role UserSecurityPatch {
+    String firstName;
+    String lastName;
+    String password;
+    String userType;
+}
+take UserSecurityRow as UserSecurityPatch { mapsame; }
+Contract UserUpdateResult {
+    UserUpdateOutcome outcome;
+    String firstName;
+    String lastName;
+    String password;
+    String userType;
+}
+atomic query lockUserSecurityRow(UserSecurityRow);
+atomic update writeUserSecurityRow(UserSecurityRow);
+
+atomic calculate assessUserUpdate(UserUpdateRequest, UserSecurityRow, UserUpdateResult) {
+    UserSecurityRow.userId = UserUpdateRequest.userId;
+    if (UserUpdateRequest.userIdMissing) {
+        UserUpdateResult.outcome = UserUpdateOutcome.MissingUserId;
+    } else if (!UserUpdateRequest.save) {
+        UserUpdateResult.outcome = UserUpdateOutcome.LookupFailed;
+        if (UserUpdateRequest.securityAvailable) {
+            UserUpdateResult.outcome = UserUpdateOutcome.Lookup;
+        }
+    } else if (UserUpdateRequest.firstNameMissing) {
+        UserUpdateResult.outcome = UserUpdateOutcome.MissingFirstName;
+    } else if (UserUpdateRequest.lastNameMissing) {
+        UserUpdateResult.outcome = UserUpdateOutcome.MissingLastName;
+    } else if (UserUpdateRequest.passwordMissing) {
+        UserUpdateResult.outcome = UserUpdateOutcome.MissingPassword;
+    } else if (UserUpdateRequest.userTypeMissing) {
+        UserUpdateResult.outcome = UserUpdateOutcome.MissingUserType;
+    } else if (UserUpdateRequest.securityAvailable) {
+        UserUpdateResult.outcome = UserUpdateOutcome.Save;
+    } else {
+        UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
+    }
+}
+
+atomic calculate reportUserUpdateLookup(UserSecurityRow[], UserUpdateResult) {
+    UserUpdateResult.outcome = UserUpdateOutcome.UserNotFound;
+    for (UserSecurityRow user : UserSecurityRow[]) {
+        UserUpdateResult.outcome = UserUpdateOutcome.Found;
+        UserUpdateResult.firstName = user.firstName;
+        UserUpdateResult.lastName = user.lastName;
+        UserUpdateResult.password = user.password;
+        UserUpdateResult.userType = user.userType;
+    }
+}
+
+atomic calculate compareUserUpdate(UserSecurityRow, UserUpdateRequest, UserUpdateResult) {
+    if (!UserSecurityRow) {
+        UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
+    } else if (UserSecurityRow.firstName == UserUpdateRequest.firstName
+        && UserSecurityRow.lastName == UserUpdateRequest.lastName
+        && UserSecurityRow.password == UserUpdateRequest.password
+        && UserSecurityRow.userType == UserUpdateRequest.userType) {
+        UserUpdateResult.outcome = UserUpdateOutcome.NoChanges;
+    }
+}
+
+atomic calculate applyUserSecurityPatch(UserSecurityPatch, UserUpdateRequest) {
+    UserSecurityPatch.firstName = UserUpdateRequest.firstName;
+    UserSecurityPatch.lastName = UserUpdateRequest.lastName;
+    UserSecurityPatch.password = UserUpdateRequest.password;
+    UserSecurityPatch.userType = UserUpdateRequest.userType;
+}
+
+atomic calculate reportUserUpdated(UserUpdateResult) {
+    UserUpdateResult.outcome = UserUpdateOutcome.Updated;
+}
+
+atomic calculate reportUserUpdateFailure(UserUpdateResult) {
+    UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
+}
+
+Scenario serial updateSecurityUser(UserUpdateRequest, UserSecurityRow, UserSecurityRow[], UserUpdateResult) {
+    assessUserUpdate;
+    if (UserUpdateResult.outcome == UserUpdateOutcome.Lookup) {
+        findSignOnUser;
+        reportUserUpdateLookup;
+    } else if (UserUpdateResult.outcome == UserUpdateOutcome.Save) {
+        transaction {
+            lockUserSecurityRow;
+            compareUserUpdate;
+            if (UserUpdateResult.outcome == UserUpdateOutcome.Save) {
+                applyUserSecurityPatch(UserSecurityRow, UserUpdateRequest);
+                writeUserSecurityRow;
+                reportUserUpdated;
+            }
+        } fail(UserUpdateResult) {
+            reportUserUpdateFailure;
+        }
+    }
+}

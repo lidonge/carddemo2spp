@@ -36,6 +36,7 @@ import demo.carddemo.carddemo.model.SignOnRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import demo.carddemo.carddemo.model.ViewCardAccountRequest;
 import demo.carddemo.carddemo.model.UpdateCardRequest;
+import demo.carddemo.carddemo.model.UpdateSecurityUserRequest;
 import demo.carddemo.carddemo.model.ViewCardDetailRequest;
 import demo.carddemo.carddemo.model.ViewCardTransactionRequest;
 import java.io.BufferedReader;
@@ -86,6 +87,7 @@ public final class ScenarioRunner {
                     case "processExportRow" -> mapper.treeToValue(facts, ProcessExportRowRequest.class);
                     case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     case "assessBillPayment" -> mapper.treeToValue(facts, AssessBillPaymentRequest.class);
+                    case "updateSecurityUser" -> mapper.treeToValue(facts, UpdateSecurityUserRequest.class);
                     case "addSecurityUser" -> mapper.treeToValue(facts, AddSecurityUserRequest.class);
                     case "browseSecurityUsers" -> mapper.treeToValue(facts, BrowseSecurityUsersRequest.class);
                     case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);
