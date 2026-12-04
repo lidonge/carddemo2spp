@@ -10,6 +10,7 @@ import subprocess
 
 from candidate import Scenarios
 from transaction_type_browse import candidate_browse, legacy_browse
+from transaction_type_maintenance import candidate_maintenance, legacy_maintenance
 
 
 def pg(sql):
@@ -112,15 +113,52 @@ def browse_cases():
         ]
 
 
-def compare_browse(executable, name, fixture, steps, scenarios):
+def maintenance_cases():
+    for key in ("", "00", "A1", "*", " 3", "-1", "11", "22", "99"):
+        yield f"lookup-{key.strip() or 'empty'}", types_fixture(16), [
+            request("Open"), request("Submit", code=key)]
+    for name, draft in (("update", "Changed name"), ("same-value", "synthetic 11"),
+                        ("missing-description", ""), ("invalid-description", "Bad value!")):
+        yield name, types_fixture(10), [
+            request("Open"), request("Submit", code="11"), request("Submit", code="11", description=draft),
+            request("ConfirmSave")]
+    for name, category in (("delete", []), ("blocked-delete", [{"code": "11", "category": "0010",
+                                                                "description": "Dependent fixture"}])):
+        fixture = types_fixture(10)
+        fixture["categories"] = category
+        yield name, fixture, [request("Open"), request("Submit", code="11"), request("Delete"),
+                              request("ConfirmDelete")]
+    yield "create", types_fixture(10), [
+        request("Open"), request("Submit", code="05"), request("Create"),
+        request("Submit", code="05", description="Created type"), request("ConfirmSave")]
+    yield "retry-missing", types_fixture(10), [
+        request("Open"), request("Submit", code="05"), request("Submit", code="05"), request("Cancel")]
+    yield "cancel-update", types_fixture(10), [
+        request("Open"), request("Submit", code="11"), request("Submit", code="11", description="Changed"),
+        request("Cancel")]
+    yield "cancel-delete", types_fixture(10), [
+        request("Open"), request("Submit", code="11"), request("Delete"), request("Cancel")]
+    yield "cancel-create", types_fixture(10), [
+        request("Open"), request("Submit", code="05"), request("Create"), request("Cancel")]
+    yield "new-target-key", types_fixture(10), [
+        request("Open"), request("Submit", code="11"), request("Submit", code="12", description="Changed"),
+        request("ConfirmSave")]
+    for i in range(12):
+        code = f"{11 + i:02}"
+        yield f"update-{code}", types_fixture(24), [
+            request("Open"), request("Submit", code=code),
+            request("Submit", code=code, description=f"Generated {i:02}"), request("ConfirmSave")]
+
+
+def compare_types(executable, name, fixture, steps, scenarios, oracle, migrated):
     seed_types(fixture)
     oracle_state = None
     candidate_state = None
     candidate_rows = fixture
     results = []
     for index, step in enumerate(steps):
-        legacy, oracle_state = legacy_browse(executable, step, oracle_state)
-        candidate, candidate_state, candidate_rows = candidate_browse(
+        legacy, oracle_state = oracle(executable, step, oracle_state)
+        candidate, candidate_state, candidate_rows = migrated(
             scenarios, step, candidate_state, candidate_rows, seed=index == 0)
         legacy["database"] = read_types()
         candidate["database"] = candidate_rows
@@ -136,16 +174,18 @@ def compare_browse(executable, name, fixture, steps, scenarios):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=("COTRTLIC",))
+    parser.add_argument("program", choices=("COTRTLIC", "COTRTUPC"))
     parser.add_argument("oracle", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--case", action="append")
     args = parser.parse_args()
     if not os.environ.get("PGHOST", "").startswith("/"):
         parser.error("the oracle must use the isolated PostgreSQL Unix socket")
+    cases, oracle, migrated = ((browse_cases, legacy_browse, candidate_browse) if args.program == "COTRTLIC"
+                               else (maintenance_cases, legacy_maintenance, candidate_maintenance))
     with Scenarios() as scenarios:
-        results = [compare_browse(args.oracle, name, fixture, steps, scenarios)
-                   for name, fixture, steps in browse_cases()
+        results = [compare_types(args.oracle, name, fixture, steps, scenarios, oracle, migrated)
+                   for name, fixture, steps in cases()
                    if not args.case or name in args.case]
     if not results or (args.case and set(args.case) != {row["case"] for row in results}):
         parser.error("at least one named case was not found")

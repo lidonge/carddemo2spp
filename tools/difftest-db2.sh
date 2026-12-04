@@ -9,7 +9,7 @@ program="${1:?usage: difftest-db2.sh PROGRAM REPORT}"
 report="${2:?usage: difftest-db2.sh PROGRAM REPORT}"
 shift 2
 case "$program" in
-    COTRTLIC) ;;
+    COTRTLIC|COTRTUPC) ;;
     *) printf 'Unsupported Db2 program %s\n' "$program" >&2; exit 2 ;;
 esac
 
@@ -34,8 +34,10 @@ if ! command -v cobc >/dev/null; then
 fi
 extension="$upstream/app/app-transaction-type-db2"
 copy="$prefix/share/open-cobol-esql/copy"
-python3 tools/prepare_db2_browse_probe.py "$extension" "$prefix/bin/ocesql" "$work/ctli.cbl" oracle/COTRTLIC-boundary.cob
-"${cobc[@]}" -std=ibm -I "$copy" -I "$upstream/app/cpy" -I "$extension/cpy-bms" -x -o "$work/$program" "$work/ctli.cbl"
+prepare=prepare_db2_browse_probe
+if [[ $program == COTRTUPC ]]; then prepare=prepare_db2_maintenance; fi
+python3 "tools/$prepare.py" "$extension" "$prefix/bin/ocesql" "$work/pinned.cbl" "oracle/$program-boundary.cob"
+"${cobc[@]}" -std=ibm -I "$copy" -I "$upstream/app/cpy" -I "$extension/cpy" -I "$extension/cpy-bms" -x -o "$work/$program" "$work/pinned.cbl"
 
 initdb -D "$work/pgdata" --no-locale --auth=trust > "$work/initdb.log"
 unset PGHOSTADDR PGSERVICE

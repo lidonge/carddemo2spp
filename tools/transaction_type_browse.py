@@ -5,7 +5,8 @@ from pathlib import Path
 import re
 import subprocess
 
-LOCALE = json.loads((Path(__file__).resolve().parents[1] / "app/locale/en.json").read_text())["transactionTypeBrowse"]
+LOCALE_ROOT = json.loads((Path(__file__).resolve().parents[1] / "app/locale/en.json").read_text())
+LOCALE = LOCALE_ROOT["transactionTypeBrowse"]
 EMPTY_STATE = {
     "codeFilter": "", "descriptionFilter": "", "firstCode": "", "continuationCode": "",
     "page": 0, "selected": 0, "hasNext": False, "finalPageShown": False,

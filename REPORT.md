@@ -123,7 +123,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
 | COTRTLIC | 2098 | 382 | 45 | 0 | 第八条为下一页起点。确认期间改选或改过滤条件转回复核。 | 采用参与者拆分，重写 S++ 分页、确认和持久化 |
-| COTRTUPC | 1702 | — | — | — | SPEC 完成，等待 Db2 oracle | — |
+| COTRTUPC | 1702 | 256 | 33 | 0 | 写入保留 50 字节 host 尾空格，提交的键可以和原查询键不同。 | 草稿混入 Java 和样例数据，S++ 重写 |
 | COUSR00C | 695 | 121 | 88 | 0 | 下一页定位失败后仍读一次，后续读取诊断覆盖起点诊断 | 草稿误判键宽且缺少业务分支，lead 重写 |
 | COUSR01C | 299 | 65 | 82 | 0 | 保留提交大小写和任意非空用户类型，成功文案的 ID 截于首个空格 | 采用校验顺序和结果思路，lead 修正事务、查询和写入失败分类 |
 | COUSR02C | 414 | 116 | 85 | 0 | 保存缺失键时，REWRITE 诊断覆盖 READ 的 NOTFND。相同资料跳过写入。 | 草稿只声明了 profile contract，lead 实现规则与持久化 |
@@ -184,3 +184,5 @@ COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝�
 `tools/indexed.py` 在接手时已有一行新增的 `user-security` schema 别名。用户安全 oracle 使用已有的 `security` schema，该行保留在工作树中。
 
 COTRTLIC 完成 45 例、178 次调用、0 diffs。比较 PostgreSQL 原程序和 S++ 生成服务的业务响应、COMMAREA 与交易类型和分类两张表的 after-images。APP 生成查询、锁和写入。迁移侧将定长字段和 SQL LIKE 模式转成词法及匹配事实。APP review 拒绝 6 个无变更的提案，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。`leadkit triage` 对本仓库的多步报告返回空分类，逐步核对后修正了 SQLCODE、分页和诊断。 [差分](evidence/COTRTLIC-difftest.json) · [Oracle](evidence/cics-oracle.md#cotrtlic-transaction-type-browse-and-selected-row-maintenance)
+
+COTRTUPC 完成 33 例、115 次调用、0 diffs。覆盖查找、更新、缺失后新增、撤销、删除、外键拒删和大小写无变化。以 56 行 COBOL boundary、59 行 OCESQL 转换脚本和 87 行 Python 业务接口适配作为迁移 scaffolding。APP review 有 0 个 holes，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。COTRTLIC 的 45 例回归报告逐字节复现。 [差分](evidence/COTRTUPC-difftest.json) · [Oracle](evidence/cics-oracle.md#cotrtupc-transaction-type-maintenance)
