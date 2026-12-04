@@ -18,6 +18,8 @@ class Listing:
 LISTINGS = {
     "CBACT02C": Listing("CARDFILE", "card", "card:16 account:n11 cvv:n3 name:50 expires:10 active:1 filler:59",
                        150, "card", "listCardRecord"),
+    "CBACT03C": Listing("XREFFILE", "xref-post", "card:16 customer:n9 account:11 filler:14",
+                       50, "card", "listCrossReferenceRecord"),
 }
 
 

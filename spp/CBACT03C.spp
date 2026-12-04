@@ -1,0 +1,15 @@
+domain carddemo;
+
+const int CrossReferenceRecordCopies = 2;
+
+atomic calculate planCrossReferenceListing(ListingRead, ListingPlan) {
+    ListingPlan.finished = ListingRead.status != ListingReadStatus.Record;
+    ListingPlan.copies = 0;
+    if (!ListingPlan.finished) {
+        ListingPlan.copies = CrossReferenceRecordCopies;
+    }
+}
+
+readonly Scenario serial listCrossReferenceRecord(ListingRead, ListingPlan) {
+    planCrossReferenceListing;
+}

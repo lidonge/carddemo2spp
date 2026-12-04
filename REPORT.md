@@ -55,7 +55,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | CBACT01C | 430 | 40 | 69 | 0 | 首次零借方之前保留 7 个零字节，之后非零借方沿用 2525.00 | 采用零值 guard 和数组赋值，lead 修正参与者名、状态保留和常量 |
 | CBACT02C | 178 | 26 | 67 | 0 | APP 诊断最初少一位前导零，已修正 | 采用状态分流和单次输出，lead 修正参与者、常量并合并终止分支 |
-| CBACT03C | 178 | — | — | — | 待转换 | — |
+| CBACT03C | 178 | 15 | 67 | 0 | 两次 DISPLAY 保留，覆盖同账户多张卡 | 采用双次输出和终止条件，lead 修正参与者和终止分支 |
 | CBCUS01C | 178 | — | — | — | 待转换 | — |
 | CBTRN01C | 494 | — | — | — | 待转换 | — |
 | CBTRN03C | — | — | — | — | 待转换 | — |
@@ -69,3 +69,5 @@ CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、
 CBACT01C 先完成 SPEC，再用生产 tag `qwen3-coder-spp-c:latest` 起草。APP review 产生 0 个 holes，默认草稿缺少 testing transaction resource；共用 pilot APP 的 resource 通过 Basic CLI 和生成服务验证。编译后、手写作业级边界用例前运行 `leadkit tests CBACT01C`，工具报告缺少 native binding，未生成 `.spptest`。 [规则卡](specs/CBACT01C.json)
 
 CBACT02C 逐字节比较完整 listing，包括 start/end、150 字节记录的尾部填充、主键顺序和缺失输入 abend。APP 文本来自 `app/locale/en.json`，由 pilot 风格的文件适配器渲染。APP review 有 0 个 holes，部署沿用已验证的 testing transaction resource。Native suite 工具报告缺少 binding。 [差分明细](evidence/CBACT02C-difftest.json) · [规则卡](specs/CBACT02C.json)
+
+CBACT03C 比较完整 xref listing，包括同一账户的不同卡号、50 字节行的填充及每条记录连续输出两次。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBACT03C-difftest.json) · [规则卡](specs/CBACT03C.json)

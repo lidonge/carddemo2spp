@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBACT03C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBACT03C.cbl"
+  },
+  "purpose": "List indexed CrossReference records and preserve the number of occurrences of each record in job output.",
+  "inputs": [
+    {
+      "name": "ListingRead",
+      "type_or_field": "A semantic status for one indexed read or the initial open failure. The APP owns the raw record bytes."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ListingPlan",
+      "type_or_field": "Record copy count, zero for end-of-file or I/O failure, and an indication to finish the job for either terminal status."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Indexed open or read reports an error",
+      "then": "Emit zero copies, request termination, and let the APP render the diagnostic and job abend."
+    },
+    {
+      "when": "Indexed read reaches EOF",
+      "then": "Emit zero copies and request normal termination."
+    },
+    {
+      "when": "Indexed read returns a record",
+      "then": "Emit 2 consecutive copies of the same 50-byte group record in primary-key order and continue."
+    }
+  ],
+  "branches": [
+    {
+      "when": "The file opens and is empty",
+      "outcome": "APP emits start and end lines with no records."
+    }
+  ],
+  "errors": [
+    {
+      "code": "Abend999",
+      "when": "The job receives an unexpected file status."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "CrossReference",
+      "key": "16-byte card number",
+      "lock": "read-only batch input",
+      "when": "Input has opened and EOF has not been reached."
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Read-only files have no writes. APP templates own headers, trailers, and diagnostics; record output preserves padding and order."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBACT03C.cbl:71",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-XREFFILE-OPEN",
+          "1000-XREFFILE-GET-NEXT",
+          "9000-XREFFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-XREFFILE-GET-NEXT",
+        "at": "CBACT03C.cbl:92",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-XREFFILE-OPEN",
+        "at": "CBACT03C.cbl:118",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-XREFFILE-CLOSE",
+        "at": "CBACT03C.cbl:136",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBACT03C.cbl:154",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "9910-DISPLAY-IO-STATUS",
+        "at": "CBACT03C.cbl:161",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT03C.cbl:158"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT03C.cbl:158"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT03C.cbl:158"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planCrossReferenceListing(ListingRead, ListingPlan)"
+  }
+}

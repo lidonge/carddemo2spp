@@ -1,7 +1,7 @@
 """Deterministic synthetic CardDemo job inputs."""
 from random import Random
 
-SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101, "CBACT02C": 29112}
+SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101, "CBACT02C": 29112, "CBACT03C": 29113}
 GENERATED = 64
 
 
@@ -167,12 +167,28 @@ def generated_card_listing(rng, idx):
     ])
 
 
+def cross_reference_listing_edges():
+    yield "empty", dict(rows=[])
+    yield "missing_input", dict(rows=[], missing_input=True)
+    yield "duplicate_lines_and_shared_account", dict(rows=[
+        dict(xref(19, 6), filler="KEEP"), xref(2, 6), xref(1, 8),
+    ])
+
+
+def generated_cross_reference_listing(rng, idx):
+    numbers = rng.sample(range(1, 50), rng.randrange(1, 9))
+    return f"generated_{idx:03d}", dict(rows=[
+        dict(xref(number, rng.randrange(1, 5)), filler=rng.choice(["", "XREF  PADDING"])) for number in numbers
+    ])
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
         "CBACT04C": (interest_edges, generated_interest),
         "CBACT01C": (account_extract_edges, generated_account_extract),
         "CBACT02C": (card_listing_edges, generated_card_listing),
+        "CBACT03C": (cross_reference_listing_edges, generated_cross_reference_listing),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])
