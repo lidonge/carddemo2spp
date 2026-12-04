@@ -96,12 +96,12 @@ CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查�
 | COBIL00C | 572 | — | — | — | — | — |
 | COTRN02C | 783 | — | — | — | — | — |
 | COACCT01 | 620 | — | — | — | — | — |
-| COACTUPC | 4236 | — | — | — | — | — |
+| COACTUPC | 4236 | — | — | — | cb2j 转换中止（见下） | — |
 | COACTVWC | 941 | — | — | — | — | — |
 | COADM01C | 288 | — | — | — | — | — |
 | COCRDLIC | 1459 | — | — | — | — | — |
 | COCRDSLC | 887 | — | — | — | — | — |
-| COCRDUPC | 1560 | — | — | — | — | — |
+| COCRDUPC | 1560 | — | — | — | cb2j 生成 Java 不可运行（见下） | — |
 | CODATE01 | 524 | — | — | — | — | — |
 | COMEN01C | 308 | — | — | — | — | — |
 | COPAUA0C | 1026 | — | — | — | — | — |
@@ -118,6 +118,19 @@ CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查�
 | COUSR01C | 299 | — | — | — | — | — |
 | COUSR02C | 414 | — | — | — | — | — |
 | COUSR03C | 359 | — | — | — | — | — |
+
+### 在线试点 · cb2j oracle（COACTUPC / COCRDUPC）
+
+维护者 12-04 规则要求用 cb2j 将 VSAM 转为 DB 表作为 oracle。转换器使用私有副本（`827d71fe1` 打包版，并用 `ed5f1b190` 复核），未接触维护者的转换器目录。只对 oracle 副本做三项源准备：展开 COPY、把屏幕 SEND MAP 改为 CONTINUE、将 `LENGTH OF ABEND-DATA` 写成 134。
+
+- COACTUPC 仍在 `Missing DATA source declaration` 处中止，未生成 Java。
+- COCRDUPC 生成了 Java，但存在以下问题：
+  - 服务入口调用 `1100-RECEIVE-MAP`，不调用 `0000-MAIN`。
+  - EIBCALEN 取 map 长度，EIBAID 为 null。
+  - 共 23 个编译错误。
+  - VSAM Repository 的 `toRow`/`toRecord` 为空，表名为 Java 表达式。转换器自带样例 CUSTCRUDP 也是同样结果。
+
+要让它运行，需要手写各文件的 repository 并修补生成代码，DB 效果将不再来自 cb2j。按试点要求停在第一步，SPEC、S++、差分和训练样本均未产出。 [逐项证据与复现](evidence/cics-oracle.md)
 
 ## Handoff
 
