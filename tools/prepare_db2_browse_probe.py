@@ -5,18 +5,21 @@ import subprocess
 import sys
 
 
+TRANSACTION_TYPE_HOST = """       01 DCLTRANSACTION-TYPE.
+          10 DCL-TR-TYPE PIC X(2).
+          10 DCL-TR-DESCRIPTION PIC X(50) VARYING."""
+
+
 def fixed_source(path):
     return "\n".join(" " * 6 + line[6:72].replace("\t", " ") for line in path.read_text().splitlines())
 
 
-def for_precompiler(extension):
+def for_precompiler(extension, driver=None):
     source = fixed_source(extension / "cbl/COTRTLIC.cbl")
     includes = {
         "CSDB2RWY": fixed_source(extension / "cpy/CSDB2RWY.cpy"),
         "CSDB2RPY": fixed_source(extension / "cpy/CSDB2RPY.cpy"),
-        "DCLTRTYP": """       01 DCLTRANSACTION-TYPE.
-          10 DCL-TR-TYPE PIC X(2).
-          10 DCL-TR-DESCRIPTION PIC X(50) VARYING.""",
+        "DCLTRTYP": TRANSACTION_TYPE_HOST,
     }
     for name, text in includes.items():
         source = re.sub(rf"(?m)^ +EXEC SQL +INCLUDE +{name} +END-EXEC\.?$", lambda _: text, source)
@@ -47,6 +50,33 @@ def for_precompiler(extension):
     procedures = procedures.replace("DCL-TR-DESCRIPTION-TEXT", "DCL-TR-DESCRIPTION-ARR")
     procedures = re.sub(r"C-TR-TYPE-(FORWARD|BACKWARD)", r"C_TR_TYPE_\1", procedures)
     procedures = re.sub(r"(?m)^ +FROM SYSIBM\.SYSDUMMY1\s+FETCH FIRST 1 ROW ONLY", "", procedures)
+    if driver is not None:
+        storage = storage.replace("       LINKAGE SECTION.", "")
+        storage = re.sub(r"       01  DFHCOMMAREA\.\n.*?EIBCALEN\.",
+                         "       01 DFHCOMMAREA PIC X(2000).", storage, flags=re.S)
+        driver_storage, driver_entry, driver_paragraphs = driver
+        # The fixtures supply the business request at the RECEIVE boundary.
+        procedures = re.sub(r"1100-RECEIVE-SCREEN\..*?(?=       1100-RECEIVE-SCREEN-EXIT)",
+                            "1100-RECEIVE-SCREEN.\n"
+                            "           PERFORM ORACLE-REQUEST.\n", procedures, flags=re.S)
+        procedures = re.sub(r"EXEC CICS RETURN\b.*?END-EXEC",
+                            "PERFORM ORACLE-RESPONSE\n           GOBACK", procedures, flags=re.S)
+        procedures = re.sub(r"EXEC CICS\s+SYNCPOINT\s+END-EXEC",
+                            "EXEC SQL COMMIT END-EXEC", procedures)
+        procedures = adapt_type_sql_status(procedures)
+        procedures = re.sub(r"CALL LIT-DSNTIAC.*?END-CALL",
+                            "MOVE ZERO TO RETURN-CODE", procedures, flags=re.S)
+        procedures = re.sub(
+            r"(2000-SEND-MAP\s+\.).*?(?=       2000-SEND-MAP-EXIT\.)",
+            r"\1\n           PERFORM 2300-SCREEN-ARRAY-INIT\n"
+            r"              THRU 2300-SCREEN-ARRAY-INIT-EXIT\n"
+            r"           PERFORM 2500-SETUP-MESSAGE\n"
+            r"              THRU 2500-SETUP-MESSAGE-EXIT\n"
+            r"           PERFORM ORACLE-CAPTURE.\n", procedures, flags=re.S
+        )
+        return storage + driver_storage + "       PROCEDURE DIVISION.\n" + (
+            driver_entry + procedures + "\n" + driver_paragraphs
+        )
     return storage + """       PROCEDURE DIVISION.
        ORACLE-ENTRY.
            ACCEPT DB-USER FROM ENVIRONMENT 'USER'
@@ -73,21 +103,50 @@ def for_precompiler(extension):
 """ + procedures + "\n"
 
 
-def compile_input(extension, ocesql, work):
+def adapt_type_sql_status(procedures):
+    # Retain Db2's zero-row and lock outcomes and make PostgreSQL
+    # usable for subsequent reads after statement failure.
+    def recover_statement(match):
+        return match[0] + """
+           IF SQLCODE = ZERO AND SQLERRD(3) = ZERO
+               MOVE 100 TO SQLCODE
+           END-IF
+           IF SQLCODE < ZERO
+               MOVE SQLCODE TO ORACLE-SQLCODE
+               MOVE SQLSTATE TO ORACLE-SQLSTATE
+               EXEC SQL ROLLBACK END-EXEC
+               MOVE ORACLE-SQLCODE TO SQLCODE
+               MOVE ORACLE-SQLSTATE TO SQLSTATE
+           END-IF
+           EVALUATE SQLSTATE
+               WHEN '23503' MOVE -532 TO SQLCODE
+               WHEN '40001' WHEN '40P01' MOVE -911 TO SQLCODE
+           END-EVALUATE"""
+    return re.sub(r"EXEC SQL\s+(?:UPDATE|DELETE)\b.*?END-EXEC",
+                  recover_statement, procedures, flags=re.S)
+
+
+def compile_input(extension, ocesql, work, driver=None):
     source = work / "ctli.cbl"
     generated = work / "CTLI.cob"
-    source.write_text(for_precompiler(extension))
+    source.write_text(for_precompiler(extension, driver))
     subprocess.run([ocesql, source, generated], check=True)
     cobol = generated.read_text().replace("~", ".")
     # The probe enters only the forward-browse paragraph. Terminal commands are inert.
     cobol = re.sub(r"EXEC CICS\s+(RETURN|XCTL)\b.*?END-EXEC", "GOBACK", cobol, flags=re.S)
     cobol = re.sub(r"EXEC CICS\b.*?END-EXEC", "CONTINUE", cobol, flags=re.S)
-    return re.sub(r"       COPY 'CSSTRPFY'\s*\.", """       YYYY-STORE-PFKEY.
-           CONTINUE.
+    key_source = "CONTINUE" if driver is None else "PERFORM ORACLE-COMMAND"
+    return re.sub(r"       COPY 'CSSTRPFY'\s*\.", f"""       YYYY-STORE-PFKEY.
+           {key_source}.
        YYYY-STORE-PFKEY-EXIT.
            EXIT.""", cobol)
 
 
 if __name__ == "__main__":
-    extension, ocesql, output = map(Path, sys.argv[1:])
-    output.write_text(compile_input(extension, ocesql, output.parent))
+    extension, ocesql, output, *boundary = map(Path, sys.argv[1:])
+    driver = None
+    if boundary:
+        driver = boundary[0].read_text().split("      * ---\n")
+        if len(driver) != 3:
+            raise ValueError("Expected storage, entry and boundary paragraphs")
+    output.write_text(compile_input(extension, ocesql, output.parent, driver))

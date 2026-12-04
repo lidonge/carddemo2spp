@@ -122,7 +122,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COSGN00C | 260 | 79 | 79 | 0 | 大写仅作用于输入，只有精确类型 A 选择管理入口 | 采用凭据缺失优先级和阶段拆分，lead 修正查询绑定、错误分类和角色分流 |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
-| COTRTLIC | 2098 | — | — | — | SPEC 完成，SQL probe 通过 | — |
+| COTRTLIC | 2098 | 382 | 45 | 0 | 第八条为下一页起点。确认期间改选或改过滤条件转回复核。 | 采用参与者拆分，重写 S++ 分页、确认和持久化 |
 | COTRTUPC | 1702 | — | — | — | SPEC 完成，等待 Db2 oracle | — |
 | COUSR00C | 695 | 121 | 88 | 0 | 下一页定位失败后仍读一次，后续读取诊断覆盖起点诊断 | 草稿误判键宽且缺少业务分支，lead 重写 |
 | COUSR01C | 299 | 65 | 82 | 0 | 保留提交大小写和任意非空用户类型，成功文案的 ID 截于首个空格 | 采用校验顺序和结果思路，lead 修正事务、查询和写入失败分类 |
@@ -182,3 +182,5 @@ COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝�
 下一项 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。原 COTRTLIC 正向浏览段已通过满页和不满页两个原始段 probe。全程序 oracle 仍需接入选项校验、反向翻页、确认、写入和业务响应，处理 SQLCODE 映射及事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
 
 `tools/indexed.py` 在接手时已有一行新增的 `user-security` schema 别名。用户安全 oracle 使用已有的 `security` schema，该行保留在工作树中。
+
+COTRTLIC 完成 45 例、178 次调用、0 diffs。比较 PostgreSQL 原程序和 S++ 生成服务的业务响应、COMMAREA 与交易类型和分类两张表的 after-images。APP 生成查询、锁和写入。迁移侧将定长字段和 SQL LIKE 模式转成词法及匹配事实。APP review 拒绝 6 个无变更的提案，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。`leadkit triage` 对本仓库的多步报告返回空分类，逐步核对后修正了 SQLCODE、分页和诊断。 [差分](evidence/COTRTLIC-difftest.json) · [Oracle](evidence/cics-oracle.md#cotrtlic-transaction-type-browse-and-selected-row-maintenance)

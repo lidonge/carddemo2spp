@@ -1,0 +1,382 @@
+domain carddemo;
+
+Enum TypeBrowseAction { Open, Review, Next, Previous, Confirm }
+Enum TypeRowAction { None, Update, Delete, Invalid }
+Enum TypeDescriptionEdit { Unchanged, Valid, Missing, Invalid }
+Enum TypeBrowseDiagnostic {
+    Clear, InvalidType, NoMatches, InvalidAction, MultipleActions, MissingDescription,
+    InvalidDescription, NoChanges, NoRecords, ReachedEnd, AtEnd, AtStart, ShortReverse,
+    MissingUpdate, DeleteFailed, DependentRows, UpdateFailed
+}
+Enum TypeBrowseNotice { Clear, RowActions, ConfirmDelete, ConfirmUpdate, Deleted, Updated }
+Entity TransactionTypeRow {
+    business("Transaction type code") String code;
+    String description;
+}
+Role TypeRowEdit {
+    TypeRowAction action;
+    String code;
+    String description;
+    TypeDescriptionEdit validation;
+}
+Role TypeBrowseRequest {
+    TypeBrowseAction command;
+    String codeFilter;
+    String descriptionFilter;
+    boolean codeFilterPresent;
+    boolean codeFilterValid;
+    boolean descriptionFilterPresent;
+    String[] descriptionMatches;
+    TypeRowEdit[] edits;
+}
+Contract TypeBrowseState {
+    String codeFilter;
+    String descriptionFilter;
+    int page;
+    String firstCode;
+    String continuationCode;
+    boolean hasNext;
+    boolean finalPageShown;
+    int selected;
+    boolean updateRequested;
+    boolean deleteRequested;
+    TransactionTypeRow[] rows;
+}
+Role TypeBrowsePlan {
+    TypeBrowseDiagnostic diagnostic;
+    TypeRowAction mutation;
+    TypeRowAction selection;
+    TypeBrowseAction command;
+    String startCode;
+    String writeDescription;
+    boolean invalidInput;
+    boolean skipRead;
+    boolean filtersChanged;
+    boolean committed;
+    boolean reverse;
+}
+Role TypeMatchedRows { TransactionTypeRow[] rows; }
+Contract TypeBrowseResult {
+    TypeBrowseDiagnostic diagnostic;
+    TypeBrowseNotice notice;
+    TransactionTypeRow[] rows;
+}
+
+const String TypeBrowseEmpty = "";
+const int TypeBrowsePageSize = 7;
+const int TypeBrowsePageModulus = 10;
+atomic query readAllTransactionTypes(TransactionTypeRow[] rows);
+atomic query readForwardTransactionTypes(TypeBrowsePlan plan, TransactionTypeRow[] rows);
+atomic query readPreviousTransactionTypes(TypeBrowsePlan plan, TransactionTypeRow[] rows);
+atomic query lockTransactionType(TransactionTypeRow row);
+atomic query readDependentTypeCategories(TransactionTypeRow row, TransactionTypeCategory[] categories);
+atomic update saveTransactionType(TransactionTypeRow row);
+atomic delete removeTransactionType(TransactionTypeRow row);
+Entity TransactionTypeCategory {
+    String typeCode;
+    String categoryCode;
+    String description;
+}
+
+atomic calculate initializeTypeBrowse(TypeBrowseRequest, TypeBrowseState, TypeBrowsePlan) {
+    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.Clear;
+    TypeBrowsePlan.mutation = TypeRowAction.None;
+    TypeBrowsePlan.selection = TypeRowAction.None;
+    TypeBrowsePlan.command = TypeBrowseRequest.command;
+    if (TypeBrowseRequest.command == TypeBrowseAction.Open) {
+        TypeBrowseState.page = 1;
+        TypeBrowseState.rows = new TransactionTypeRow[] {};
+    }
+    if (TypeBrowseRequest.command != TypeBrowseAction.Next) {
+        TypeBrowseState.finalPageShown = false;
+    }
+}
+
+atomic calculate inspectTypeBrowseSelection(TypeBrowseRequest, TypeBrowseState, TypeBrowsePlan, TransactionTypeRow) {
+    int index = 0;
+    int selected = 0;
+    int actions = 0;
+    for (TypeRowEdit edit : TypeBrowseRequest.edits) {
+        index += 1;
+        if (edit.action != TypeRowAction.None) {
+            actions += 1;
+            if (edit.action == TypeRowAction.Invalid) {
+                TypeBrowsePlan.invalidInput = true;
+                TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.InvalidAction;
+            } else if (selected == 0) {
+                selected = index;
+                TypeBrowsePlan.selection = edit.action;
+                TransactionTypeRow.code = edit.code;
+                TypeBrowsePlan.writeDescription = edit.description;
+                if (edit.action == TypeRowAction.Update && edit.validation == TypeDescriptionEdit.Unchanged) {
+                    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.NoChanges;
+                } else if (edit.action == TypeRowAction.Update && edit.validation == TypeDescriptionEdit.Missing) {
+                    TypeBrowsePlan.invalidInput = true;
+                    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.MissingDescription;
+                } else if (edit.action == TypeRowAction.Update && edit.validation == TypeDescriptionEdit.Invalid) {
+                    TypeBrowsePlan.invalidInput = true;
+                    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.InvalidDescription;
+                }
+            }
+        }
+    }
+    if (actions > 1) {
+        TypeBrowsePlan.invalidInput = true;
+        TypeBrowsePlan.selection = TypeRowAction.None;
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.MultipleActions;
+    }
+    if (selected != TypeBrowseState.selected || !(TypeBrowseState.updateRequested || TypeBrowseState.deleteRequested)) {
+        if (TypeBrowsePlan.command == TypeBrowseAction.Confirm) {
+            TypeBrowsePlan.command = TypeBrowseAction.Review;
+        }
+    }
+    TypeBrowseState.selected = selected;
+}
+
+atomic calculate filterTransactionTypes(TypeBrowseRequest, TransactionTypeRow[], TypeMatchedRows) {
+    TypeMatchedRows.rows = new TransactionTypeRow[] {};
+    for (TransactionTypeRow row : TransactionTypeRow[]) {
+        boolean descriptionMatches = !TypeBrowseRequest.descriptionFilterPresent;
+        if (TypeBrowseRequest.descriptionFilterPresent) {
+            for (String matchingCode : TypeBrowseRequest.descriptionMatches) {
+                if (matchingCode == row.code) {
+                    descriptionMatches = true;
+                    break;
+                }
+            }
+        }
+        if (descriptionMatches && (!TypeBrowseRequest.codeFilterPresent
+                || !TypeBrowseRequest.codeFilterValid || row.code == TypeBrowseRequest.codeFilter)) {
+            TypeMatchedRows.rows = append(TypeMatchedRows.rows, row);
+        }
+    }
+}
+
+atomic calculate editTypeBrowseFilters(TypeBrowseRequest, TypeBrowseState, TypeMatchedRows, TypeBrowsePlan) {
+    boolean codeChanged = TypeBrowseRequest.codeFilter != TypeBrowseState.codeFilter;
+    if (!TypeBrowseRequest.codeFilterPresent
+            && (TypeBrowseState.codeFilter == TypeBrowseEmpty || TypeBrowseState.codeFilter == TypeBrowseZeroCode)) {
+        codeChanged = false;
+    }
+    if (codeChanged || TypeBrowseRequest.descriptionFilter != TypeBrowseState.descriptionFilter) {
+        TypeBrowsePlan.filtersChanged = true;
+        TypeBrowseState.page = 0;
+        TypeBrowseState.firstCode = TypeBrowseEmpty;
+        TypeBrowseState.continuationCode = TypeBrowseEmpty;
+        TypeBrowseState.hasNext = false;
+    }
+    if (codeChanged) {
+        TypeBrowseState.codeFilter = TypeBrowseRequest.codeFilter;
+    }
+    TypeBrowseState.descriptionFilter = TypeBrowseRequest.descriptionFilter;
+    if (!TypeBrowseRequest.codeFilterValid) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.InvalidType;
+        TypeBrowsePlan.invalidInput = true;
+        TypeBrowsePlan.skipRead = true;
+    }
+    if (((TypeBrowseRequest.codeFilterPresent && TypeBrowseRequest.codeFilterValid)
+            || TypeBrowseRequest.descriptionFilterPresent) && TypeMatchedRows.rows.length == 0) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.NoMatches;
+        TypeBrowsePlan.invalidInput = true;
+        TypeBrowsePlan.skipRead = true;
+    }
+    if (TypeBrowsePlan.command == TypeBrowseAction.Confirm && TypeBrowsePlan.filtersChanged) {
+        TypeBrowsePlan.command = TypeBrowseAction.Review;
+    }
+}
+const String TypeBrowseZeroCode = "00";
+
+atomic calculate decideTypeBrowseAction(TypeBrowseState, TypeBrowsePlan) {
+    TypeBrowsePlan.startCode = TypeBrowseState.firstCode;
+    if (!TypeBrowsePlan.invalidInput) {
+        if (TypeBrowsePlan.command == TypeBrowseAction.Confirm) {
+            TypeBrowsePlan.mutation = TypeBrowsePlan.selection;
+        } else if (TypeBrowsePlan.command == TypeBrowseAction.Next && TypeBrowseState.hasNext) {
+            TypeBrowsePlan.startCode = TypeBrowseState.continuationCode;
+            TypeBrowseState.page = (TypeBrowseState.page + 1) % TypeBrowsePageModulus;
+        } else if (TypeBrowsePlan.command == TypeBrowseAction.Previous && TypeBrowseState.page != 1) {
+            TypeBrowsePlan.reverse = true;
+            TypeBrowseState.continuationCode = TypeBrowseState.firstCode;
+            TypeBrowseState.page = (TypeBrowseState.page + TypeBrowsePageModulus - 1) % TypeBrowsePageModulus;
+        }
+    }
+}
+
+atomic calculate assignTypeDescription(TransactionTypeRow, TypeBrowsePlan) {
+    TransactionTypeRow.description = TypeBrowsePlan.writeDescription;
+}
+atomic calculate reportTypeWriteSuccess(TypeBrowsePlan) {
+    TypeBrowsePlan.committed = true;
+}
+atomic calculate reportMissingTypeWrite(TypeBrowsePlan) {
+    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.MissingUpdate;
+    if (TypeBrowsePlan.mutation == TypeRowAction.Delete) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.DeleteFailed;
+    }
+}
+atomic calculate reportDependentType(TypeBrowsePlan) {
+    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.DependentRows;
+}
+atomic calculate reportTypeWriteError(TypeBrowsePlan) {
+    TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.UpdateFailed;
+    if (TypeBrowsePlan.mutation == TypeRowAction.Delete) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.DeleteFailed;
+    }
+}
+
+atomic calculate listForwardTypePage(TypeBrowseState, TypeBrowsePlan, TypeMatchedRows) {
+    TransactionTypeRow[] pageRows = new TransactionTypeRow[] {};
+    TypeBrowseState.hasNext = false;
+    TypeBrowseState.continuationCode = TypeBrowseEmpty;
+    int count = 0;
+    for (TransactionTypeRow row : TypeMatchedRows.rows) {
+        count += 1;
+        TypeBrowseState.continuationCode = row.code;
+        if (count > TypeBrowsePageSize) {
+            TypeBrowseState.hasNext = true;
+            break;
+        }
+        pageRows = append(pageRows, row);
+        if (count == 1) {
+            TypeBrowseState.firstCode = row.code;
+            if (TypeBrowseState.page == 0) {
+                TypeBrowseState.page = 1;
+            }
+        }
+    }
+    TypeBrowseState.rows = pageRows;
+    if (count < TypeBrowsePageSize) {
+        TypeBrowseState.continuationCode = TypeBrowseEmpty;
+    }
+    if (TypeBrowsePlan.diagnostic == TypeBrowseDiagnostic.Clear && !TypeBrowseState.hasNext
+            && TypeBrowsePlan.command == TypeBrowseAction.Next) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.ReachedEnd;
+    }
+    if (count == 0 && TypeBrowseState.page == 1) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.NoRecords;
+    }
+}
+
+atomic calculate listPreviousTypePage(TypeBrowseState, TypeBrowsePlan, TypeMatchedRows) {
+    TransactionTypeRow[] pageRows = new TransactionTypeRow[] {};
+    int index = 0;
+    for (TransactionTypeRow row : TypeMatchedRows.rows) {
+        index += 1;
+        if (index > TypeMatchedRows.rows.length - TypeBrowsePageSize) {
+            if (pageRows.length == 0 && TypeMatchedRows.rows.length >= TypeBrowsePageSize) {
+                TypeBrowseState.firstCode = row.code;
+            }
+            pageRows = append(pageRows, row);
+        }
+    }
+    TypeBrowseState.rows = pageRows;
+    TypeBrowseState.hasNext = true;
+    if (pageRows.length < TypeBrowsePageSize && TypeBrowsePlan.diagnostic == TypeBrowseDiagnostic.Clear) {
+        TypeBrowsePlan.diagnostic = TypeBrowseDiagnostic.ShortReverse;
+    }
+}
+
+atomic calculate finishTypeBrowse(TypeBrowseState, TypeBrowsePlan, TypeBrowseResult) {
+    TypeBrowseResult.rows = TypeBrowseState.rows;
+    TypeBrowseResult.diagnostic = TypeBrowsePlan.diagnostic;
+    TypeBrowseResult.notice = TypeBrowseNotice.Clear;
+    if (TypeBrowsePlan.committed && TypeBrowsePlan.mutation == TypeRowAction.Delete) {
+        TypeBrowseResult.notice = TypeBrowseNotice.Deleted;
+        TypeBrowseState.rows = new TransactionTypeRow[] {};
+        TypeBrowseState.codeFilter = TypeBrowseEmpty;
+        TypeBrowseState.descriptionFilter = TypeBrowseEmpty;
+        TypeBrowseState.firstCode = TypeBrowseEmpty;
+        TypeBrowseState.continuationCode = TypeBrowseEmpty;
+        TypeBrowseState.hasNext = false;
+        TypeBrowseState.page = 1;
+        TypeBrowseState.selected = 0;
+        TypeBrowseState.updateRequested = false;
+        TypeBrowseState.deleteRequested = false;
+    } else if (TypeBrowsePlan.committed) {
+        TypeBrowseResult.notice = TypeBrowseNotice.Updated;
+        TypeBrowseState.updateRequested = false;
+    } else if (TypeBrowsePlan.selection != TypeRowAction.None
+            && TypeBrowseState.rows.length >= TypeBrowseState.selected && TypeBrowseState.selected > 0
+            && (TypeBrowsePlan.invalidInput || TypeBrowsePlan.command == TypeBrowseAction.Review
+                || TypeBrowsePlan.command == TypeBrowseAction.Confirm)) {
+        if (TypeBrowsePlan.selection == TypeRowAction.Delete) {
+            TypeBrowseState.deleteRequested = true;
+            if (TypeBrowsePlan.command == TypeBrowseAction.Review && !TypeBrowsePlan.filtersChanged && !TypeBrowsePlan.skipRead) {
+                TypeBrowseResult.notice = TypeBrowseNotice.ConfirmDelete;
+            }
+        } else {
+            TypeBrowseState.updateRequested = true;
+            if (TypeBrowsePlan.command == TypeBrowseAction.Review && !TypeBrowsePlan.filtersChanged && !TypeBrowsePlan.skipRead) {
+                TypeBrowseResult.notice = TypeBrowseNotice.ConfirmUpdate;
+            }
+        }
+    }
+    boolean suppressNotice = TypeBrowsePlan.command == TypeBrowseAction.Review
+        && TypeBrowsePlan.filtersChanged && TypeBrowsePlan.selection != TypeRowAction.None;
+    if (TypeBrowseResult.notice == TypeBrowseNotice.Clear && !TypeBrowsePlan.skipRead && !suppressNotice) {
+        if (TypeBrowsePlan.command == TypeBrowseAction.Previous && TypeBrowseState.page == 1) {
+            TypeBrowseResult.diagnostic = TypeBrowseDiagnostic.AtStart;
+        } else if (TypeBrowsePlan.command == TypeBrowseAction.Next && !TypeBrowseState.hasNext) {
+            if (TypeBrowseState.finalPageShown) {
+                TypeBrowseResult.diagnostic = TypeBrowseDiagnostic.AtEnd;
+            } else {
+                TypeBrowseResult.notice = TypeBrowseNotice.RowActions;
+                TypeBrowseState.finalPageShown = true;
+            }
+        } else {
+            TypeBrowseResult.notice = TypeBrowseNotice.RowActions;
+        }
+    }
+}
+
+Scenario serial browseTransactionTypes(TypeBrowseRequest, TypeBrowseState, TypeBrowsePlan, TransactionTypeRow,
+        TransactionTypeRow[], TypeMatchedRows, TransactionTypeCategory[], TypeBrowseResult) {
+    initializeTypeBrowse;
+    if (TypeBrowseRequest.command != TypeBrowseAction.Open) {
+        inspectTypeBrowseSelection(TypeBrowseRequest, TypeBrowseState, TypeBrowsePlan, TransactionTypeRow);
+        if (TypeBrowseRequest.codeFilterPresent || TypeBrowseRequest.descriptionFilterPresent) {
+            readAllTransactionTypes(transactionTypeRows);
+            filterTransactionTypes;
+        }
+        editTypeBrowseFilters;
+    }
+    decideTypeBrowseAction;
+    if (TypeBrowsePlan.mutation != TypeRowAction.None) {
+        transaction {
+            lockTransactionType(TransactionTypeRow);
+            if (!TransactionTypeRow) {
+                reportMissingTypeWrite;
+            } else if (TypeBrowsePlan.mutation == TypeRowAction.Update) {
+                assignTypeDescription;
+                saveTransactionType(TransactionTypeRow);
+                reportTypeWriteSuccess;
+            } else {
+                readDependentTypeCategories(transactionTypeRow, transactionTypeCategorys);
+                if (TransactionTypeCategory[].length > 0) {
+                    reportDependentType;
+                } else {
+                    removeTransactionType(TransactionTypeRow);
+                    reportTypeWriteSuccess;
+                }
+            }
+        } fail(TypeBrowseResult) {
+            reportTypeWriteError;
+        }
+    }
+    if (!TypeBrowsePlan.skipRead && TypeBrowsePlan.mutation != TypeRowAction.Delete) {
+        if (TypeBrowsePlan.reverse) {
+            readPreviousTransactionTypes(typeBrowsePlan, transactionTypeRows);
+            filterTransactionTypes;
+            listPreviousTypePage;
+        } else if (TypeBrowsePlan.startCode == TypeBrowseEmpty) {
+            readAllTransactionTypes(transactionTypeRows);
+            filterTransactionTypes;
+            listForwardTypePage;
+        } else {
+            readForwardTransactionTypes(typeBrowsePlan, transactionTypeRows);
+            filterTransactionTypes;
+            listForwardTypePage;
+        }
+    }
+    finishTypeBrowse;
+}

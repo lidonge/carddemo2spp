@@ -194,3 +194,19 @@ The verified results were CONNECT and COUNT at SQLCODE 0, one matching row, key 
 ## Round 9 IMS scope
 
 The same current jar rejected `EXEC DLI` at pinned source line 293:16 in COPAUA0C, 461:16 in COPAUS0C, and 439:16 in COPAUS1C. The converter reported skipping syntax-invalid output. Rule cards were validated with `leadkit spec --render`. Their structural AST pass used scratch copies that replaced DL/I commands with CONTINUE while preserving source positions. COPAUA0C also omitted vendor MQ COPY statements from that pass. The rules for DL/I and MQ were reviewed in the pinned sources. [COPAUA0C SPEC](../specs/COPAUA0C.json) · [COPAUS0C SPEC](../specs/COPAUS0C.json) · [COPAUS1C SPEC](../specs/COPAUS1C.json)
+
+## Round 10 Db2 converter attempts
+
+The `fix/cics-vsam` producer checkout was read-only. A separate NVMe copy of commit `710e839050ab9c5ea2a78c509e7a3e988eb7b879` produced converter jar SHA-256 `d492f402010814353312fab93605337f866745550a5744d1ade6c59b33b63984`. The production package used `-Dmaven.test.skip=true` after unrelated converter test compilation failed on missing `free.cobol2java.java.CicsEib` symbols. Each conversion used the pinned public program and its copybooks.
+
+| Program | Converter result |
+| --- | --- |
+| COTRTLIC | `ProgramTechnicalMembers.analyze` rejected the priming query's `FETCH FIRST 1 ROW ONLY` at SQL position 1:63. No runnable main Java. |
+| COTRTUPC | Generation reached CICS processing and reported `Group byte parameter type differs from DATA root` for `CARDDEMO-COMMAREA`. No runnable main Java. |
+| COPAUS2C | The new parser accepted `CURRENT DATE`. Generation stopped at `SQLCODE display picture is not implemented: +9(06)`. No runnable main Java. |
+
+## COTRTLIC transaction type browse and selected-row maintenance
+
+GnuCOBOL 3.1.2 and OCESQL 1.4.0 run the pinned business entry against PostgreSQL 14.24 with the extension DDL. The boundary supplies plain actions and fields, replays the business COMMAREA, and captures response messages and business rows. The CICS syncpoint maps to COMMIT. OCESQL returns SQLCODE 0 for a zero-row UPDATE or DELETE, so the boundary uses SQLERRD(3) to restore Db2 +100. It maps PostgreSQL foreign-key and serialization/deadlock SQLSTATEs to Db2 -532 and -911. DSNTIAC vendor text is outside the comparison. The available compiler supports APP range repositories but has no LIKE predicate or description text-edit primitives. The migration adapter provides the description-filter match keys and fixed-width lexical facts. APP generates reads, locks and writes on the candidate side.
+
+The matrix checks logical rows of both tables after each request, business COMMAREA state, returned rows, and diagnostic/notice text. It covers 45 cases and 178 calls with zero differences. A page returning to number one on Previous still reports the first-page diagnostic. The eighth row becomes the next inclusive anchor. A short final page clears that anchor. A changed selection or filter makes confirmation a fresh review. The generated APP verifies child references before deletion. Native Db2 SQLCA formatting and live concurrent lock conflicts were outside the fixtures. [Boundary](../oracle/COTRTLIC-boundary.cob) · [APP repository](../spp/transaction-types.app) · [Difftest](COTRTLIC-difftest.json)

@@ -214,3 +214,27 @@ transaction {
 ```
 
 The `save_unchanged` fixture skips the write. The `save_first_name` fixture changes one field and preserves the rest of the 80-byte record. The `save_failed` fixture exercises rollback. All 85 cases compare the full after-images, business response and COMMAREA. [User profile update evidence](evidence/COUSR02C-difftest.json)
+
+## Before and after · a transaction-type page resumes at the eighth row
+
+The Db2 list fetches eight matching rows. It exposes seven, and the eighth row's
+code becomes the inclusive start key for the next page. A type or description
+filter change during confirmation sends the request back for review. [COTRTLIC, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COTRTLIC.cbl#L1656-L1674)
+
+```cobol
+WHEN SQLCODE = ZERO
+     SET CA-NEXT-PAGE-EXISTS TO TRUE
+     MOVE DCL-TR-TYPE TO WS-CA-LAST-TR-CODE
+```
+
+```spp
+TypeBrowseState.continuationCode = row.code;
+if (count > TypeBrowsePageSize) {
+    TypeBrowseState.hasNext = true;
+    break;
+}
+```
+
+The PostgreSQL oracle and generated S++ service agreed on business responses,
+COMMAREA fields and table rows for 178 calls across 45 cases, including a
+confirmed delete blocked by a dependent category. [COTRTLIC evidence](evidence/COTRTLIC-difftest.json)
