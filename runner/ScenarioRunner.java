@@ -2,6 +2,7 @@ package demo.carddemo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
 import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
 import com.servpp.service.runtime.GeneratedApplicationDeployment;
@@ -22,6 +23,7 @@ import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
+import demo.carddemo.carddemo.model.ViewCardTransactionRequest;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -41,6 +43,10 @@ public final class ScenarioRunner {
                 JsonNode envelope = mapper.readTree(line);
                 String scenario = envelope.required("scenario").asText();
                 JsonNode facts = envelope.required("request");
+                boolean seedJournal = envelope.has("journalFixture");
+                if (seedJournal) {
+                    TransactionViewFixture.seed(datasource, envelope.required("journalFixture"));
+                }
                 Object request = switch (scenario) {
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
@@ -59,10 +65,15 @@ public final class ScenarioRunner {
                     case "reportTransactionAdd" -> mapper.treeToValue(facts, ReportTransactionAddRequest.class);
                     case "routeTransactionAdd" -> mapper.treeToValue(facts, RouteTransactionAddRequest.class);
                     case "browseCardTransactions" -> mapper.treeToValue(facts, BrowseCardTransactionsRequest.class);
+                    case "viewCardTransaction" -> mapper.treeToValue(facts, ViewCardTransactionRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);
-                System.out.println("@RESULT " + mapper.writeValueAsString(request));
+                ObjectNode response = mapper.valueToTree(request);
+                if (seedJournal) {
+                    response.set("journalFixture", TransactionViewFixture.read(datasource, mapper));
+                }
+                System.out.println("@RESULT " + mapper.writeValueAsString(response));
             }
         }
     }

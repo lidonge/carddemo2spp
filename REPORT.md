@@ -121,7 +121,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | CORPT00C | 649 | — | — | — | — | — |
 | COSGN00C | 260 | — | — | — | — | — |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
-| COTRN01C | 330 | — | — | — | — | — |
+| COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
 | COTRTLIC | 2098 | — | — | — | — | — |
 | COTRTUPC | 1702 | — | — | — | — | — |
 | COUSR00C | 695 | — | — | — | — | — |
@@ -137,4 +137,6 @@ COBIL00C 和 COTRN02C 已完成 indexed fallback 差分。COTRN02C 的候选实�
 
 COTRN00C 的 91 例比较业务列表字段、分页 COMMAREA 和完整只读交易索引。cb2j 的两条 abbreviated COBOL conditions 生成了 Java boolean/String 类型错误。迁移 codec 和 browse fixture 接口共 73 行，单独计为 scaffolding。APP review 有 0 个 holes，部署沿用编译并执行验证的 shared testing transaction resource。`leadkit tests` 和初轮 `leadkit triage` 均缺少该程序的 descriptor。 [COTRN00C SPEC](specs/COTRN00C.json) · [差分明细](evidence/COTRN00C-difftest.json) · [Triage](evidence/triage.md)
 
-累计完成 12 项 core batch 与 3 项 CICS，1,155 例、0 diffs。新增前的 1,064 例已完整重跑，报告与各基线逐字节相同。下一项是 **COTRN01C**，随后是 COACTVWC。
+COTRN01C 的 76 例比较交易详情、消息、COMMAREA 和查询后的全部交易行。S++ 通过 APP 生成的 repository 查询 H2 交易表。测试装载和读取快照的 Java 代码有 61 行，legacy 编解码有 39 行，均单列为 scaffolding。APP review 有 2 个 holes（主键和查询），均拒绝无变更提案。Basic CLI 拒绝自动生成的 repository 语法，最终采用已验证的 APP 参数绑定和 100 字符描述列。 `leadkit tests` 缺少该程序的 descriptor。 [COTRN01C SPEC](specs/COTRN01C.json) · [差分明细](evidence/COTRN01C-difftest.json) · [APP repository](spp/transaction-journal.app)
+
+累计完成 12 项 core batch 与 4 项 CICS，1,231 例、0 diffs。新增前的 1,064 例已完整重跑，报告与各基线逐字节相同。下一项是 **COACTVWC**，随后是 COACTUPC。

@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148}
 GENERATED = 64
 
 
@@ -604,6 +604,40 @@ def generated_transaction_browse(rng, index):
                                      page=rng.randint(0, 5), has_next=rng.choice((False, True)), transactions=rows)
 
 
+def transaction_view_fixture(name, *, reference="", selected=card(2), action="LOOKUP",
+                             transactions=(), missing_file=False):
+    return name, dict(action=action, reference=reference, transactions=list(transactions),
+                      session=["DEMOUSER", "000000002", account_id(2), card(2), selected],
+                      missing_file=missing_file)
+
+
+def transaction_view_edges():
+    rows = [add_previous(1), add_previous(2, card=card(2), amount=-542),
+            add_previous(3, id="TXN-X", description="d"*100, city="c"*50, name="n"*50),
+            add_previous(4, amount=97_654_321_098),
+            add_previous(5, amount=-10_000_000_000)]
+    yield transaction_view_fixture("blank_reference", transactions=rows)
+    yield transaction_view_fixture("missing_file_blank_reference", missing_file=True)
+    yield transaction_view_fixture("missing_file_request", reference=card(1), missing_file=True)
+    yield transaction_view_fixture("empty_journal", reference=card(1))
+    yield transaction_view_fixture("unknown_reference", reference=card(6), transactions=rows)
+    yield transaction_view_fixture("exact_key", reference=card(1), transactions=rows)
+    yield transaction_view_fixture("explicit_reference_wins", reference=card(5), transactions=rows)
+    yield transaction_view_fixture("selected_reference", action="SELECT", reference=card(1), transactions=rows)
+    yield transaction_view_fixture("selected_reference_missing", action="SELECT", selected=card(7), transactions=rows)
+    yield transaction_view_fixture("alphanumeric_and_narrow_text", reference="TXN-X", transactions=rows)
+    yield transaction_view_fixture("case_sensitive_reference", reference="txn-x", transactions=rows)
+    yield transaction_view_fixture("wide_amount_narrow_response", reference=card(4), transactions=rows)
+
+
+def generated_transaction_view(rng, index):
+    rows = [add_previous(i, amount=rng.randint(-10**11+1, 10**11-1), merchant=rng.randrange(10**9))
+            for i in range(1, rng.randint(1, 8))]
+    return transaction_view_fixture(f"generated_{index:02d}", action=rng.choice(("LOOKUP", "SELECT")),
+                                    reference=rng.choice(("", card(rng.randint(1, 8)), "abc123")),
+                                    selected=card(rng.randint(1, 8)), transactions=rows)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -621,6 +655,7 @@ def cases(program):
         "COBIL00C": (payment_edges, generated_payment),
         "COTRN02C": (transaction_add_edges, generated_transaction_add),
         "COTRN00C": (transaction_browse_edges, generated_transaction_browse),
+        "COTRN01C": (transaction_view_edges, generated_transaction_view),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

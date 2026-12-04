@@ -16,6 +16,7 @@ from statement import statement
 from statement_file import statement_file_job
 from transaction_add import transaction_add_job
 from transaction_browse import transaction_browse_job
+from transaction_view import transaction_view_job
 
 DEFAULT_GROUP = "DEFAULT"
 INTEREST_TYPE = "01"
@@ -40,8 +41,11 @@ class Scenarios:
         if not exc_type and result:
             raise RuntimeError(f"Generated S++ runner exited {result}")
 
-    def run(self, scenario, **request):
-        self.process.stdin.write(json.dumps({"scenario": scenario, "request": request}) + "\n")
+    def run(self, scenario, *, journal_fixture=None, **request):
+        envelope = {"scenario": scenario, "request": request}
+        if journal_fixture is not None:
+            envelope["journalFixture"] = journal_fixture
+        self.process.stdin.write(json.dumps(envelope) + "\n")
         self.process.stdin.flush()
         for line in self.process.stdout:
             if line.startswith("@RESULT "):
@@ -172,6 +176,9 @@ def candidate(program, case, scenarios):
         return daily_report(case, scenarios)
     if program == "COTRN00C":
         return transaction_browse_job(case, scenarios)
+
+    if program == "COTRN01C":
+        return transaction_view_job(case, scenarios)
 
     if program == "COTRN02C":
         return transaction_add_job(case, scenarios)

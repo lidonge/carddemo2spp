@@ -3,7 +3,15 @@ domain carddemo;
 phy {
     backend localJob {
         adapter localJdbc;
+        at;
         quantumStore jobMovements;
+        repository journalRecords;
+        config datasourceUrl = "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1";
+        config driverClassName = "org.h2.Driver";
+    }
+    repository journalRecords {
+        adapter jdbcObjectRepository;
+        config appDdlTables = true;
         config datasourceUrl = "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1";
         config driverClassName = "org.h2.Driver";
     }

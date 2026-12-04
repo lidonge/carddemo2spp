@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COTRN01C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COTRN01C.cbl"
+  },
+  "purpose": "Look up a journal transaction by its exact transaction reference and return its business details.",
+  "inputs": [
+    {
+      "name": "Request and oracle facts",
+      "type_or_field": "Request reference presence and exact-key lookup status. The reference is treated as fixed-width text."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Result",
+      "type_or_field": "A semantic result, associated details when a row exists, and unchanged COMMAREA business identity fields."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Reference absent",
+      "then": "Return MissingId without looking up the journal."
+    },
+    {
+      "when": "Lookup returns missing",
+      "then": "Return MissingTransaction with empty details."
+    },
+    {
+      "when": "Lookup fails",
+      "then": "Return LookupError with empty details."
+    },
+    {
+      "when": "Lookup succeeds",
+      "then": "Return Found with the matched transaction. The APP renders the fixed-width description, date and signed amount projections."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The lookup accepts alphanumeric IDs and uses the exact key. The program requests a lock for READ UPDATE but performs no update.",
+    "The APP represents record contents as plain response fields."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The indexed oracle uses a direct business entry and projects the lookup result. RLS and z/OS lock timing are unverified."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COTRN01C.cbl:86",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-TRNVIEW-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-TRNVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COTRN01C.cbl:144",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "READ-TRANSACT-FILE",
+          "SEND-TRNVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COTRN01C.cbl:197",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-TRNVIEW-SCREEN",
+        "at": "COTRN01C.cbl:213",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-TRNVIEW-SCREEN",
+        "at": "COTRN01C.cbl:230",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COTRN01C.cbl:243",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-TRANSACT-FILE",
+        "at": "COTRN01C.cbl:267",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COTRN01C.cbl:301",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-TRNVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COTRN01C.cbl:309",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

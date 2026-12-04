@@ -1,0 +1,57 @@
+domain carddemo;
+
+Entity CardJournalRow {
+    business("Exact journal transaction reference") String id;
+    String card;
+    String type;
+    String category;
+    String source;
+    String description;
+    long amount;
+    String original;
+    String processed;
+    int merchant;
+    String name;
+    String city;
+    String zip;
+}
+
+Enum TransactionViewOutcome { Found, MissingId, MissingTransaction, LookupError }
+
+Role TransactionViewFacts {
+    boolean referencePresent;
+    boolean journalAvailable;
+}
+
+Contract TransactionViewResult {
+    TransactionViewOutcome outcome;
+    CardJournalRow row;
+}
+
+atomic query findCardJournalRows(CardJournalRow, CardJournalRow[]);
+
+atomic calculate assessTransactionView(TransactionViewFacts, TransactionViewResult) {
+    TransactionViewResult.row = null;
+    if (!TransactionViewFacts.referencePresent) {
+        TransactionViewResult.outcome = TransactionViewOutcome.MissingId;
+    } else if (!TransactionViewFacts.journalAvailable) {
+        TransactionViewResult.outcome = TransactionViewOutcome.LookupError;
+    } else {
+        TransactionViewResult.outcome = TransactionViewOutcome.MissingTransaction;
+    }
+}
+
+atomic calculate projectTransactionView(CardJournalRow[], TransactionViewResult) {
+    for (CardJournalRow row : CardJournalRow[]) {
+        TransactionViewResult.row = row;
+        TransactionViewResult.outcome = TransactionViewOutcome.Found;
+    }
+}
+
+readonly Scenario serial viewCardTransaction(CardJournalRow, CardJournalRow[], TransactionViewFacts, TransactionViewResult) {
+    assessTransactionView;
+    if (TransactionViewResult.outcome == TransactionViewOutcome.MissingTransaction) {
+        findCardJournalRows;
+        projectTransactionView;
+    }
+}
