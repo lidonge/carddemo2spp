@@ -1,0 +1,566 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBTRN03C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBTRN03C.cbl"
+  },
+  "purpose": "Select daily transaction report rows and compute monetary totals and report breaks in COBOL input order.",
+  "inputs": [
+    {
+      "name": "DailyReportFacts",
+      "type_or_field": "Date comparisons of processing date against start and end, EOF, changed card, lookup outcomes, and signed transaction amount in cents."
+    },
+    {
+      "name": "DailyReportState",
+      "type_or_field": "First-row flag, output line count, running page/account/grand totals in cents. Start with first-row true and numeric values zero."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "DailyReportPlan",
+      "type_or_field": "Outcome and flags for account totals, first headers, page break, plus closed account/page totals selected for APP templates."
+    }
+  ],
+  "rules": [
+    {
+      "when": "The date comparison is outside the inclusive range",
+      "then": "Stop scanning immediately without output or a totals flush, even if later rows would be in range."
+    },
+    {
+      "when": "EOF with the retained transaction date in range",
+      "then": "Add the retained amount again to the page and account totals, close the page, and issue the grand total. Do not produce a final account total."
+    },
+    {
+      "when": "A non-first row changes card",
+      "then": "Close and reset that account total and advance line count by two before any lookup checks, including a failed lookup."
+    },
+    {
+      "when": "A changed card lacks a cross-reference, or transaction type or category is absent",
+      "then": "Stop with MissingCard, MissingType or MissingCategory in that priority. Preserve any already-closed account total."
+    },
+    {
+      "when": "The first valid detail is issued",
+      "then": "Emit four header lines before evaluating page fullness."
+    },
+    {
+      "when": "The running line count modulo 20 is zero before a valid detail",
+      "then": "Emit the current page total and separator, add that total to the grand total, reset the page total, and emit four headers, advancing the line count by six."
+    },
+    {
+      "when": "Each valid detail is issued",
+      "then": "Add the signed amount to the current page and account totals, then increase line count by one."
+    },
+    {
+      "when": "Any amount is stored in the running page, account or grand total",
+      "then": "Apply signed remainder modulo 100000000000 cents independently at each store."
+    }
+  ],
+  "branches": [
+    {
+      "when": "The date-parameter file has no record",
+      "outcome": "The report file is empty. No transaction iteration runs."
+    }
+  ],
+  "errors": [
+    {
+      "code": "Abend999",
+      "when": "Missing required input, failed lookup, or unexpected file I/O. Already-written report bytes remain."
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Use source sequential order. The APP adapter resolves lookup keys and renders 133-byte records from layout and locale resources. Use semantic outcome identifiers and integer cents in S++."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBTRN03C.cbl:160",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-TRANFILE-OPEN",
+          "0100-REPTFILE-OPEN",
+          "0200-CARDXREF-OPEN",
+          "0300-TRANTYPE-OPEN",
+          "0400-TRANCATG-OPEN",
+          "0500-DATEPARM-OPEN",
+          "0550-DATEPARM-READ",
+          "1000-TRANFILE-GET-NEXT",
+          "1100-WRITE-TRANSACTION-REPORT",
+          "1110-WRITE-GRAND-TOTALS",
+          "1110-WRITE-PAGE-TOTALS",
+          "1120-WRITE-ACCOUNT-TOTALS",
+          "1500-A-LOOKUP-XREF",
+          "1500-B-LOOKUP-TRANTYPE",
+          "1500-C-LOOKUP-TRANCATG",
+          "9000-TRANFILE-CLOSE",
+          "9100-REPTFILE-CLOSE",
+          "9200-CARDXREF-CLOSE",
+          "9300-TRANTYPE-CLOSE",
+          "9400-TRANCATG-CLOSE",
+          "9500-DATEPARM-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0550-DATEPARM-READ",
+        "at": "CBTRN03C.cbl:220",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-TRANFILE-GET-NEXT",
+        "at": "CBTRN03C.cbl:248",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1100-WRITE-TRANSACTION-REPORT",
+        "at": "CBTRN03C.cbl:274",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1110-WRITE-PAGE-TOTALS",
+          "1120-WRITE-DETAIL",
+          "1120-WRITE-HEADERS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1110-WRITE-PAGE-TOTALS",
+        "at": "CBTRN03C.cbl:293",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1111-WRITE-REPORT-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1120-WRITE-ACCOUNT-TOTALS",
+        "at": "CBTRN03C.cbl:306",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1111-WRITE-REPORT-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1110-WRITE-GRAND-TOTALS",
+        "at": "CBTRN03C.cbl:318",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1111-WRITE-REPORT-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1120-WRITE-HEADERS",
+        "at": "CBTRN03C.cbl:324",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1111-WRITE-REPORT-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1111-WRITE-REPORT-REC",
+        "at": "CBTRN03C.cbl:343",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1120-WRITE-DETAIL",
+        "at": "CBTRN03C.cbl:361",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1111-WRITE-REPORT-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-TRANFILE-OPEN",
+        "at": "CBTRN03C.cbl:376",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0100-REPTFILE-OPEN",
+        "at": "CBTRN03C.cbl:394",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0200-CARDXREF-OPEN",
+        "at": "CBTRN03C.cbl:412",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0300-TRANTYPE-OPEN",
+        "at": "CBTRN03C.cbl:430",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0400-TRANCATG-OPEN",
+        "at": "CBTRN03C.cbl:448",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0500-DATEPARM-OPEN",
+        "at": "CBTRN03C.cbl:466",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-A-LOOKUP-XREF",
+        "at": "CBTRN03C.cbl:484",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-B-LOOKUP-TRANTYPE",
+        "at": "CBTRN03C.cbl:494",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-C-LOOKUP-TRANCATG",
+        "at": "CBTRN03C.cbl:504",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-TRANFILE-CLOSE",
+        "at": "CBTRN03C.cbl:514",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-REPTFILE-CLOSE",
+        "at": "CBTRN03C.cbl:532",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-CARDXREF-CLOSE",
+        "at": "CBTRN03C.cbl:551",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9300-TRANTYPE-CLOSE",
+        "at": "CBTRN03C.cbl:569",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9400-TRANCATG-CLOSE",
+        "at": "CBTRN03C.cbl:587",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-DATEPARM-CLOSE",
+        "at": "CBTRN03C.cbl:605",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBTRN03C.cbl:626",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "9910-DISPLAY-IO-STATUS",
+        "at": "CBTRN03C.cbl:633",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN03C.cbl:630"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planDailyReport(DailyReportFacts, DailyReportState, DailyReportPlan)"
+  }
+}

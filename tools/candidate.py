@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from account_extract import extract_accounts
+from daily_report import daily_report
 from daily_verification import verify_daily
 from indexed_listing import LISTINGS, listing_result
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
@@ -160,6 +161,8 @@ def candidate(program, case, scenarios):
         return extract_accounts(case, scenarios)
     if program == "CBTRN01C":
         return verify_daily(case, scenarios)
+    if program == "CBTRN03C":
+        return daily_report(case, scenarios)
     if program in LISTINGS:
         return listing_result(program, case, scenarios)
     accounts = {row["id"]: dict(row) for row in case["accounts"]}

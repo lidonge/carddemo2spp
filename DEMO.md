@@ -23,17 +23,26 @@ if (PostingFacts.expired) {
 }
 ```
 
-## Round 2 · account extract compatibility
+## Before and after · the final page of the daily transaction report
 
-The account extract writes a 107-byte fixed record, a 110-byte array record, and two variable records per account. The fixed-record debit begins with seven zero bytes. Once a source account has a zero cycle debit, the job writes 2525.00 and retains that value for subsequent accounts with nonzero debits.
+When the retained transaction date is in range, the original report adds the last amount again on the EOF iteration. It then writes the final page total and grand total. The S++ scenario makes the EOF branch explicit. [CBTRN03C, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN03C.cbl#L196-L204)
 
-```spp
-if (AccountExtractFacts.cycleDebit == 0) {
-    AccountExtractPlan.retainedDebit = DefaultExtractDebit;
-}
+```cobol
+ADD TRAN-AMT TO WS-PAGE-TOTAL
+                WS-ACCOUNT-TOTAL
+PERFORM 1110-WRITE-PAGE-TOTALS
+PERFORM 1110-WRITE-GRAND-TOTALS
 ```
 
-A differential fixture supplies accounts out of order and crosses both states in one job. The scenario runs in indexed key order and all three output streams match the GnuCOBOL bytes in 69 cases. [CBACT01C evidence](evidence/CBACT01C-difftest.json)
+```spp
+DailyReportPlan.outcome = DailyReportOutcome.Done;
+DailyReportPlan.closedPage = (DailyReportState.pageTotal + DailyReportFacts.amount) % amountModulus;
+DailyReportState.grandTotal = (DailyReportState.grandTotal + DailyReportPlan.closedPage) % amountModulus;
+```
+
+In one synthetic fixture, a $1.25 transaction followed by a −$0.50 transaction yields a $0.25 page and grand total at EOF. The APP renders the report as fixed 133-byte records. All 77 cases match GnuCOBOL, including pagination, lookup failures, and a date window that ends the scan at the first out-of-range row. [CBTRN03C evidence](evidence/CBTRN03C-difftest.json)
+
+The round 2 account extract also matches all three output files in 69 cases. Before its first zero-debit account, the packed output field contains seven zero bytes. After that account, the fixed record carries $2,525.00 to subsequent accounts with nonzero debits. [CBACT01C evidence](evidence/CBACT01C-difftest.json)
 
 ## What the pilot measured
 

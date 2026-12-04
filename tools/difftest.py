@@ -9,7 +9,7 @@ from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from indexed_listing import LISTINGS
-from oracle import ACCOUNT, CATEGORY, REJECT, SCRATCH, TRAN, fields, oracle, unpack
+from oracle import ACCOUNT, CATEGORY, REJECT, REPORT_SIZE, SCRATCH, TRAN, fields, oracle, unpack
 
 LAYOUTS = dict(accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT)
 KEY_FIELDS = {
@@ -53,6 +53,11 @@ def compare(program, case_name, fixture, work, scenarios):
             if remainder:
                 raise ValueError(f"Partial {length}-byte {name} record")
             counts[name] = count
+    if "report" in legacy:
+        count, remainder = divmod(len(legacy["report"]), REPORT_SIZE)
+        if remainder:
+            raise ValueError(f"Partial {REPORT_SIZE}-byte report record")
+        counts["report"] = count
     if "VBRCFILE" in legacy:
         counts["VBRCFILE"] = count_variable_records(legacy["VBRCFILE"])
     if "listing" in legacy:

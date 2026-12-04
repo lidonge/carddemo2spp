@@ -19,6 +19,9 @@ CATEGORY = "account:11 type:2 category:4 balance:s11 filler:22"
 RATE = "group:10 type:2 category:4 rate:s6 filler:28"
 TRAN = "id:16 type:2 category:4 source:10 description:100 amount:s11 merchant:n9 name:50 city:50 zip:10 card:16 original:26 processed:26 filler:20"
 REJECT = "original:350 reason:n4 description:76"
+TRAN_TYPE = "type:2 description:50 filler:8"
+TRAN_CATEGORY = "type:2 category:n4 description:50 filler:4"
+REPORT_SIZE = 133
 REASONS = {
     "InvalidCard": (100, "INVALID CARD NUMBER FOUND"),
     "MissingAccount": (101, "ACCOUNT RECORD NOT FOUND"),
@@ -124,15 +127,14 @@ def oracle(program, case, work):
         return path
 
     def run_listing():
-        job = subprocess.run([BIN / program], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             env=env, cwd=work)
-        (work / "job.log").write_bytes(job.stdout)
-        listing = b"".join(line for line in job.stdout.splitlines(keepends=True)
-                           if not line.startswith(b"libcob: warning: implicit CLOSE of "))
-        if job.returncode == 99 and b"ERROR OPENING" in job.stdout and b"CEE3ABD=" in job.stdout:
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        listing = job.stdout + b"".join(line for line in job.stderr.splitlines(keepends=True)
+                                        if not line.startswith(b"libcob: warning: implicit CLOSE of "))
+        if job.returncode == 99 and b"ERROR OPENING" in job.stdout and b"CEE3ABD=" in job.stderr:
             return dict(exit=99, abend="InputOpen", listing=listing)
         if job.returncode:
-            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout!r}")
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout + job.stderr!r}")
         return dict(exit=0, abend=None, listing=listing)
 
     if program in LISTINGS:
@@ -161,6 +163,27 @@ def oracle(program, case, work):
             else:
                 load(schema, dd, layout, records)
         return run_listing()
+
+    if program == "CBTRN03C":
+        sequential("TRANFILE").write_bytes(b"".join(pack(TRAN, row) for row in case["transactions"]))
+        params = case["dates"]
+        sequential("DATEPARM").write_bytes(pack("start:10 separator:1 end:10 filler:59", params)
+                                           if params is not None else b"")
+        load("xref-post", "CARDXREF", XREF, case["xrefs"])
+        load("transaction-type", "TRANTYPE", TRAN_TYPE, case["types"])
+        load("transaction-category", "TRANCATG", TRAN_CATEGORY, case["report_categories"])
+        report = sequential("TRANREPT")
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        log = job.stdout + job.stderr
+        (work / "job.log").write_bytes(log)
+        abend = next((reason for prefix, reason in (
+            (b"INVALID CARD NUMBER :", "MissingCard"),
+            (b"INVALID TRANSACTION TYPE :", "MissingType"),
+            (b"INVALID TRAN CATG KEY :", "MissingCategory"),
+        ) if any(line.startswith(prefix) for line in job.stdout.splitlines())), None)
+        if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
+        return dict(exit=job.returncode, abend=abend, report=report.read_bytes())
 
     if not case.get("missing_account_file"):
         load("account", "ACCTFILE", ACCOUNT, case["accounts"])

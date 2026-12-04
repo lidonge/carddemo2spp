@@ -2,7 +2,7 @@
 from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
-         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131}
+         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133}
 GENERATED = 64
 
 
@@ -218,6 +218,54 @@ def generated_daily_verification(rng, idx):
     return job(f"generated_{idx:03d}", accounts, xrefs, transactions=transactions)
 
 
+def report_txn(number, amount=100, owner=1, processed="2026-01-15", kind="01", code="0005"):
+    return dict(txn(number, amount, owner, kind=kind, code=code), processed=processed + "-03.04.05.000000")
+
+
+def report_case(name, rows=(), **overrides):
+    return name, dict({
+        "transactions": list(rows),
+        "dates": dict(start="2026-01-01", end="2026-01-31"),
+        "xrefs": [xref(1), xref(2, 1), xref(3)],
+        "types": [dict(type="01", description="RETAIL CARD TRANSACTION"), dict(type="02", description="CREDIT")],
+        "report_categories": [dict(type="01", category=5, description="OFFICE AND STATIONERY SUPPLIES"),
+                              dict(type="01", category=6, description="SERVICES"),
+                              dict(type="02", category=5, description="CARD REFUND")],
+    }, **overrides)
+
+
+def daily_report_edges():
+    yield report_case("missing_date_parameter_record", [report_txn(1)], dates=None)
+    yield report_case("empty_input_out_of_range")
+    yield report_case("empty_input_blank_date_range", dates=dict(start="", end=""))
+    yield report_case("date_boundary_and_last_amount_counted_twice", [
+        report_txn(1, 125, processed="2026-01-01"), report_txn(2, -50, processed="2026-01-31"),
+    ])
+    yield report_case("out_of_range_stops_scan", [
+        report_txn(1), report_txn(2, processed="2026-02-01"), report_txn(3),
+    ])
+    yield report_case("amount_editing_and_zero_total", [
+        report_txn(1, 1), report_txn(2, -1), report_txn(3, 902_311), report_txn(4, -902_311), report_txn(5, 0),
+    ])
+    yield report_case("page_boundary", [report_txn(n, n * 100) for n in range(1, 34)])
+    yield report_case("card_change_uses_account_subtotal_even_for_same_account", [
+        report_txn(1, 500), report_txn(2, 333, owner=2), report_txn(3, 100),
+    ])
+    yield report_case("missing_xref_after_written_account_subtotal", [report_txn(1), report_txn(2, owner=7)])
+    yield report_case("missing_type_before_headers", [report_txn(1, kind="03")])
+    yield report_case("missing_category_after_detail", [report_txn(1), report_txn(2, code="0010")])
+    yield report_case("totals_overflow", [report_txn(n, 99_999_999_999) for n in range(1, 20)])
+    yield report_case("negative_totals_overflow", [report_txn(n, -99_999_999_999) for n in range(1, 20)])
+
+
+def generated_daily_report(rng, idx):
+    return report_case(f"generated_{idx:03d}", [
+        report_txn(number, rng.randrange(-20_000, 50_000), rng.randrange(1, 4),
+                   processed=f"2026-01-{rng.randrange(1, 32):02d}", code=rng.choice(["0005", "0006"]))
+        for number in range(1, rng.randrange(2, 30))
+    ])
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -227,6 +275,7 @@ def cases(program):
         "CBACT03C": (cross_reference_listing_edges, generated_cross_reference_listing),
         "CBCUS01C": (customer_listing_edges, generated_customer_listing),
         "CBTRN01C": (daily_verification_edges, generated_daily_verification),
+        "CBTRN03C": (daily_report_edges, generated_daily_report),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

@@ -58,7 +58,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | CBACT03C | 178 | 25（共用） | 67 | 0 | 两次 DISPLAY 保留，覆盖同账户多张卡 | 采用双次输出和终止条件，lead 修正参与者和终止分支 |
 | CBCUS01C | 178 | 25（共用） | 67 | 0 | 两次 DISPLAY 保留，覆盖字段填充 | 采用成功状态和终止条件，lead 合并到共用 scenario |
 | CBTRN01C | 494 | 29 | 74 | 0 | EOF 仍执行一次查找，保留 | 采用 EOF 抑制输出及查找顺序，lead 修正参与者与控制流 |
-| CBTRN03C | 649 | — | — | — | 待转换 | — |
+| CBTRN03C | 649 | 90 | 77 | 0 | 首条范围外交易结束扫描，EOF 重计最后金额，最后账户无 subtotal | 采用金额宽度及 page/subtotal 概念，lead 重排控制流并修正收尾累计 |
 | CBSTM03A | 924 | — | — | — | GnuCOBOL 扩展 tab 后截断 copybook | — |
 | CBSTM03B | 230 | — | — | — | 待转换 | — |
 | CBEXPORT | 582 | — | — | — | 索引键需要在 FD 中声明 | — |
@@ -76,9 +76,51 @@ CBCUS01C 比较完整 500 字节记录及日志。三个 indexed listing 共用 
 
 CBTRN01C 比较 350 字节交易打印行、查找输出、六种 DD open 失败及退出码。EOF 迭代使用上次交易缓冲区或初始空白卡号做一次查找，但省略原始记录的打印。GnuCOBOL 隐式 CLOSE 警告保留在原始 job.log，差分投影比较业务 transcript 及 oracle abend shim。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBTRN01C-difftest.json) · [规则卡](specs/CBTRN01C.json)
 
+CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查找 abend。77 例覆盖分页、日期边界、同一账户不同卡的 subtotal、signed DISPLAY 溢出、零值抑制和最后一笔重复累计。APP locale 与文件适配器渲染标题、栏位和金额编辑。诊断日志和未注入的物理 I/O 故障留待验证。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBTRN03C-difftest.json) · [规则卡](specs/CBTRN03C.json)
+
 ### GnuCOBOL oracle 兼容
 
 - **CBSTM03A** 用 `-std=ibm -ftab-width=4` 编译。默认 tab 展开会把 `CUSTREC.cpy` 的 PICTURE 子句推到 fixed-format 第 72 列之外。该选项只用于这份 oracle 的编译。
 - **CBEXPORT / CBIMPORT** 的 indexed SELECT 需要在关联 FD 记录中声明主键。Oracle 补丁在字节偏移 27 处暴露原有的 4 字节 `PIC 9(9) COMP` 序号，两侧保留 27 和 469 字节，记录仍为 500 字节。编译脚本仅对 scratch 副本打补丁。 [Export patch](oracle/patches/CBEXPORT.patch) · [Import patch](oracle/patches/CBIMPORT.patch)
 
 三个可执行文件已由 GnuCOBOL 3.1.2 生成。它们的作业级运行和 S++ 差分留待各自的转换。
+
+## CICS oracle 路线
+
+首选 **GnuCOBOL + thin CICS stub**，先做 COBIL00C 和 COTRN02C。两者共用 indexed READ、STARTBR / READPREV / ENDBR、WRITE、BMS SEND / RECEIVE 和 COMMAREA RETURN / XCTL。COBIL00C 另需账户 REWRITE 和冻结时钟的 ASKTIME / FORMATTIME。固定版本自带 `COBIL00` / `COTRN02` 的 symbolic BMS copybook，oracle 可复用 batch 的 GnuCOBOL 和 Berkeley DB 文件适配器。替换 EXEC CICS 调用的 oracle 副本可以保留 COBOL 的金额、分支和字段写入，同时对照 indexed 记录前后镜像、终止命令、COMMAREA、map 字节和字段属性。
+
+此路线优于只比较业务逻辑，因为两个首选交易的文件和会话输出都进入验收。epyc 的 cobol2java CICS 路线留作需要更完整 runtime 语义时的备选，当前规划没有运行该 converter。批处理完成后先核验 RESP / RESP2、browse 边界、COMMAREA 长度和低值/空格区分。后续含 DB2、IMS 或 MQ 的选件还需要各自的适配器或公开 fixture。CICS stub 与在线差分尚未实现。
+
+| Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects | Qwen |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| COBIL00C | 572 | — | — | — | — | — |
+| COTRN02C | 783 | — | — | — | — | — |
+| COACCT01 | 620 | — | — | — | — | — |
+| COACTUPC | 4236 | — | — | — | — | — |
+| COACTVWC | 941 | — | — | — | — | — |
+| COADM01C | 288 | — | — | — | — | — |
+| COCRDLIC | 1459 | — | — | — | — | — |
+| COCRDSLC | 887 | — | — | — | — | — |
+| COCRDUPC | 1560 | — | — | — | — | — |
+| CODATE01 | 524 | — | — | — | — | — |
+| COMEN01C | 308 | — | — | — | — | — |
+| COPAUA0C | 1026 | — | — | — | — | — |
+| COPAUS0C | 1032 | — | — | — | — | — |
+| COPAUS1C | 604 | — | — | — | — | — |
+| COPAUS2C | 244 | — | — | — | — | — |
+| CORPT00C | 649 | — | — | — | — | — |
+| COSGN00C | 260 | — | — | — | — | — |
+| COTRN00C | 699 | — | — | — | — | — |
+| COTRN01C | 330 | — | — | — | — | — |
+| COTRTLIC | 2098 | — | — | — | — | — |
+| COTRTUPC | 1702 | — | — | — | — | — |
+| COUSR00C | 695 | — | — | — | — | — |
+| COUSR01C | 299 | — | — | — | — | — |
+| COUSR02C | 414 | — | — | — | — | — |
+| COUSR03C | 359 | — | — | — | — | — |
+
+## Handoff
+
+Round 2 已完成 6 个 core batch 程序，共 421 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
+
+下一项是 **CBSTM03A**，然后是 **CBSTM03B → CBEXPORT → CBIMPORT**。CBSTM03A 的入口还读取 z/OS PSA/TCB/TIOT 来打印 DD 诊断。编译验证覆盖 tab 兼容，运行 oracle 前需要隔离此平台依赖并加载真正的 CBSTM03B 模块。四项 batch 完成后，先用 **COBIL00C** 和 **COTRN02C** 验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。

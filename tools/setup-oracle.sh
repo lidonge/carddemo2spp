@@ -42,7 +42,7 @@ dest="$scratch/oracle"
 "${cobc[@]}" -std=ibm -free -m -o "$dest/CEE3ABD.so" oracle/CEE3ABD.cob
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/CBACT01C" "$upstream/app/cbl/CBACT01C.cbl"
 "${cobc[@]}" -std=ibm -free -m -o "$dest/COBDATFT.so" oracle/COBDATFT.cob
-for program in CBACT02C CBACT03C CBCUS01C CBTRN01C; do
+for program in CBACT02C CBACT03C CBCUS01C CBTRN01C CBTRN03C; do
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program" "$upstream/app/cbl/$program.cbl"
 done
 mkdir -p "$dest/patched"
