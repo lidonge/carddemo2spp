@@ -194,3 +194,23 @@ readonly Scenario serial signOn(SignOnCredentials, UserSecurityRow, UserSecurity
 ```
 
 The `admin_casefold` fixture reaches the administrator destination. The `stored_lowercase_is_exact` fixture rejects a stored lowercase password. All 79 cases match the business response, session fields and security rows. [Sign-on evidence](evidence/COSGN00C-difftest.json)
+
+## Before and after · saving a user profile
+
+The COBOL update path reads the user for update, compares four editable values individually, and rewrites only when a value differs. A failed read can still reach the rewrite and replace the lookup diagnostic. [COUSR02C source](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COUSR02C.cbl#L215-L243)
+
+```spp
+transaction {
+    lockUserSecurityRow;
+    compareUserUpdate;
+    if (UserUpdateResult.outcome == UserUpdateOutcome.Save) {
+        applyUserSecurityPatch(UserSecurityRow, UserUpdateRequest);
+        writeUserSecurityRow;
+        reportUserUpdated;
+    }
+} fail(UserUpdateResult) {
+    reportUserUpdateFailure;
+}
+```
+
+The `save_unchanged` fixture skips the write. The `save_first_name` fixture changes one field and preserves the rest of the 80-byte record. The `save_failed` fixture exercises rollback. All 85 cases compare the full after-images, business response and COMMAREA. [User profile update evidence](evidence/COUSR02C-difftest.json)

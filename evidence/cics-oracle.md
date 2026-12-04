@@ -176,3 +176,21 @@ The pinned COMEN02Y catalog contains eleven options. All are marked `U`, so its 
 The copied `fix/cics-vsam` jar failed on the pinned SEND MAP with `No unique CICS local DATA identity: SourceDataReference[name=COADM1AO, owners=[], fileOwner=null]`. The pinned COADM02Y catalog has six defined entries and no placeholders. The original validator accepts numbered options 1 through 6. It receives the caller type in the COMMAREA but relies on sign-on routing for access to the administration menu. This conversion preserves option validation and leaves navigation outside the service.
 
 The shared GnuCOBOL boundary compares the 80-byte diagnostic and 121-byte business COMMAREA. It substitutes termination of the program for successful XCTL and uses the original field edit. All 80 cases match, including a regular caller reaching the admin menu, invalid and blank selections, and both range limits. The COMEN01C 92-case regression reproduced the checked-in evidence byte for byte. [Pinned catalog](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/COADM02Y.cpy) · [SPEC](../specs/COADM01C.json) · [Difftest](COADM01C-difftest.json)
+
+## Round 9 Db2 oracle probe
+
+The copied `fix/cics-vsam` build documented under COUSR02C was first tried on the pinned Db2 sources. It stopped before database execution in each program.
+
+| Program | Current cb2j result |
+| --- | --- |
+| COTRTLIC | `ProgramTechnicalMembers.analyze` reported incomplete source SQL operands. The parser rejected `FETCH` in `FETCH FIRST 1 ROW ONLY` in the Db2 priming query. |
+| COTRTUPC | The compiler attempted to compile the level-10 CSUTLDWY copybook independently. `access_recordDirectMember` failed with `Missing DATA source declaration`. |
+| COPAUS2C | `ProgramTechnicalMembers.analyze` reported incomplete source SQL operands. The INSERT and UPDATE parser rejected `CURRENT DATE`, expecting TIMESTAMP after CURRENT. |
+
+GnuCOBOL 3.1.2, [Open COBOL ESQL 1.4.0](https://github.com/opensourcecobol/Open-COBOL-ESQL/releases/tag/v1.4), and PostgreSQL 14.24 (Ubuntu 14.24-0ubuntu0.22.04.1) ran together in a user-owned NVMe scratch directory. The probe loads the pinned TRNTYPE, TRNTYCAT and AUTHFRDS DDL. It changes only the spelling of the TRNTYCAT named foreign key to PostgreSQL constraint syntax. It extracts both COTRTLIC cursor queries plus its COUNT, UPDATE and DELETE statements from the pinned file. OCESQL's cursor identifiers use underscores because it sends them unquoted to PostgreSQL. The COBOL host adapter uses OCESQL VARYING rather than the Db2 DCLGEN group for the description.
+
+The verified results were CONNECT and COUNT at SQLCODE 0, one matching row, key 91 from each cursor, a committed UPDATE, and the DELETE rejected with SQLSTATE 23503 and OCESQL SQLCODE -400. The original COTRTLIC branch expects Db2 SQLCODE -532 for the same constraint. The final row was `91|Updated Probe`. The probe does not execute the original COBOL edit, paging, confirmation or response paragraphs. The three full sources still require a compatible precompiler boundary. Direct precompilation rejected each program with syntax errors. Scratch lexical normalization advanced COTRTLIC to its working-storage DECLARE, COTRTUPC to the SQLCA INCLUDE block, and COPAUS2C to the AUTHFRDS INCLUDE block. [Probe](../tools/probe-db2.sh) · [COTRTLIC SPEC](../specs/COTRTLIC.json)
+
+## Round 9 IMS scope
+
+The same current jar rejected `EXEC DLI` at pinned source line 293:16 in COPAUA0C, 461:16 in COPAUS0C, and 439:16 in COPAUS1C. The converter reported skipping syntax-invalid output. Rule cards were validated with `leadkit spec --render`. Their structural AST pass used scratch copies that replaced DL/I commands with CONTINUE while preserving source positions. COPAUA0C also omitted vendor MQ COPY statements from that pass. The rules for DL/I and MQ were reviewed in the pinned sources. [COPAUA0C SPEC](../specs/COPAUA0C.json) · [COPAUS0C SPEC](../specs/COPAUS0C.json) · [COPAUS1C SPEC](../specs/COPAUS1C.json)

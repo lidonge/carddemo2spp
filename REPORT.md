@@ -114,16 +114,16 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
 | CODATE01 | 524 | 18 | 70 | 0 | 忽略请求体，日期和时间来自同一次采样 | 采用 clock 整体投影，lead 修正参与者和场景调用 |
 | COMEN01C | 308 | 26 | 92 | 0 | 原程序无效选项后仍用该值索引目录，GnuCOBOL 的 U 用户选 99 会 SIGSEGV。 | 采用范围与安装状态判断，lead 修正优先级和 S++ 语法 |
-| COPAUA0C | 1026 | — | — | — | — | — |
-| COPAUS0C | 1032 | — | — | — | — | — |
-| COPAUS1C | 604 | — | — | — | — | — |
-| COPAUS2C | 244 | — | — | — | — | — |
+| COPAUA0C | 1026 | — | — | — | IMS 延后，SPEC 完成 | — |
+| COPAUS0C | 1032 | — | — | — | IMS 延后，SPEC 完成 | — |
+| COPAUS1C | 604 | — | — | — | IMS 延后，SPEC 完成 | — |
+| COPAUS2C | 244 | — | — | — | SPEC 完成，等待 Db2 oracle | — |
 | CORPT00C | 649 | 175 | 109 | 0 | 反向日期区间仍提交。写入失败保留已接受的前缀。 | 采用类型优先级、月末规则及写入结果，lead 修正确认范围、日期编辑和场景调用 |
 | COSGN00C | 260 | 79 | 79 | 0 | 大写仅作用于输入，只有精确类型 A 选择管理入口 | 采用凭据缺失优先级和阶段拆分，lead 修正查询绑定、错误分类和角色分流 |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
-| COTRTLIC | 2098 | — | — | — | — | — |
-| COTRTUPC | 1702 | — | — | — | — | — |
+| COTRTLIC | 2098 | — | — | — | SPEC 完成，SQL probe 通过 | — |
+| COTRTUPC | 1702 | — | — | — | SPEC 完成，等待 Db2 oracle | — |
 | COUSR00C | 695 | 121 | 88 | 0 | 下一页定位失败后仍读一次，后续读取诊断覆盖起点诊断 | 草稿误判键宽且缺少业务分支，lead 重写 |
 | COUSR01C | 299 | 65 | 82 | 0 | 保留提交大小写和任意非空用户类型，成功文案的 ID 截于首个空格 | 采用校验顺序和结果思路，lead 修正事务、查询和写入失败分类 |
 | COUSR02C | 414 | 116 | 85 | 0 | 保存缺失键时，REWRITE 诊断覆盖 READ 的 NOTFND。相同资料跳过写入。 | 草稿只声明了 profile contract，lead 实现规则与持久化 |
@@ -175,4 +175,10 @@ COMEN01C 完成 92 例、0 diffs，比较 80 字节诊断与 121 字节业务 CO
 
 COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项均已定义，原程序只验证选项范围。管理员入口权限来自 COSGN00C。25 行共用菜单 codec 和 60 行 GnuCOBOL CICS boundary 单列为迁移 scaffolding。APP review 有 0 个 holes，工具缺少 native descriptor。COMEN01C 的 92 例回归报告与已提交证据逐字节一致。 [规则卡](specs/COADM01C.json) · [差分明细](evidence/COADM01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coadm01c-administration-menu-business-rules)
 
-累计完成 12 项 core batch 与 19 项 CICS，共 2,585 例、0 diffs。剩余 6 项 CICS。下一项 **COTRTLIC**。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+累计完成 12 项 core batch 与 19 项 CICS，共 2,585 例、0 diffs。四项新转换的 lead-corrected 训练对已保存到 `~/sppj/lora-data/carddemo-pairs/`。合入 master 后再运行 harvest。
+
+COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。 [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
+
+下一项 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。全程序 oracle 仍需接入原 COBOL 业务段，处理 VARCHAR host variable、SQLCODE 适配和事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
+
+`tools/indexed.py` 在接手时已有一行新增的 `user-security` schema 别名。用户安全 oracle 使用已有的 `security` schema，该行保留在工作树中。
