@@ -150,3 +150,31 @@ One case raises cycle credit from $3.00 to $4.00 and changes the customer's firs
 ## Card-list continuation with an account filter
 
 A list request returns up to seven matching cards. The COBOL browse then reads one more physical record, outside the filter, and stores that card as the inclusive start key of the next request. The S++ calculation keeps the same boundary by checking the page count before applying either filter to the next row. The fixture `account_filter_lookahead_does_not_match` compares the seven returned cards, the key of the excluded card, the next-page flag, and every byte of the unchanged card index. [Card-list evidence](evidence/COCRDLIC-difftest.json)
+
+## Card update when a saved record changes during review
+
+COCRDUPC compares the held values again after acquiring the card row for update. The original COBOL does the comparison field by field after uppercasing the current holder name.
+
+```cobol
+IF  CARD-CVV-CD              EQUAL  TO CCUP-OLD-CVV-CD
+AND CARD-EMBOSSED-NAME       EQUAL  TO CCUP-OLD-CRDNAME
+AND CARD-EXPIRAION-DATE(1:4) EQUAL  TO CCUP-OLD-EXPYEAR
+```
+
+The S++ scenario keeps the lock, before-image check and patch in one transaction. APP binds the card lookup and the rewrite to the card-master table.
+
+```spp
+transaction {
+    lockCardMasterRow;
+    checkLockedCardUpdate;
+    if (CardUpdateResult.persist) {
+        applyApprovedCardUpdate(CardMasterRow, CardUpdateImages);
+        writeUpdatedCard;
+        reportCardUpdateSaved;
+    }
+} fail(CardUpdateResult) {
+    reportCardUpdateWriteFailure;
+}
+```
+
+The `confirm_changed_name` fixture returns the refreshed holder for review and preserves every card-record byte. The `confirm_save` fixture commits the change and checks the after-image, response fields and COMMAREA business fields. [Card-update evidence](evidence/COCRDUPC-difftest.json)

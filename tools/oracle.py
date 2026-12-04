@@ -254,22 +254,34 @@ def oracle(program, case, work):
         after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
 
-    if program in ("COCRDLIC", "COCRDSLC"):
+    if program in ("COCRDLIC", "COCRDSLC", "COCRDUPC"):
         from card_list import CARD_LAYOUT, arguments as card_list_arguments, filters
+        from card_update import UPDATE_CARD_LAYOUT, arguments as card_update_arguments, oracle_request, verification_bytes
         from card_view import arguments as card_view_arguments
 
         if case["missing_file"]:
             sequential("CARDFILE")
+        elif program == "COCRDUPC":
+            load("card", "CARDFILE", UPDATE_CARD_LAYOUT,
+                 [dict(row, cvv=verification_bytes(row.get("cvv", 0))) for row in case["cards"]])
         else:
             load("card", "CARDFILE", CARD_LAYOUT, case["cards"])
-        arguments = card_list_arguments(case) if program == "COCRDLIC" else card_view_arguments(case)
-        sequential("FILTERFILE").write_bytes("".join(filters(case)).encode("ascii"))
+        if program == "COCRDUPC":
+            arguments = card_update_arguments(case)
+            request = oracle_request(case)
+        else:
+            arguments = card_list_arguments(case) if program == "COCRDLIC" else card_view_arguments(case)
+            request = "".join(filters(case)).encode("ascii")
+        sequential("FILTERFILE").write_bytes(request)
         job = subprocess.run([BIN / f"{program}-fallback", *arguments], capture_output=True,
                              env=env, cwd=work, check=True)
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         lines = job.stdout.split(b"\n")
         response, = [line.removeprefix(b"RESPONSE=") for line in lines if line.startswith(b"RESPONSE=")]
         commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
+        if program == "COCRDUPC":
+            commarea += b"".join(line.split(b"=", 1)[1] for line in lines
+                                 if line.startswith((b"BEFORE=", b"DRAFT=")))
         row_prefix = b"ROW=" if program == "COCRDLIC" else b"DETAIL="
         response += b"".join(line.removeprefix(row_prefix) for line in lines if line.startswith(row_prefix))
         return dict(exit=0, abend=None, response=response, commarea=commarea,

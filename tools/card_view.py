@@ -31,6 +31,6 @@ def card_view_job(case, scenarios):
         response += fixed(detail["holder"], 50) + expiry[5:7] + expiry[:4] + fixed(detail["status"], 1)
     user, customer = case["session"]
     commarea = fixed(user, 8) + fixed(customer, 9) + detail["account"] + detail["card"]
-    cards = b"".join(pack(CARD_LAYOUT, dict(rows.get(row["card"], {}), **row))
+    cards = b"".join(pack(CARD_LAYOUT, dict(rows[row["card"]], **{field: row[field] for field in projection}))
                      for row in result["cardMasterFixture"])
     return dict(exit=0, abend=None, response=response.encode("ascii"), commarea=commarea.encode("ascii"), cards=cards)

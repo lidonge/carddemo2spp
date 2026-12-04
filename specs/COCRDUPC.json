@@ -1,0 +1,569 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COCRDUPC/0000-MAIN",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COCRDUPC.cbl"
+  },
+  "purpose": "Load, review, cancel and confirm a CardDemo card-master change.",
+  "inputs": [
+    {
+      "name": "Action",
+      "type_or_field": "Direct search, trusted list selection, review, cancel or confirm; request identity includes the session user and customer."
+    },
+    {
+      "name": "Search keys",
+      "type_or_field": "Account and card numbers. A list selection already has the two trusted keys."
+    },
+    {
+      "name": "Review state",
+      "type_or_field": "Before-image of the loaded card, plus proposed holder, active status, expiry year/month/day and the pending confirmation state."
+    },
+    {
+      "name": "Master",
+      "type_or_field": "Card row includes its primary key, account, holder, expiry, status and legacy verification field."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Response",
+      "type_or_field": "Action state, semantic diagnostic, and visible holder, status and expiry components."
+    },
+    {
+      "name": "Session",
+      "type_or_field": "User and customer identity; account and card keys; action state and before/proposed detail groups."
+    },
+    {
+      "name": "Effect",
+      "type_or_field": "One updated card row on confirmed successful write; otherwise all card rows retain their bytes."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Direct search",
+      "then": "Validate both keys independently, clear each invalid session key and report the first error. Both absent overrides either required-field message. Blank, low values, asterisk placeholders and all-zero keys are absent."
+    },
+    {
+      "when": "Both keys valid, trusted list selection, or cancel back to the trusted selection",
+      "then": "Read by exact card number. A different stored account does not reject the lookup. Load holder in ASCII uppercase, verification field, status and expiry components. The trusted path retains its details phase even when the lookup fails."
+    },
+    {
+      "when": "Review of fetched details",
+      "then": "Use the before-image keys as session keys. Compare holder and expiry/status group case-insensitively before field edits. If the values match, signal NoChange and retain the action state."
+    },
+    {
+      "when": "Changed proposal",
+      "then": "Validate holder first, then status, month and year. The holder must contain ASCII letters and spaces, active status must be uppercase Y or N, month is 01 through 12, and year is 1950 through 2099. Day has no edit. Invalid proposals remain in Invalid; valid proposals become AwaitingConfirmation."
+    },
+    {
+      "when": "Confirm of a validated proposal",
+      "then": "Use the pending proposal without repeating edits. Lock the primary card row. A failed or missing lock reports LockFailed."
+    },
+    {
+      "when": "After acquiring the lock",
+      "then": "Compare the before-image against the fresh verification field, ASCII uppercase holder, expiry year/month/day and exact status. Do not compare the stored account, expiry separators or filler. If different, return the refreshed image and Details state without rewriting."
+    },
+    {
+      "when": "Locked and unchanged",
+      "then": "Construct and rewrite a single card row using the request account/card keys and the proposal's holder case, expiry components and exact status. The GnuCOBOL replacement has three spaces in its verification field and a space-filled filler."
+    },
+    {
+      "when": "Rewrite rejected",
+      "then": "Return WriteFailed and preserve the existing row. A successful rewrite returns Saved and Completed."
+    },
+    {
+      "when": "Details projected",
+      "then": "Loaded, cancelled or refreshed responses show the before-image. Edit, pending and completion responses show the proposed holder, month, year and status, and display the before-image expiry day."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Card master",
+      "key": "Card number",
+      "lock": "none",
+      "when": "Search, selection or cancel"
+    },
+    {
+      "operation": "update",
+      "entity": "Card master",
+      "key": "Card number",
+      "lock": "for update",
+      "when": "Confirmed and before-image still matches"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Business actions replace terminal transport. APP owns text and rendering.",
+    "Read and rewrite target the exact card primary key.",
+    "The pending proposal and before-image remain associated with the business request across review and confirmation.",
+    "Only the locked card key may be written."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Terminal routing is excluded. The GnuCOBOL indexed CICS boundary models read and write failures explicitly; native z/OS locking has separate semantics."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COCRDUPC.cbl:367",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-PROCESS-INPUTS",
+          "2000-DECIDE-ACTION",
+          "3000-SEND-MAP",
+          "9000-READ-DATA",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COCRDUPC.cbl:546",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-MAIN-EXIT",
+        "at": "COCRDUPC.cbl:560",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-PROCESS-INPUTS",
+        "at": "COCRDUPC.cbl:564",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1100-RECEIVE-MAP",
+          "1200-EDIT-MAP-INPUTS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-PROCESS-INPUTS-EXIT",
+        "at": "COCRDUPC.cbl:575",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-MAP",
+        "at": "COCRDUPC.cbl:578",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-MAP-EXIT",
+        "at": "COCRDUPC.cbl:638",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-MAP-INPUTS",
+        "at": "COCRDUPC.cbl:641",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1210-EDIT-ACCOUNT",
+          "1220-EDIT-CARD",
+          "1230-EDIT-NAME",
+          "1240-EDIT-CARDSTATUS",
+          "1250-EDIT-EXPIRY-MON",
+          "1260-EDIT-EXPIRY-YEAR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-MAP-INPUTS-EXIT",
+        "at": "COCRDUPC.cbl:717",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-ACCOUNT",
+        "at": "COCRDUPC.cbl:721",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-ACCOUNT-EXIT",
+        "at": "COCRDUPC.cbl:758",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1220-EDIT-CARD",
+        "at": "COCRDUPC.cbl:762",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1220-EDIT-CARD-EXIT",
+        "at": "COCRDUPC.cbl:802",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-NAME",
+        "at": "COCRDUPC.cbl:806",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-NAME-EXIT",
+        "at": "COCRDUPC.cbl:841",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1240-EDIT-CARDSTATUS",
+        "at": "COCRDUPC.cbl:845",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1240-EDIT-CARDSTATUS-EXIT",
+        "at": "COCRDUPC.cbl:874",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1250-EDIT-EXPIRY-MON",
+        "at": "COCRDUPC.cbl:877",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1250-EDIT-EXPIRY-MON-EXIT",
+        "at": "COCRDUPC.cbl:910",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1260-EDIT-EXPIRY-YEAR",
+        "at": "COCRDUPC.cbl:913",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1260-EDIT-EXPIRY-YEAR-EXIT",
+        "at": "COCRDUPC.cbl:945",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-DECIDE-ACTION",
+        "at": "COCRDUPC.cbl:948",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9000-READ-DATA",
+          "9200-WRITE-PROCESSING",
+          "ABEND-ROUTINE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-DECIDE-ACTION-EXIT",
+        "at": "COCRDUPC.cbl:1029",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3000-SEND-MAP",
+        "at": "COCRDUPC.cbl:1035",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "3100-SCREEN-INIT",
+          "3200-SETUP-SCREEN-VARS",
+          "3250-SETUP-INFOMSG",
+          "3300-SETUP-SCREEN-ATTRS",
+          "3400-SEND-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-SEND-MAP-EXIT",
+        "at": "COCRDUPC.cbl:1048",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3100-SCREEN-INIT",
+        "at": "COCRDUPC.cbl:1052",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3100-SCREEN-INIT-EXIT",
+        "at": "COCRDUPC.cbl:1078",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3200-SETUP-SCREEN-VARS",
+        "at": "COCRDUPC.cbl:1082",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3200-SETUP-SCREEN-VARS-EXIT",
+        "at": "COCRDUPC.cbl:1135",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3250-SETUP-INFOMSG",
+        "at": "COCRDUPC.cbl:1138",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3250-SETUP-INFOMSG-EXIT",
+        "at": "COCRDUPC.cbl:1165",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3300-SETUP-SCREEN-ATTRS",
+        "at": "COCRDUPC.cbl:1168",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3300-SETUP-SCREEN-ATTRS-EXIT",
+        "at": "COCRDUPC.cbl:1319",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3400-SEND-SCREEN",
+        "at": "COCRDUPC.cbl:1324",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3400-SEND-SCREEN-EXIT",
+        "at": "COCRDUPC.cbl:1338",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-DATA",
+        "at": "COCRDUPC.cbl:1343",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9100-GETCARD-BYACCTCARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-DATA-EXIT",
+        "at": "COCRDUPC.cbl:1372",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-GETCARD-BYACCTCARD",
+        "at": "COCRDUPC.cbl:1376",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-GETCARD-BYACCTCARD-EXIT",
+        "at": "COCRDUPC.cbl:1415",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9200-WRITE-PROCESSING",
+        "at": "COCRDUPC.cbl:1420",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9300-CHECK-CHANGE-IN-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-WRITE-PROCESSING-EXIT",
+        "at": "COCRDUPC.cbl:1494",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-CHECK-CHANGE-IN-REC",
+        "at": "COCRDUPC.cbl:1498",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-CHECK-CHANGE-IN-REC-EXIT",
+        "at": "COCRDUPC.cbl:1521",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY",
+        "at": "CSSTRPFY.cpy:17",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY-EXIT",
+        "at": "CSSTRPFY.cpy:80",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ABEND-ROUTINE",
+        "at": "COCRDUPC.cbl:1531",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ABEND-ROUTINE-EXIT",
+        "at": "COCRDUPC.cbl:1554",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

@@ -28,6 +28,7 @@ import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import demo.carddemo.carddemo.model.ViewCardAccountRequest;
+import demo.carddemo.carddemo.model.UpdateCardRequest;
 import demo.carddemo.carddemo.model.ViewCardDetailRequest;
 import demo.carddemo.carddemo.model.ViewCardTransactionRequest;
 import java.io.BufferedReader;
@@ -82,6 +83,7 @@ public final class ScenarioRunner {
                     case "viewCardTransaction" -> mapper.treeToValue(facts, ViewCardTransactionRequest.class);
                     case "planCardList" -> mapper.treeToValue(facts, PlanCardListRequest.class);
                     case "completeCardList" -> mapper.treeToValue(facts, CompleteCardListRequest.class);
+                    case "updateCard" -> mapper.treeToValue(facts, UpdateCardRequest.class);
                     case "viewCardDetail" -> mapper.treeToValue(facts, ViewCardDetailRequest.class);
                     case "viewCardAccount" -> mapper.treeToValue(facts, ViewCardAccountRequest.class);
                     case "planCardAccountUpdate" -> mapper.treeToValue(facts, PlanCardAccountUpdateRequest.class);

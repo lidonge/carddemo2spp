@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
+from card_update import UPDATE_CARD_LAYOUT
 from cases import SEEDS, cases
 from indexed_listing import LISTINGS
 from oracle import ACCOUNT, CATEGORY, CUSTOMER, IMPORT_OUTPUTS, MIGRATION_RECORD_SIZE, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, XREF, fields, oracle, unpack
@@ -19,14 +20,14 @@ KEY_FIELDS = {
 }
 
 
-def group_differences(field, old, new):
+def group_differences(field, old, new, layouts):
     if isinstance(old, bytes) or isinstance(new, bytes):
-        if field not in LAYOUTS or old is None or new is None:
+        if field not in layouts or old is None or new is None:
             return {field: dict(legacy=old.hex() if old is not None else None,
                                 spp=new.hex() if new is not None else None)}
-    if field not in LAYOUTS:
+    if field not in layouts:
         return {field: dict(legacy=old, spp=new)}
-    old_rows, new_rows = unpack(LAYOUTS[field], old), unpack(LAYOUTS[field], new)
+    old_rows, new_rows = unpack(layouts[field], old), unpack(layouts[field], new)
     results = {}
     if len(old_rows) != len(new_rows):
         results[f"{field}.count"] = dict(legacy=len(old_rows), spp=len(new_rows))
@@ -42,12 +43,13 @@ def group_differences(field, old, new):
 
 def compare(program, case_name, fixture, work, scenarios):
     legacy, spp = oracle(program, fixture, work), candidate(program, fixture, scenarios)
+    layouts = LAYOUTS | {"cards": UPDATE_CARD_LAYOUT} if program == "COCRDUPC" else LAYOUTS
     differences = {}
     for key in dict.fromkeys((*legacy, *spp)):
         if legacy.get(key) != spp.get(key):
-            differences.update(group_differences(key, legacy.get(key), spp.get(key)))
+            differences.update(group_differences(key, legacy.get(key), spp.get(key), layouts))
     counts = {name: len(unpack(layout, legacy[name]))
-              for name, layout in LAYOUTS.items() if name in legacy}
+              for name, layout in layouts.items() if name in legacy}
     for name, length in FIXED_JOB_OUTPUTS.items():
         if name in legacy:
             count, remainder = divmod(len(legacy[name]), length)

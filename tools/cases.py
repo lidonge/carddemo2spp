@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153}
 GENERATED = 64
 
 
@@ -909,6 +909,89 @@ def generated_card_view(rng, index):
                              selected_card=rng.randrange(1, 13), missing_file=index % 19 == 0)
 
 
+def card_update_fixture(label, *, action="Search", state=None, account=None, card_filter=None,
+                        before=None, rows=None, edit=None, missing_file=False, fail_write=False):
+    if before is None:
+        before = card_row(1, cvv=123, name="Demo Cardholder", filler="synthetic before image")
+    if rows is None:
+        rows = [before, card_row(99, cvv=456, filler="other synthetic card")]
+    proposal = dict(name="Updated Holder", active="N", day="01", month="02", year="2031")
+    proposal.update(edit or {})
+    if state is None:
+        state = {"Review": "Details", "Confirm": "AwaitingConfirmation", "Cancel": "Invalid"}.get(action, "Unloaded")
+    return label, dict(action=action, state=state, account=account_id(1) if account is None else account,
+                       card=card(1) if card_filter is None else card_filter, before=before, cards=rows,
+                       proposal=proposal, missing_file=missing_file, fail_write=fail_write,
+                       session=["CARDUSR", "000000007"])
+
+
+def card_update_edges():
+    fixture = card_update_fixture
+    yield fixture("direct_load")
+    yield fixture("both_keys_missing", account="", card_filter="")
+    yield fixture("masked_keys", account="*", card_filter="*")
+    yield fixture("low_value_keys", account="\0" * 11, card_filter="\0" * 16)
+    yield fixture("zero_keys", account="0" * 11, card_filter="0" * 16)
+    yield fixture("invalid_account_precedes_card", account="bad", card_filter="bad")
+    yield fixture("invalid_card", card_filter="bad")
+    yield fixture("missing_account", account="")
+    yield fixture("missing_card", card_filter="")
+    yield fixture("card_lookup_ignores_account", account=account_id(2))
+    yield fixture("missing_card_row", card_filter=card(2))
+    yield fixture("unavailable_index", missing_file=True)
+    yield fixture("trusted_selection", action="Select", account=account_id(2))
+    yield fixture("trusted_selection_missing", action="Select", card_filter=card(2))
+    yield fixture("cancel_discards_proposal", action="Cancel", edit={"name": "Rejected*"})
+    yield fixture("review_valid", action="Review")
+    yield fixture("review_same_insensitive", action="Review", edit={
+        "name": "demo cardholder", "active": "y", "day": "01", "month": "01", "year": "2030"})
+    yield fixture("review_required_name_first", action="Review", edit={"name": "*", "active": "X", "month": "99"})
+    yield fixture("review_name_alpha", action="Review", edit={"name": "O'NEIL"})
+    yield fixture("review_bad_status", action="Review", edit={"active": "n"})
+    yield fixture("review_bad_month", action="Review", edit={"month": "13", "year": "0000"})
+    yield fixture("review_nonnumeric_month", action="Review", edit={"month": "AA"})
+    yield fixture("review_month_numeric_redefines", action="Review", edit={"month": "0A"})
+    yield fixture("review_bad_year", action="Review", edit={"year": "2100"})
+    yield fixture("review_year_range_lower", action="Review", edit={"year": "1950", "month": "01"})
+    yield fixture("review_year_range_upper", action="Review", edit={"year": "2099", "month": "12"})
+    yield fixture("review_day_unchecked", action="Review", edit={"day": "99"})
+    yield fixture("review_pending", action="Review", state="AwaitingConfirmation")
+    yield fixture("confirm_save", action="Confirm")
+    yield fixture("confirm_after_review_only", action="Confirm", state="Details")
+    yield fixture("confirm_again_after_blank_verification", action="Confirm",
+                  before=card_row(1, cvv="   ", name="Updated Holder", expires="2031-02-01", active="N"),
+                  edit={"name": "Another Holder"})
+    yield fixture("confirm_remaps_account", action="Confirm", account=account_id(22))
+    yield fixture("confirm_keeps_case_and_day", action="Confirm", edit={"name": "Mixed Case", "day": "99"})
+    yield fixture("confirm_missing_lock_row", action="Confirm", rows=[card_row(99)])
+    yield fixture("confirm_unavailable_lock", action="Confirm", missing_file=True)
+    yield fixture("confirm_rewrite_rejected", action="Confirm", fail_write=True)
+    for field, value in (("cvv", 471), ("name", "Different Holder"), ("expires", "2030-01-05"), ("active", "N"),
+                         ("account", 23), ("expires", "2030/01/01"), ("name", "dEMO cARDHOLDER"),
+                         ("filler", "unrelated filler")):
+        row = card_row(1, **(dict(name="Demo Cardholder", cvv=123) | {field: value}))
+        label = {"2030/01/01": "separators", "dEMO cARDHOLDER": "holder_case"}.get(value, field)
+        yield fixture(f"confirm_changed_{label}", action="Confirm", rows=[row])
+
+
+def generated_card_update(rng, index):
+    phase = rng.choice(("Search", "Select", "Review", "Cancel", "Confirm"))
+    before = card_row(1, cvv=rng.randrange(1, 1000), filler=f"fixture {index}")
+    current = before.copy()
+    if rng.randrange(6) == 0:
+        current["active"] = "N"
+    rows = [current, card_row(2, cvv=rng.randrange(1000))]
+    account = rng.choice((account_id(1), account_id(2), "", "*", "invalid")) if phase == "Search" else account_id(1)
+    card_filter = rng.choice((card(1), card(2), card(3), "", "missing")) if phase == "Search" else card(1)
+    month = rng.choice(("01", "12", "13", "", "00"))
+    year = rng.choice(("1949", "1950", "2099", "2100", "0000"))
+    edit = dict(name=rng.choice(("Synthetic Holder", "Another Name", "Bad Name4")),
+                active=rng.choice("YNn"), month=month, year=year) if phase == "Review" else None
+    return card_update_fixture(f"generated_{index:03d}", action=phase, before=before, rows=rows,
+                               account=account, card_filter=card_filter, edit=edit,
+                               missing_file=index % 19 == 0, fail_write=index % 17 == 0)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -931,6 +1014,7 @@ def cases(program):
         "COACTUPC": (account_update_edges, generated_account_update),
         "COCRDLIC": (online_card_list_edges, generated_online_card_list),
         "COCRDSLC": (card_view_edges, generated_card_view),
+        "COCRDUPC": (card_update_edges, generated_card_update),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

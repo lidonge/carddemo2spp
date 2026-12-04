@@ -77,13 +77,13 @@ patch --batch --forward --silent --output "$source" "$normalized" oracle/patches
 source="$dest/patched/COACTUPC.cbl"
 python3 tools/prepare_account_update_oracle.py "$upstream/app/cbl/COACTUPC.cbl" "$source"
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COACTUPC-fallback" "$source"
-for program in COCRDLIC COCRDSLC; do
+for program in COCRDLIC COCRDSLC COCRDUPC; do
     source="$dest/patched/$program.cbl"
-    if [[ "$program" == COCRDLIC ]]; then
-        boundary=prepare_card_list_oracle.py
-    else
-        boundary=prepare_card_view_oracle.py
-    fi
+    case "$program" in
+        COCRDLIC) boundary=prepare_card_list_oracle.py ;;
+        COCRDSLC) boundary=prepare_card_view_oracle.py ;;
+        COCRDUPC) boundary=prepare_card_update_oracle.py ;;
+    esac
     python3 "tools/$boundary" "$upstream/app/cbl/$program.cbl" "$source"
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program-fallback" "$source"
 done
