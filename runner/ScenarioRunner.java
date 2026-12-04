@@ -14,6 +14,7 @@ import demo.carddemo.carddemo.model.ExtractAccountRequest;
 import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
 import demo.carddemo.carddemo.model.ProcessExportRowRequest;
+import demo.carddemo.carddemo.model.ProcessImportRowRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -45,6 +46,7 @@ public final class ScenarioRunner {
                     case "compileStatementStep" -> mapper.treeToValue(facts, CompileStatementStepRequest.class);
                     case "dispatchStatementFile" -> mapper.treeToValue(facts, DispatchStatementFileRequest.class);
                     case "processExportRow" -> mapper.treeToValue(facts, ProcessExportRowRequest.class);
+                    case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);

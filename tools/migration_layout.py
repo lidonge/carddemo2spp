@@ -39,3 +39,34 @@ def export_record(dataset, row, sequence, timestamp):
     header = WIRE_TYPES[dataset].encode("ascii") + timestamp.ljust(26)
     header += sequence.to_bytes(4, "big") + BRANCH + REGION
     return (header + b"".join(data)).ljust(MIGRATION_RECORD_SIZE)
+
+
+def import_record(dataset, data):
+    offset = 40
+    result = bytearray()
+    for field, kind, width, encoding, size in export_fields(dataset):
+        content = data[offset:offset + size]
+        offset += size
+        if encoding == "display":
+            result.extend(content)
+            continue
+        if encoding == "binary":
+            value = int.from_bytes(content, "big", signed=kind == "s")
+        else:
+            digits = content.hex()
+            value = int(digits[:-1]) * (-1 if digits[-1] == "d" else 1)
+        display = "n" if kind == "x" else kind
+        result.extend(pack(f"{field}:{display}{width}", {field: value}))
+    layout = MIGRATION_INPUTS[dataset][2]
+    size = sum(width for _, _, width in fields(layout))
+    return bytes(result).ljust(size, b"\x00")
+
+
+def import_input(fixture):
+    for row in fixture["migration_rows"]:
+        sequence = row["sequence"]
+        if "dataset" in row:
+            yield export_record(row["dataset"], row["values"], sequence, b"2001-02-03 04:05:06.00")
+        else:
+            header = row["wire"].encode("ascii") + b" " * 26 + sequence.to_bytes(4, "big")
+            yield header.ljust(MIGRATION_RECORD_SIZE, b"~")

@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144}
 GENERATED = 64
 
 
@@ -391,6 +391,41 @@ def generated_export(rng, index):
     )
 
 
+def export_fixture_rows(job):
+    groups = dict(Customer="customers", Account="accounts", CrossReference="xrefs",
+                  Transaction="transactions", Card="cards")
+    rows = ((kind, row) for kind, name in groups.items() for row in job[name])
+    return [dict(dataset=dataset, values=row, sequence=index)
+            for index, (dataset, row) in enumerate(rows, 1)]
+
+
+def import_edges():
+    yield "empty", dict(migration_rows=[])
+    yield "missing_export_file", dict(migration_rows=[], missing_input=True)
+    fixtures = dict(export_edges())
+    for name in ("all_types", "numeric_limits", "orphan_records"):
+        yield name, dict(migration_rows=export_fixture_rows(fixtures[name]))
+    yield "unknown_types", dict(migration_rows=[
+        dict(wire="!", sequence=87_654_321), dict(wire="?", sequence=255),
+        dict(wire=" ", sequence=256), dict(wire="c", sequence=0),
+        *export_fixture_rows(fixtures["all_types"]),
+    ])
+    yield "repeat_business_keys_in_index_order", dict(migration_rows=[
+        dict(dataset="Customer", values=statement_customer(1, first="Second"), sequence=256),
+        dict(dataset="Customer", values=statement_customer(1, first="First"), sequence=255),
+        dict(dataset="Customer", values=statement_customer(1, first="Third"), sequence=257),
+    ])
+
+
+def generated_import(rng, index):
+    name, fixture = generated_export(rng, index)
+    rows = export_fixture_rows(fixture)
+    for n in range(rng.randrange(4)):
+        rows.append(dict(wire=rng.choice("Q9 ?d"), sequence=10_000_000 + index * 10 + n))
+    rng.shuffle(rows)
+    return name, dict(migration_rows=rows)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -404,6 +439,7 @@ def cases(program):
         "CBSTM03A": (statement_edges, generated_statement),
         "CBSTM03B": (statement_file_edges, generated_statement_file),
         "CBEXPORT": (export_edges, generated_export),
+        "CBIMPORT": (import_edges, generated_import),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

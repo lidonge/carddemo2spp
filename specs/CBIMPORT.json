@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBIMPORT/0000-MAIN-PROCESSING",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBIMPORT.cbl"
+  },
+  "purpose": "Route the indexed branch migration stream to five fixed-record output files and an unknown-type error file.",
+  "inputs": [
+    {
+      "name": "ImportFacts",
+      "type_or_field": "Classified migration record type and global wire sequence."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ImportPlan",
+      "type_or_field": "Semantic output destination and the seven-digit error sequence if applicable."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Any input row",
+      "then": "Count the row modulo one billion."
+    },
+    {
+      "when": "Known customer, account, cross-reference, transaction, or card type",
+      "then": "Route to the corresponding output exactly once."
+    },
+    {
+      "when": "Unknown type",
+      "then": "Count it and route to the error output; retain the low seven decimal digits of the sequence. Continue reading."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "APP translates binary and packed data, moves shared fields into the published legacy layout, and writes fixed-size records.",
+    "The caller passes rows in index order, so each output preserves source order. Duplicated business keys are retained.",
+    "The source performs no checksum or other cross-record validation. It prints the completion messages independently of unknown-type counts."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "GnuCOBOL oracle exposes the existing sequence field at byte 27 as the FD primary key."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN-PROCESSING",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN-PROCESSING",
+        "at": "CBIMPORT.cbl:165",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-INITIALIZE",
+          "2000-PROCESS-EXPORT-FILE",
+          "3000-VALIDATE-IMPORT",
+          "4000-FINALIZE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-INITIALIZE",
+        "at": "CBIMPORT.cbl:174",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1100-OPEN-FILES"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1100-OPEN-FILES",
+        "at": "CBIMPORT.cbl:196",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-PROCESS-EXPORT-FILE",
+        "at": "CBIMPORT.cbl:248",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "2100-READ-EXPORT-RECORD",
+          "2200-PROCESS-RECORD-BY-TYPE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2100-READ-EXPORT-RECORD",
+        "at": "CBIMPORT.cbl:259",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2200-PROCESS-RECORD-BY-TYPE",
+        "at": "CBIMPORT.cbl:270",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2300-PROCESS-CUSTOMER-RECORD",
+          "2400-PROCESS-ACCOUNT-RECORD",
+          "2500-PROCESS-XREF-RECORD",
+          "2600-PROCESS-TRAN-RECORD",
+          "2650-PROCESS-CARD-RECORD",
+          "2700-PROCESS-UNKNOWN-RECORD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2300-PROCESS-CUSTOMER-RECORD",
+        "at": "CBIMPORT.cbl:288",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2400-PROCESS-ACCOUNT-RECORD",
+        "at": "CBIMPORT.cbl:323",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2500-PROCESS-XREF-RECORD",
+        "at": "CBIMPORT.cbl:352",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2600-PROCESS-TRAN-RECORD",
+        "at": "CBIMPORT.cbl:372",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2650-PROCESS-CARD-RECORD",
+        "at": "CBIMPORT.cbl:402",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2700-PROCESS-UNKNOWN-RECORD",
+        "at": "CBIMPORT.cbl:425",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "2750-WRITE-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2750-WRITE-ERROR",
+        "at": "CBIMPORT.cbl:437",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3000-VALIDATE-IMPORT",
+        "at": "CBIMPORT.cbl:449",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "4000-FINALIZE",
+        "at": "CBIMPORT.cbl:455",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBIMPORT.cbl:481",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBIMPORT.cbl:484"
+      }
+    ],
+    "segments": []
+  }
+}

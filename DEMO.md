@@ -44,12 +44,35 @@ In one synthetic fixture, a $1.25 transaction followed by a −$0.50 transaction
 
 The round 2 account extract also matches all three output files in 69 cases. Before its first zero-debit account, the packed output field contains seven zero bytes. After that account, the fixed record carries $2,525.00 to subsequent accounts with nonzero debits. [CBACT01C evidence](evidence/CBACT01C-difftest.json)
 
-## What the pilot measured
+## Before and after · an unknown migration record
+
+The import job writes an error record for an unknown type, then reads the next export row. The seven-digit error field retains the low seven decimal digits of the original sequence. [CBIMPORT, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBIMPORT.cbl#L423-L434)
+
+```cobol
+MOVE EXPORT-SEQUENCE-NUM TO ERR-SEQUENCE
+MOVE 'Unknown record type encountered' TO ERR-MESSAGE
+PERFORM 2750-WRITE-ERROR
+```
+
+```spp
+ImportPlan.destination = ImportFacts.kind;
+if (ImportFacts.kind == ImportDestination.Error) {
+    ImportState.unknownCount = (ImportState.unknownCount + 1) % DisplayBase;
+    ImportPlan.errorSequence = ImportFacts.sequence % ImportErrorSequenceModulus;
+}
+```
+
+Sequence 87,654,321 is written as `7654321` in the 132-byte error record. The APP supplies the timestamp, text and fixed-record layout. All 71 import cases and 74 export cases match GnuCOBOL. [Import evidence](evidence/CBIMPORT-difftest.json) · [Export evidence](evidence/CBEXPORT-difftest.json)
+
+## What the batch conversion measured
 
 | Batch job | COBOL source | S++ source | Differential tests |
 | --- | ---: | ---: | ---: |
 | CBTRN02C · Post transactions | 731 lines | 102 lines | 76 matched |
 | CBACT04C · Calculate interest | 652 lines | 103 lines | 76 matched |
+| Remaining 10 core batch programs | Per program | Per program | 720 matched |
+
+The 12 core batch programs matched in 872 cases. [Per-program results](REPORT.md)
 
 The counts use physical lines in each program's source file. Shared APP/PHY and the file adapters are counted separately. The differential check compared account and category changes, posted and rejected records where applicable, and job exit results.
 

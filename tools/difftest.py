@@ -9,9 +9,9 @@ from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from indexed_listing import LISTINGS
-from oracle import ACCOUNT, CATEGORY, MIGRATION_RECORD_SIZE, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, fields, oracle, unpack
+from oracle import ACCOUNT, CATEGORY, IMPORT_OUTPUTS, MIGRATION_RECORD_SIZE, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, fields, oracle, unpack
 
-FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | {"REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE}
+FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE}
 LAYOUTS = dict(accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT)
 KEY_FIELDS = {
     "accounts": ("id",), "categories": ("account", "type", "category"),

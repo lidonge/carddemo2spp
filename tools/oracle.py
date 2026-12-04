@@ -30,6 +30,7 @@ MIGRATION_INPUTS = {
     "Card": ("CARDFILE", "card", LISTINGS["CBACT02C"].layout, "cards", "card"),
 }
 MIGRATION_RECORD_SIZE = 500
+IMPORT_OUTPUTS = {"CUSTOUT": 500, "ACCTOUT": 300, "XREFOUT": 50, "TRNXOUT": 350, "CARDOUT": 150, "ERROUT": 132}
 STATEMENT_INPUTS = {
     "TRNXFILE": ("statement-transaction", STATEMENT_TRANSACTION, "transactions"),
     "XREFFILE": ("xref-post", XREF, "xrefs"),
@@ -216,6 +217,24 @@ def oracle(program, case, work):
             raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout + job.stderr!r}")
         output = dump("migration-export", "EXPFILE") if path.exists() else b""
         return dict(exit=job.returncode, abend=abend, EXPFILE=output, transcript=job.stdout)
+
+    if program == "CBIMPORT":
+        from migration_layout import import_input
+
+        sequential("EXPFILE")
+        if not case.get("missing_input"):
+            raw = work / "EXPFILE.input"
+            raw.write_bytes(b"".join(import_input(case)))
+            index("load", "migration-export", "EXPFILE", raw)
+        paths = {dd: sequential(dd) for dd in IMPORT_OUTPUTS}
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        abend = next((line.decode("ascii") for line in job.stdout.splitlines() if line.startswith(b"ERROR: ") and
+                      job.returncode), None)
+        if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout + job.stderr!r}")
+        output = {dd: path.read_bytes() if path.exists() else b"" for dd, path in paths.items()}
+        return dict(exit=job.returncode, abend=abend, transcript=job.stdout, **output)
 
     if program in ("CBSTM03A", "CBSTM03B"):
         for dd, (schema, layout, name) in STATEMENT_INPUTS.items():
