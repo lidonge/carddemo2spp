@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COUSR01C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COUSR01C.cbl"
+  },
+  "purpose": "Create a user security record from a submitted profile.",
+  "inputs": [
+    {
+      "name": "User profile",
+      "type_or_field": "First name, last name, user ID, password and one-byte user type; spaces and low values signal omission."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Creation result",
+      "type_or_field": "Semantic outcome and whether the editable business fields were cleared."
+    }
+  ],
+  "rules": [
+    {
+      "when": "A required value is missing",
+      "then": "Reject the first missing field in this order: first name, last name, user ID, password, user type."
+    },
+    {
+      "when": "All required values are present",
+      "then": "Take the requested record as the new master row. Keep the original case and each supplied byte. Initialize filler to spaces."
+    },
+    {
+      "when": "The keyed insert succeeds",
+      "then": "Publish the created outcome and clear the editable fields. The APP formats the user ID using the bytes before its first space."
+    },
+    {
+      "when": "The keyed insert reports a duplicate",
+      "then": "Publish the duplicate outcome and leave all fields and rows intact."
+    },
+    {
+      "when": "The keyed insert reports any other failure",
+      "then": "Publish the write failure outcome and preserve the request and stored rows."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "DuplicateUser",
+      "when": "The exact key already exists."
+    },
+    {
+      "code": "WriteFailed",
+      "when": "The storage write fails for another reason."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "User security master",
+      "key": "Exact submitted eight-byte user ID",
+      "lock": "unique index",
+      "when": "All required values are present"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Neither user type nor stored case is normalized by this unit.",
+    "The existing business COMMAREA is passed through."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The boundary replaces CICS WRITE with an indexed write and compares message, field clearing, COMMAREA and resulting rows."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COUSR01C.cbl:71",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-USRADD-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-USRADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COUSR01C.cbl:115",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-USRADD-SCREEN",
+          "WRITE-USER-SEC-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COUSR01C.cbl:165",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-USRADD-SCREEN",
+        "at": "COUSR01C.cbl:184",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-USRADD-SCREEN",
+        "at": "COUSR01C.cbl:201",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COUSR01C.cbl:214",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-USER-SEC-FILE",
+        "at": "COUSR01C.cbl:238",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-USRADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COUSR01C.cbl:279",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-USRADD-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COUSR01C.cbl:287",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

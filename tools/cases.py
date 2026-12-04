@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159}
 GENERATED = 64
 
 
@@ -1201,6 +1201,46 @@ def generated_user_browse(rng, index):
                                search=anchor, first=anchor, last=anchor,
                                page=rng.randrange(0, 5), next=rng.choice(("N", "Y")))
 
+
+def user_add_fixture(name, *, users=None, fail_write=False, missing_file=False, **changes):
+    user = dict(userId="NewUser", firstName="Case Sensitive", lastName="Sample",
+                password="MixPass", userType="U")
+    return name, dict(submission=user | changes, users=[] if users is None else users,
+                      fail_write=fail_write, missing_file=missing_file)
+
+
+def user_add_edges():
+    case = user_add_fixture
+    yield case("insert_empty_index")
+    yield case("duplicate_exact_key", users=[dict(userId="NewUser", password="ORIGINAL", filler="preserved")])
+    yield case("existing_key_differs_by_case", users=[dict(userId="NEWUSER", password="ORIGINAL")])
+    yield case("retain_user_type", userType="?")
+    yield case("embedded_space_in_message", userId="NEW USER")
+    yield case("leading_space_in_message", userId=" NEW")
+    yield case("blank_first_name_precedes_other_fields", firstName="", lastName="", userId="")
+    yield case("blank_last_name", lastName="")
+    yield case("blank_user_id", userId="")
+    yield case("blank_password", password="")
+    yield case("blank_user_type", userType="")
+    yield case("low_value_first_name", firstName="\0" * 20)
+    yield case("low_value_user_id", userId="\0" * 8)
+    yield case("low_value_password", password="\0" * 8)
+    yield case("low_value_user_type", userType="\0")
+    yield case("missing_index", missing_file=True)
+    yield case("validation_precedes_missing_index", firstName="", missing_file=True)
+    yield case("write_failure", fail_write=True, userId="REJECT",
+               users=[dict(userId="OTHER", password="ORIGINAL", filler="preserved")])
+
+
+def generated_user_add(rng, index):
+    key = f"u{rng.randrange(1000000):06}"
+    rows = [dict(userId="EXISTING", password="UNCHANGD", userType="A", filler=f"fixture {index}")]
+    if index % 3 == 0:
+        rows.append(dict(userId=key, lastName="Second", password="STARTING"))
+    return user_add_fixture(f"generated_{index:03d}", userId=key, users=rows,
+                            userType=rng.choice(("A", "U", "X")),
+                            lastName="" if index % 11 == 0 else f"Personal {index}")
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1229,6 +1269,7 @@ def cases(program):
         "CODATE01": (system_date_edges, generated_system_date),
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
+        "COUSR01C": (user_add_edges, generated_user_add),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

@@ -244,34 +244,30 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
-    if program == "COUSR00C":
-        from sign_on import USER_SECURITY
-        from user_browse import REQUEST
+    if program in ("COSGN00C", "COUSR00C", "COUSR01C"):
+        from sign_on import REQUEST as SIGN_ON_REQUEST, USER_SECURITY
+        from user_add import REQUEST as USER_ADD_REQUEST
+        from user_browse import REQUEST as USER_BROWSE_REQUEST
 
-        sequential("REQUEST").write_bytes(pack(REQUEST, case["request"]))
+        if program == "COSGN00C":
+            request = pack(SIGN_ON_REQUEST, case["submission"])
+        elif program == "COUSR00C":
+            request = pack(USER_BROWSE_REQUEST, case["request"])
+        else:
+            request = pack(USER_ADD_REQUEST, case["submission"] | {"fail": "Y" if case["fail_write"] else "N"})
+        sequential("REQUEST").write_bytes(request)
         if not case["missing_file"]:
             load("security", "USRSEC", USER_SECURITY, case["users"])
-        run = subprocess.run([BIN / "COUSR00C-fallback"], capture_output=True, env=env, cwd=work, check=True)
-        output = {label: value for label, _, value in
-                  (line.partition(b" ") for line in run.stdout.split(b"\n"))}
-        rows = sorted(line.removeprefix(b"@ROW ") for line in run.stdout.split(b"\n")
-                      if line.startswith(b"@ROW "))
-        return dict(exit=run.returncode, abend=None, response=output[b"@RESPONSE"],
-                    commarea=output[b"@COMMAREA"], userDirectory=b"".join(row[2:] for row in rows),
-                    users=b"" if case["missing_file"] else dump("security", "USRSEC"))
-
-    if program == "COSGN00C":
-        from sign_on import REQUEST, USER_SECURITY
-
-        sequential("REQUEST").write_bytes(pack(REQUEST, case["submission"]))
-        if not case["missing_file"]:
-            load("security", "USRSEC", USER_SECURITY, case["users"])
-        run = subprocess.run([BIN / "COSGN00C-fallback"], capture_output=True, env=env, cwd=work, check=True)
-        response, commarea = run.stdout.split(b"\n")[:2]
-        if not response.startswith(b"@RESPONSE ") or not commarea.startswith(b"@COMMAREA "):
-            raise RuntimeError(f"Missing sign-on result: {run.stdout!r}")
-        return dict(exit=run.returncode, abend=None, response=response[10:], commarea=commarea[10:],
-                    users=b"" if case["missing_file"] else dump("security", "USRSEC"))
+        run = subprocess.run([BIN / f"{program}-fallback"], capture_output=True, env=env, cwd=work, check=True)
+        records = run.stdout.split(b"\n")
+        response, = [line[10:] for line in records if line.startswith(b"@RESPONSE ")]
+        commarea, = [line[10:] for line in records if line.startswith(b"@COMMAREA ")]
+        observation = dict(exit=0, abend=None, response=response, commarea=commarea,
+                           users=b"" if case["missing_file"] else dump("security", "USRSEC"))
+        if program == "COUSR00C":
+            rows = sorted(line[5:] for line in records if line.startswith(b"@ROW "))
+            observation["userDirectory"] = b"".join(row[2:] for row in rows)
+        return observation
 
     if program == "COACCT01":
         from account_inquiry import account_inquiry_request

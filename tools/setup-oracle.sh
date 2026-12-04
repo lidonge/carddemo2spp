@@ -102,6 +102,9 @@ python3 tools/prepare_sign_on_oracle.py "$upstream/app/cbl/COSGN00C.cbl" "$sourc
 source="$dest/patched/COUSR00C.cbl"
 python3 tools/prepare_user_browse_oracle.py "$upstream/app/cbl/COUSR00C.cbl" "$source"
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COUSR00C-fallback" "$source"
+source="$dest/patched/COUSR01C.cbl"
+python3 tools/prepare_user_add_oracle.py "$upstream/app/cbl/COUSR01C.cbl" "$source"
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COUSR01C-fallback" "$source"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

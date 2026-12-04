@@ -2,6 +2,7 @@ domain carddemo;
 
 scope {
     local {
+        at resource(carddemoDb) persist(insert, argument(0, UserSecurityRow.userId)) insertUserSecurityRow;
         repository(argument(0, UserSecurityRow.userId), UserSecurityRow[]) using journalRecords findSignOnUser;
     }
 }

@@ -15,13 +15,16 @@ final class UserSecurityFixture {
     private UserSecurityFixture() {}
 
     static void seed(DataSource source, JsonNode fixtures) throws SQLException {
+        JsonNode users = fixtures.isArray() ? fixtures : fixtures.required("rows");
         try (var connection = source.getConnection();
              var reset = connection.createStatement();
              var insert = connection.prepareStatement(
                      "INSERT INTO USER_SECURITY (" + String.join(", ", FIELDS) + ") VALUES (?, ?, ?, ?, ?, ?)")) {
             connection.setAutoCommit(false);
+            reset.executeUpdate("ALTER TABLE USER_SECURITY DROP CONSTRAINT IF EXISTS FIXTURE_USER_ADD_FAILURE");
+            reset.executeUpdate("DELETE FROM spp_object_snapshot WHERE object_type = 'UserSecurityRow'");
             reset.executeUpdate("DELETE FROM USER_SECURITY");
-            for (JsonNode row : fixtures) {
+            for (JsonNode row : users) {
                 for (int i = 0; i < FIELDS.size(); i++) {
                     insert.setString(i + 1, row.required(FIELDS.get(i)).asText());
                 }
@@ -29,6 +32,10 @@ final class UserSecurityFixture {
             }
             insert.executeBatch();
             connection.commit();
+            if (fixtures.path("failWrite").asBoolean()) {
+                reset.executeUpdate("ALTER TABLE USER_SECURITY ADD CONSTRAINT FIXTURE_USER_ADD_FAILURE "
+                        + "CHECK (userId <> 'REJECT  ')");
+            }
         }
     }
 

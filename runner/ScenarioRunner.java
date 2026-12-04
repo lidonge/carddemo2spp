@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
 import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
 import com.servpp.service.runtime.GeneratedApplicationDeployment;
+import demo.carddemo.carddemo.model.AddSecurityUserRequest;
 import demo.carddemo.carddemo.model.AssessBillPaymentRequest;
 import demo.carddemo.carddemo.model.AssessTransactionAddRequest;
 import demo.carddemo.carddemo.model.BrowseCardTransactionsRequest;
@@ -85,6 +86,7 @@ public final class ScenarioRunner {
                     case "processExportRow" -> mapper.treeToValue(facts, ProcessExportRowRequest.class);
                     case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     case "assessBillPayment" -> mapper.treeToValue(facts, AssessBillPaymentRequest.class);
+                    case "addSecurityUser" -> mapper.treeToValue(facts, AddSecurityUserRequest.class);
                     case "browseSecurityUsers" -> mapper.treeToValue(facts, BrowseSecurityUsersRequest.class);
                     case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);
                     case "settleBillPayment" -> mapper.treeToValue(facts, SettleBillPaymentRequest.class);

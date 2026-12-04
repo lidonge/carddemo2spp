@@ -1,0 +1,65 @@
+domain carddemo;
+
+Enum UserAddOutcome {
+    Ready, MissingFirstName, MissingLastName, MissingUserId, MissingPassword, MissingUserType,
+    Created, DuplicateUser, WriteFailed
+}
+
+Role UserAddFacts {
+    boolean firstNameMissing;
+    boolean lastNameMissing;
+    boolean userIdMissing;
+    boolean passwordMissing;
+    boolean userTypeMissing;
+    boolean securityAvailable;
+}
+
+Contract UserAddResult {
+    UserAddOutcome outcome;
+    boolean cleared;
+}
+
+atomic calculate assessUserAdd(UserAddFacts, UserAddResult) {
+    UserAddResult.cleared = false;
+    if (UserAddFacts.firstNameMissing) {
+        UserAddResult.outcome = UserAddOutcome.MissingFirstName;
+    } else if (UserAddFacts.lastNameMissing) {
+        UserAddResult.outcome = UserAddOutcome.MissingLastName;
+    } else if (UserAddFacts.userIdMissing) {
+        UserAddResult.outcome = UserAddOutcome.MissingUserId;
+    } else if (UserAddFacts.passwordMissing) {
+        UserAddResult.outcome = UserAddOutcome.MissingPassword;
+    } else if (UserAddFacts.userTypeMissing) {
+        UserAddResult.outcome = UserAddOutcome.MissingUserType;
+    } else if (!UserAddFacts.securityAvailable) {
+        UserAddResult.outcome = UserAddOutcome.WriteFailed;
+    } else {
+        UserAddResult.outcome = UserAddOutcome.Ready;
+    }
+}
+atomic calculate completeUserAdd(UserAddResult) {
+    UserAddResult.cleared = true;
+    UserAddResult.outcome = UserAddOutcome.Created;
+}
+atomic calculate classifyUserAddFailure(UserSecurityRow[], UserAddResult) {
+    UserAddResult.outcome = UserAddOutcome.WriteFailed;
+    for (UserSecurityRow existing : UserSecurityRow[]) {
+        UserAddResult.outcome = UserAddOutcome.DuplicateUser;
+    }
+}
+atomic insert insertUserSecurityRow(UserSecurityRow);
+
+Scenario serial addSecurityUser(UserAddFacts, UserSecurityRow, UserSecurityRow[], UserAddResult) {
+    assessUserAdd;
+    if (UserAddResult.outcome == UserAddOutcome.Ready) {
+        transaction {
+            insertUserSecurityRow;
+        } fail(UserAddResult) {
+            findSignOnUser;
+            classifyUserAddFailure;
+        }
+        if (UserAddResult.outcome == UserAddOutcome.Ready) {
+            completeUserAdd;
+        }
+    }
+}
