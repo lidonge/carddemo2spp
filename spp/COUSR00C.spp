@@ -1,0 +1,121 @@
+domain carddemo;
+
+Enum UserBrowseDirection { Search, Next, Previous }
+Enum UserBrowseStart { Ready, Missing, Failed, ReverseKeyMissing }
+Enum UserBrowseOutcome {
+    Listed, InvalidSelection, AlreadyAtTop, AlreadyAtBottom,
+    StartNotFound, BrowseFailed, ReachedTop, ReachedBottom, UpdateUser, DeleteUser
+}
+
+Role UserBrowseFacts {
+    UserBrowseDirection direction;
+    UserBrowseStart startResult;
+    String selectionCode;
+    boolean selected;
+    int priorPage;
+    boolean priorHasNext;
+    int availableRows;
+}
+
+Contract UserBrowsePlan {
+    UserBrowseOutcome outcome;
+    int rowCount;
+    int page;
+    boolean hasNext;
+    boolean saveFirst;
+    boolean saveLast;
+}
+
+const int UserBrowsePageSize = 10;
+const int UserBrowsePageModulus = 100000000;
+const String UppercaseUpdateSelection = "U";
+const String LowercaseUpdateSelection = "u";
+const String UppercaseDeleteSelection = "D";
+const String LowercaseDeleteSelection = "d";
+
+atomic calculate selectUserBrowseAction(UserBrowseFacts, UserBrowsePlan) {
+    UserBrowsePlan.outcome = UserBrowseOutcome.Listed;
+    UserBrowsePlan.page = UserBrowseFacts.priorPage;
+    UserBrowsePlan.hasNext = UserBrowseFacts.priorHasNext;
+    UserBrowsePlan.rowCount = 0;
+    UserBrowsePlan.saveFirst = false;
+    UserBrowsePlan.saveLast = false;
+    if (UserBrowseFacts.direction == UserBrowseDirection.Search) {
+        if (UserBrowseFacts.selected) {
+            if (UserBrowseFacts.selectionCode == UppercaseUpdateSelection
+                || UserBrowseFacts.selectionCode == LowercaseUpdateSelection) {
+                UserBrowsePlan.outcome = UserBrowseOutcome.UpdateUser;
+            } else if (UserBrowseFacts.selectionCode == UppercaseDeleteSelection
+                || UserBrowseFacts.selectionCode == LowercaseDeleteSelection) {
+                UserBrowsePlan.outcome = UserBrowseOutcome.DeleteUser;
+            } else {
+                UserBrowsePlan.outcome = UserBrowseOutcome.InvalidSelection;
+            }
+        }
+        if (UserBrowsePlan.outcome != UserBrowseOutcome.UpdateUser
+            && UserBrowsePlan.outcome != UserBrowseOutcome.DeleteUser) {
+            UserBrowsePlan.page = 0;
+        }
+    } else if (UserBrowseFacts.direction == UserBrowseDirection.Previous) {
+        UserBrowsePlan.hasNext = true;
+        if (UserBrowseFacts.priorPage <= 1) {
+            UserBrowsePlan.outcome = UserBrowseOutcome.AlreadyAtTop;
+        }
+    } else if (!UserBrowseFacts.priorHasNext) {
+        UserBrowsePlan.outcome = UserBrowseOutcome.AlreadyAtBottom;
+    }
+}
+
+atomic calculate completeUserBrowse(UserBrowseFacts, UserBrowsePlan) {
+    boolean backward = UserBrowseFacts.direction == UserBrowseDirection.Previous;
+    if (UserBrowseFacts.startResult == UserBrowseStart.Failed
+        || UserBrowseFacts.startResult == UserBrowseStart.ReverseKeyMissing) {
+        UserBrowsePlan.outcome = UserBrowseOutcome.BrowseFailed;
+    } else if (UserBrowseFacts.startResult == UserBrowseStart.Missing) {
+        UserBrowsePlan.outcome = UserBrowseOutcome.StartNotFound;
+        if (UserBrowseFacts.direction == UserBrowseDirection.Next) {
+            UserBrowsePlan.outcome = UserBrowseOutcome.BrowseFailed;
+        }
+        if (!backward) {
+            UserBrowsePlan.hasNext = false;
+        }
+    } else {
+        int rows = UserBrowseFacts.availableRows;
+        boolean full = rows >= UserBrowsePageSize;
+        boolean more = rows > UserBrowsePageSize;
+        UserBrowsePlan.rowCount = rows;
+        if (full) {
+            UserBrowsePlan.rowCount = UserBrowsePageSize;
+        }
+        if (backward) {
+            UserBrowsePlan.saveFirst = full;
+            UserBrowsePlan.saveLast = rows > 0;
+            if (more) {
+                UserBrowsePlan.page = UserBrowsePlan.page - 1;
+            } else {
+                UserBrowsePlan.outcome = UserBrowseOutcome.ReachedTop;
+                if (full) {
+                    UserBrowsePlan.page = 1;
+                }
+            }
+        } else {
+            UserBrowsePlan.saveFirst = rows > 0;
+            UserBrowsePlan.saveLast = full;
+            UserBrowsePlan.hasNext = more;
+            if (rows > 0) {
+                UserBrowsePlan.page = (UserBrowsePlan.page + 1) % UserBrowsePageModulus;
+            }
+            if (!more) {
+                UserBrowsePlan.outcome = UserBrowseOutcome.ReachedBottom;
+            }
+        }
+    }
+}
+
+readonly Scenario serial browseSecurityUsers(UserBrowseFacts, UserBrowsePlan) {
+    selectUserBrowseAction;
+    if (UserBrowsePlan.outcome == UserBrowseOutcome.Listed
+        || UserBrowsePlan.outcome == UserBrowseOutcome.InvalidSelection) {
+        completeUserBrowse;
+    }
+}

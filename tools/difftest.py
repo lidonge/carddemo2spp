@@ -14,8 +14,10 @@ from oracle import ACCOUNT, CATEGORY, CUSTOMER, IMPORT_OUTPUTS, MIGRATION_RECORD
 
 from report_submission import RECORD_SIZE as REPORT_JOB_SIZE
 from sign_on import USER_SECURITY
+from user_browse import PUBLIC_ROW
 
 FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"JOBS": REPORT_JOB_SIZE, "REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE,
+    "userDirectory": sum(size for _, _, size in fields(PUBLIC_ROW)),
     "inquiryReply": QUEUE_RECORD_SIZE, "inquiryError": QUEUE_RECORD_SIZE, "systemDateReply": QUEUE_RECORD_SIZE,
 }
 LAYOUTS = dict(cards=LISTINGS["CBACT02C"].layout, accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF, users=USER_SECURITY)

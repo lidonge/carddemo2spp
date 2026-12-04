@@ -124,7 +124,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
 | COTRTLIC | 2098 | — | — | — | — | — |
 | COTRTUPC | 1702 | — | — | — | — | — |
-| COUSR00C | 695 | — | — | — | — | — |
+| COUSR00C | 695 | 121 | 88 | 0 | 下一页定位失败后仍读一次，后续读取诊断覆盖起点诊断 | 草稿误判键宽且缺少业务分支，lead 重写 |
 | COUSR01C | 299 | — | — | — | — | — |
 | COUSR02C | 414 | — | — | — | — | — |
 | COUSR03C | 359 | — | — | — | — | — |
@@ -160,6 +160,9 @@ CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜�
 
 COSGN00C 完成 79 例、0 diffs，比较业务响应、COMMAREA 业务字段和全部 80 字节 USRSEC after-images。APP 负责固定宽度和大写输入转换、响应文案和生成的 H2 主键查询。35 行 codec、49 行 Java fixture 与 74 行 GnuCOBOL boundary 单列为迁移 scaffolding。APP review 拒绝 1 个无改动的 query 提案。最终主键绑定经 Basic CLI 与 H2 验证。`leadkit tests` 缺少 COSGN00C native descriptor，未生成 `.spptest`。 [规则卡](specs/COSGN00C.json) · [差分明细](evidence/COSGN00C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cosgn00c-sign-on)
 
-累计完成 12 项 core batch 与 13 项 CICS，共 2,080 例、0 diffs。剩余 12 项 CICS。下一项 **COUSR00C**，随后处理 COUSR01C/02C/03C 和两项菜单的业务规则。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
-
 COTRN01C、COACCT01 和 COCRDSLC 的 242 例回归报告与已提交证据逐字节一致。
+
+
+COUSR00C 完成 88 例、0 diffs。测试覆盖双向分页、首尾键、页号回绕、维护操作分流和诊断优先级，比较公开用户字段、COMMAREA 与全量安全索引的 after-images。72 行 codec 提供按键定位的 fixture slice，140 行 GnuCOBOL boundary 单列为迁移 scaffolding。H2 用共享 fixture 校验 after-images。原生 APP range query 尚未覆盖。APP review 有 0 个 holes，沿用通过 Basic CLI 的 shared testing application。`leadkit tests` 和 `leadkit triage` 缺少 native descriptor。 [规则卡](specs/COUSR00C.json) · [差分明细](evidence/COUSR00C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr00c-user-directory)
+
+累计完成 12 项 core batch 与 14 项 CICS，共 2,168 例、0 diffs。剩余 11 项 CICS。下一项 **COUSR01C**，随后处理 COUSR02C/03C 和两项菜单的业务规则。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)

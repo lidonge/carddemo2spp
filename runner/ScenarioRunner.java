@@ -9,6 +9,7 @@ import com.servpp.service.runtime.GeneratedApplicationDeployment;
 import demo.carddemo.carddemo.model.AssessBillPaymentRequest;
 import demo.carddemo.carddemo.model.AssessTransactionAddRequest;
 import demo.carddemo.carddemo.model.BrowseCardTransactionsRequest;
+import demo.carddemo.carddemo.model.BrowseSecurityUsersRequest;
 import demo.carddemo.carddemo.model.CalculateCategoryInterestRequest;
 import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
 import demo.carddemo.carddemo.model.CompleteReportSubmissionRequest;
@@ -84,6 +85,7 @@ public final class ScenarioRunner {
                     case "processExportRow" -> mapper.treeToValue(facts, ProcessExportRowRequest.class);
                     case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     case "assessBillPayment" -> mapper.treeToValue(facts, AssessBillPaymentRequest.class);
+                    case "browseSecurityUsers" -> mapper.treeToValue(facts, BrowseSecurityUsersRequest.class);
                     case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);
                     case "settleBillPayment" -> mapper.treeToValue(facts, SettleBillPaymentRequest.class);
                     case "assessTransactionAdd" -> mapper.treeToValue(facts, AssessTransactionAddRequest.class);

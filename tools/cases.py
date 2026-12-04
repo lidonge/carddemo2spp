@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158}
 GENERATED = 64
 
 
@@ -1154,6 +1154,53 @@ def generated_sign_on(rng, index):
                            password if index % 3 else "other", rows=rows,
                            missing_file=index % 19 == 0)
 
+
+def user_browse_fixture(name, count=24, **changes):
+    rows = [dict(userId=f"USR{n:05}", firstName=f"First {n}", lastName=f"Last {n}",
+                 password="FIXTURE", userType="A" if n % 4 == 0 else "U")
+            for n in range(1, count + 1)]
+    request = dict(action="S", search="", selectionCode="", selectedUser="",
+                   first="", last="", next="N", page=0)
+    missing = changes.pop("missing_file", False)
+    return name, dict(request=request | changes, missing_file=missing, users=rows)
+
+
+def user_browse_edges():
+    fixture = user_browse_fixture
+    yield fixture("first_of_three_pages")
+    yield fixture("exactly_ten", 10)
+    yield fixture("short_first_page", 6)
+    yield fixture("empty", 0)
+    yield fixture("missing", missing_file=True)
+    yield fixture("case_sensitive_search", search="usr00001")
+    yield fixture("seek_exact", search="USR00010")
+    yield fixture("seek_gap", search="USR0000A")
+    yield fixture("next_full", action="N", last="USR00010", page=1, next="Y")
+    yield fixture("next_partial", action="N", last="USR00020", page=2, next="Y")
+    yield fixture("next_anchor_after_file", action="N", last="USR00025", page=3, next="Y")
+    yield fixture("next_prior_boundary", action="N", last="USR00024", page=3)
+    yield fixture("next_anchor_missing", action="N", last="USR0000A", page=1, next="Y")
+    yield fixture("next_wrap", action="N", last="USR00010", page=99999999, next="Y")
+    yield fixture("reverse_full_with_more", action="P", first="USR00021", page=3)
+    yield fixture("reverse_full_reaches_top", action="P", first="USR00011", page=2)
+    yield fixture("reverse_partial", action="P", first="USR00004", page=2)
+    yield fixture("reverse_first_page", action="P", page=1)
+    yield fixture("reverse_stale_anchor", action="P", first="USR0000A", page=2)
+    yield fixture("update_selection", selectionCode="u", selectedUser="USR00011", page=2)
+    yield fixture("delete_selection", selectionCode="d", selectedUser="USR00011", page=2)
+    yield fixture("invalid_selection_full", selectionCode="?", selectedUser="USR00011")
+    yield fixture("invalid_selection_short", 4, selectionCode="?", selectedUser="USR00001")
+    yield fixture("selection_without_id", selectionCode="U")
+
+
+def generated_user_browse(rng, index):
+    count = rng.randrange(1, 28)
+    anchor = f"USR{rng.randrange(1, count + 2):05}"
+    return user_browse_fixture(f"generated_{index:03d}", count,
+                               action=rng.choice(("S", "N", "P")),
+                               search=anchor, first=anchor, last=anchor,
+                               page=rng.randrange(0, 5), next=rng.choice(("N", "Y")))
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1181,6 +1228,7 @@ def cases(program):
         "COACCT01": (account_inquiry_edges, generated_account_inquiry),
         "CODATE01": (system_date_edges, generated_system_date),
         "COSGN00C": (sign_on_edges, generated_sign_on),
+        "COUSR00C": (user_browse_edges, generated_user_browse),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

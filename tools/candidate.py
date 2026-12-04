@@ -26,6 +26,7 @@ from system_date import system_date_job
 from transaction_add import transaction_add_job
 from transaction_browse import transaction_browse_job
 from transaction_view import transaction_view_job
+from user_browse import user_browse_job
 
 DEFAULT_GROUP = "DEFAULT"
 INTEREST_TYPE = "01"
@@ -184,6 +185,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "COUSR00C":
+        return user_browse_job(case, scenarios)
     if program == "COSGN00C":
         return sign_on_job(case, scenarios)
     if program == "CODATE01":

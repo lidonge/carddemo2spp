@@ -28,3 +28,7 @@ The 92-case first run had 11 differing cases. `leadkit triage COCRDLIC` reported
 ## COCRDUPC card update
 
 `leadkit triage COCRDUPC --report …` reported that the COCRDUPC program descriptor was missing. All 18 initial differences were candidate-side write failures on otherwise successful confirms. The generated service returned `PERSISTENCE_READ_REVISION_REQUIRED` for the freshly constructed replacement passed to `persist(update)`. A guarded upsert then uncovered stale snapshot metadata across fixture resets (`PERSISTENCE_VERSION_CONFLICT`), and a later `persist(update)` attempt on the locked participant raised `PERSISTENCE_QUERY_IDENTITY_CHANGED` with a null prior key in the first-write snapshot. The fixture now resets snapshot metadata along with its rows. The checked-in APP uses a guarded upsert with the same key as the locked row, after applying the validated proposal through a patch Role inside the transaction. The intentional H2 constraint failure remains a separate test.
+
+## COUSR00C
+
+The first complete run had one response difference. `leadkit triage COUSR00C` reported a missing native descriptor. Direct review traced the difference to the next-page branch, which attempts the skip-anchor read after STARTBR reports NOTFND. In the fallback, reading without an active browse produces the lookup-failure diagnostic and takes precedence over the earlier response. The S++ decision now matches that precedence. The named case `next_anchor_after_file` covers the same branch. [Oracle boundary](../tools/prepare_user_browse_oracle.py)

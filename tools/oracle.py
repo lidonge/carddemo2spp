@@ -244,6 +244,22 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
+    if program == "COUSR00C":
+        from sign_on import USER_SECURITY
+        from user_browse import REQUEST
+
+        sequential("REQUEST").write_bytes(pack(REQUEST, case["request"]))
+        if not case["missing_file"]:
+            load("security", "USRSEC", USER_SECURITY, case["users"])
+        run = subprocess.run([BIN / "COUSR00C-fallback"], capture_output=True, env=env, cwd=work, check=True)
+        output = {label: value for label, _, value in
+                  (line.partition(b" ") for line in run.stdout.split(b"\n"))}
+        rows = sorted(line.removeprefix(b"@ROW ") for line in run.stdout.split(b"\n")
+                      if line.startswith(b"@ROW "))
+        return dict(exit=run.returncode, abend=None, response=output[b"@RESPONSE"],
+                    commarea=output[b"@COMMAREA"], userDirectory=b"".join(row[2:] for row in rows),
+                    users=b"" if case["missing_file"] else dump("security", "USRSEC"))
+
     if program == "COSGN00C":
         from sign_on import REQUEST, USER_SECURITY
 

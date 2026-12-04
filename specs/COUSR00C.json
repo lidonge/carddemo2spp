@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COUSR00C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COUSR00C.cbl"
+  },
+  "purpose": "Browse the user security index and identify a user for update or deletion.",
+  "inputs": [
+    {
+      "name": "Operation",
+      "type_or_field": "Search, next, previous, or an explicitly selected user and maintenance action."
+    },
+    {
+      "name": "Search user ID",
+      "type_or_field": "Inclusive fixed-width key. Spaces and low values both select the start of the index."
+    },
+    {
+      "name": "Browse state",
+      "type_or_field": "First and last emitted keys, unsigned eight-digit page number, and next-page flag."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Page",
+      "type_or_field": "Up to ten user IDs, first names, last names and user types in ascending key order, with diagnostics and continuation state."
+    },
+    {
+      "name": "Selected operation",
+      "type_or_field": "Update or delete identified user and the source and destination business fields transferred to the target flow."
+    }
+  ],
+  "rules": [
+    {
+      "when": "The first populated selection has a nonblank user ID and U/u or D/d",
+      "then": "Transfer to update or delete respectively, retaining the exact selected ID and selection code. Set the entering program context and skip the browse."
+    },
+    {
+      "when": "The selection code is present with a nonblank user ID but unrecognized",
+      "then": "Set the invalid-selection diagnostic and continue the search. A subsequent browse diagnostic can overwrite it."
+    },
+    {
+      "when": "Search runs",
+      "then": "Reset the page number to zero and start at the supplied key or low values. Start forward at the first key at or above the requested key."
+    },
+    {
+      "when": "Next is requested",
+      "then": "If the carried next-page flag is false, report already at bottom. Otherwise start from the saved last key, discard the first indexed row at or above that anchor, and continue forward."
+    },
+    {
+      "when": "Previous is requested",
+      "then": "Set the next-page flag before checking that page exceeds one. Start at the saved first key and discard the first reverse read. Read previous rows into the page from the final slot toward the first."
+    },
+    {
+      "when": "A next-page start cannot locate the requested key or a greater key",
+      "then": "The original still attempts its skip-anchor read. If the browse was never opened, the lookup failure overwrites the start diagnostic and clears the next-page flag."
+    },
+    {
+      "when": "Rows fill the forward page or end of file follows some rows",
+      "then": "Increment the page number, observing eight-digit wraparound. Save the first key when at least one row is emitted and the last key only when all ten are emitted. A lookahead row sets the next-page flag."
+    },
+    {
+      "when": "Rows fill the backward page",
+      "then": "Save the first key and use a lookbehind read. Decrement the page if another preceding row exists, otherwise set the page to one. A short backward page retains the previous page number and first key. Save the last key when at least one row is emitted."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "when": "Start cannot locate an eligible key",
+      "code": "StartNotFound"
+    },
+    {
+      "when": "Positioning or reading fails",
+      "code": "BrowseFailed"
+    },
+    {
+      "when": "A read reaches the top or bottom, including lookahead",
+      "code": "ReachedBoundary"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "User security master",
+      "key": "Ordered primary user ID",
+      "lock": "none",
+      "when": "A page read is needed"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The list exposes user ID, names and type and leaves security rows byte-for-byte unchanged.",
+    "The direct input uses one selected user and maintenance action. APP absorbs terminal slots and navigation.",
+    "A forward short page leaves the saved last key untouched. A backward short page leaves the saved first key untouched."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Actual CICS browse concurrency and host collation remain to be measured. An indexed fallback must use the KSDS default GTEQ forward position and distinguish a missing reverse anchor from end of file."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COUSR00C.cbl:98",
+        "roles": [],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "PROCESS-PF7-KEY",
+          "PROCESS-PF8-KEY",
+          "RECEIVE-USRLST-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COUSR00C.cbl:149",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "PROCESS-PAGE-FORWARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF7-KEY",
+        "at": "COUSR00C.cbl:237",
+        "roles": [],
+        "performs": [
+          "PROCESS-PAGE-BACKWARD",
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF8-KEY",
+        "at": "COUSR00C.cbl:260",
+        "roles": [],
+        "performs": [
+          "PROCESS-PAGE-FORWARD",
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PAGE-FORWARD",
+        "at": "COUSR00C.cbl:282",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "ENDBR-USER-SEC-FILE",
+          "INITIALIZE-USER-DATA",
+          "POPULATE-USER-DATA",
+          "READNEXT-USER-SEC-FILE",
+          "SEND-USRLST-SCREEN",
+          "STARTBR-USER-SEC-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PAGE-BACKWARD",
+        "at": "COUSR00C.cbl:336",
+        "roles": [],
+        "performs": [
+          "ENDBR-USER-SEC-FILE",
+          "INITIALIZE-USER-DATA",
+          "POPULATE-USER-DATA",
+          "READPREV-USER-SEC-FILE",
+          "SEND-USRLST-SCREEN",
+          "STARTBR-USER-SEC-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-USER-DATA",
+        "at": "COUSR00C.cbl:384",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-USER-DATA",
+        "at": "COUSR00C.cbl:446",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COUSR00C.cbl:506",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-USRLST-SCREEN",
+        "at": "COUSR00C.cbl:522",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-USRLST-SCREEN",
+        "at": "COUSR00C.cbl:549",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COUSR00C.cbl:562",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "STARTBR-USER-SEC-FILE",
+        "at": "COUSR00C.cbl:586",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READNEXT-USER-SEC-FILE",
+        "at": "COUSR00C.cbl:619",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READPREV-USER-SEC-FILE",
+        "at": "COUSR00C.cbl:653",
+        "roles": [],
+        "performs": [
+          "SEND-USRLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "ENDBR-USER-SEC-FILE",
+        "at": "COUSR00C.cbl:687",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
