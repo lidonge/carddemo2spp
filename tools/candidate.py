@@ -15,6 +15,7 @@ from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, 
 from statement import statement
 from statement_file import statement_file_job
 from transaction_add import transaction_add_job
+from transaction_browse import transaction_browse_job
 
 DEFAULT_GROUP = "DEFAULT"
 INTEREST_TYPE = "01"
@@ -169,6 +170,9 @@ def candidate(program, case, scenarios):
         return verify_daily(case, scenarios)
     if program == "CBTRN03C":
         return daily_report(case, scenarios)
+    if program == "COTRN00C":
+        return transaction_browse_job(case, scenarios)
+
     if program == "COTRN02C":
         return transaction_add_job(case, scenarios)
 

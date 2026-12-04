@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COTRN00C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COTRN00C.cbl"
+  },
+  "purpose": "Read a page of journal transactions starting at a requested reference, or continue from a prior page's first or last reference.",
+  "inputs": [
+    {
+      "name": "Request and oracle facts",
+      "type_or_field": "Direction, optional fixed-width reference, prior page and next flag, STARTBR outcome, number of matching rows available after discarding the continuation anchor, capped at eleven."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Result",
+      "type_or_field": "Semantic result, number of rows to return, page position and next flag, and whether the first and last references change."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Starting a search with a present nonnumeric key",
+      "then": "Reset page to zero and preserve the first and last keys. Return InvalidId when STARTBR succeeds. The original continues to STARTBR after sending the numeric error; a start error replaces that message."
+    },
+    {
+      "when": "Starting a valid search",
+      "then": "Reset page to zero. Use an inclusive lower bound, starting at the lowest key for a missing anchor."
+    },
+    {
+      "when": "Next requested with prior hasNext false, or previous requested at page one or earlier",
+      "then": "Return the corresponding boundary and preserve the cursor. Previous always sets hasNext true before that check."
+    },
+    {
+      "when": "Start browse returns missing or fails",
+      "then": "Return BrowseNotFound or BrowseError and retain cursor keys. A forward missing start clears hasNext unless the invalid-ID flag was already set."
+    },
+    {
+      "when": "Continuing a browse",
+      "then": "Discard the initial row at the continuation anchor. Browse at most ten returned rows plus one lookahead, using ascending order for display."
+    },
+    {
+      "when": "Forward page yields rows",
+      "then": "Increment the eight-digit page counter once. Save the first key on any nonempty page and the last key only when ten rows were read."
+    },
+    {
+      "when": "Forward lookahead finds another row",
+      "then": "Set hasNext true and return Listed. Otherwise set hasNext false and return ReachedBottom."
+    },
+    {
+      "when": "Backward page yields rows",
+      "then": "Save the last key if any rows were read and save the first key only with ten rows. A short page preserves the previous page number. A full page decrements it if there is a further prior row, or resets it to one if the lookahead reaches EOF."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Browse does not write the transaction journal.",
+    "The APP supplies the data query, sorted rows and localized projections. Terminal selection slots and PF navigation are not part of the request."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Use the original business pagination paragraphs with indexed browse and plain actions. z/OS modes and a disappeared backward anchor are unverified."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COTRN00C.cbl:95",
+        "roles": [],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "PROCESS-PF7-KEY",
+          "PROCESS-PF8-KEY",
+          "RECEIVE-TRNLST-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COTRN00C.cbl:146",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "PROCESS-PAGE-FORWARD",
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF7-KEY",
+        "at": "COTRN00C.cbl:234",
+        "roles": [],
+        "performs": [
+          "PROCESS-PAGE-BACKWARD",
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF8-KEY",
+        "at": "COTRN00C.cbl:257",
+        "roles": [],
+        "performs": [
+          "PROCESS-PAGE-FORWARD",
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PAGE-FORWARD",
+        "at": "COTRN00C.cbl:279",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "ENDBR-TRANSACT-FILE",
+          "INITIALIZE-TRAN-DATA",
+          "POPULATE-TRAN-DATA",
+          "READNEXT-TRANSACT-FILE",
+          "SEND-TRNLST-SCREEN",
+          "STARTBR-TRANSACT-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PAGE-BACKWARD",
+        "at": "COTRN00C.cbl:333",
+        "roles": [],
+        "performs": [
+          "ENDBR-TRANSACT-FILE",
+          "INITIALIZE-TRAN-DATA",
+          "POPULATE-TRAN-DATA",
+          "READPREV-TRANSACT-FILE",
+          "SEND-TRNLST-SCREEN",
+          "STARTBR-TRANSACT-FILE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-TRAN-DATA",
+        "at": "COTRN00C.cbl:381",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-TRAN-DATA",
+        "at": "COTRN00C.cbl:450",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COTRN00C.cbl:510",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-TRNLST-SCREEN",
+        "at": "COTRN00C.cbl:527",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-TRNLST-SCREEN",
+        "at": "COTRN00C.cbl:554",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COTRN00C.cbl:567",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "STARTBR-TRANSACT-FILE",
+        "at": "COTRN00C.cbl:591",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READNEXT-TRANSACT-FILE",
+        "at": "COTRN00C.cbl:624",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READPREV-TRANSACT-FILE",
+        "at": "COTRN00C.cbl:658",
+        "roles": [],
+        "performs": [
+          "SEND-TRNLST-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "ENDBR-TRANSACT-FILE",
+        "at": "COTRN00C.cbl:692",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

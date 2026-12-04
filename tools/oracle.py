@@ -215,6 +215,23 @@ def oracle(program, case, work):
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
 
+    if program == "COTRN00C":
+        from transaction_browse import browse_arguments
+
+        if case.get("missing_file"):
+            sequential("TRANFILE")
+        else:
+            load("posted", "TRANFILE", TRAN, case["transactions"])
+        job = subprocess.run([BIN / "COTRN00C-fallback", *browse_arguments(case)], capture_output=True,
+                             env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        lines = job.stdout.split(b"\n")
+        response, = [line.removeprefix(b"RESPONSE=") for line in lines if line.startswith(b"RESPONSE=")]
+        commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
+        response += b"".join(line.removeprefix(b"ROW=") for line in lines if line.startswith(b"ROW="))
+        return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
+                    transactions=b"" if case.get("missing_file") else dump("posted", "TRANFILE"))
+
     if program == "COTRN02C":
         from transaction_add import REQUEST
 

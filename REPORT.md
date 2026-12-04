@@ -120,7 +120,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COPAUS2C | 244 | — | — | — | — | — |
 | CORPT00C | 649 | — | — | — | — | — |
 | COSGN00C | 260 | — | — | — | — | — |
-| COTRN00C | 699 | — | — | — | — | — |
+| COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | — | — | — | — | — |
 | COTRTLIC | 2098 | — | — | — | — | — |
 | COTRTUPC | 1702 | — | — | — | — | — |
@@ -135,4 +135,6 @@ Round 2 已完成其余 10 个 core batch 程序，共 720 例、0 diffs。两�
 
 COBIL00C 和 COTRN02C 已完成 indexed fallback 差分。COTRN02C 的候选实现用生成的 S++ 服务执行规则，迁移 scaffolding 的交易样本存储和 legacy codecs 位于 `tools/transaction_add.py`（104 行）。响应消息及编号格式放在 APP locale。原版 CSUTLDTC 调用 CEEDAYS 兼容模块。APP review 产生 0 个 holes，沿用已编译及执行验证的 shared testing transaction resource。 `leadkit tests` 缺少该程序的 descriptor，未生成 native suite。 [COTRN02C SPEC](specs/COTRN02C.json) · [差分明细](evidence/COTRN02C-difftest.json)
 
-累计完成 12 项 core batch 与 2 项 CICS，1,064 例、0 diffs。下一项是 **COTRN00C**，随后是 COTRN01C。
+COTRN00C 的 91 例比较业务列表字段、分页 COMMAREA 和完整只读交易索引。cb2j 的两条 abbreviated COBOL conditions 生成了 Java boolean/String 类型错误。迁移 codec 和 browse fixture 接口共 73 行，单独计为 scaffolding。APP review 有 0 个 holes，部署沿用编译并执行验证的 shared testing transaction resource。`leadkit tests` 和初轮 `leadkit triage` 均缺少该程序的 descriptor。 [COTRN00C SPEC](specs/COTRN00C.json) · [差分明细](evidence/COTRN00C-difftest.json) · [Triage](evidence/triage.md)
+
+累计完成 12 项 core batch 与 3 项 CICS，1,155 例、0 diffs。新增前的 1,064 例已完整重跑，报告与各基线逐字节相同。下一项是 **COTRN01C**，随后是 COACTVWC。

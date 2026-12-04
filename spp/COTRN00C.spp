@@ -1,0 +1,108 @@
+domain carddemo;
+
+Enum TransactionBrowseDirection { Search, Next, Previous }
+Enum TransactionBrowseStart { Ready, Missing, Failed }
+Enum TransactionBrowseOutcome {
+    Listed, InvalidId, BoundaryTop, BoundaryBottom,
+    BrowseNotFound, BrowseError, ReachedTop, ReachedBottom
+}
+
+Role TransactionBrowseFacts {
+    TransactionBrowseDirection direction;
+    TransactionBrowseStart startResult;
+    boolean referencePresent;
+    boolean referenceNumeric;
+    int priorPage;
+    boolean priorHasNext;
+    int availableRows;
+}
+
+Contract TransactionBrowsePlan {
+    TransactionBrowseOutcome outcome;
+    int rowCount;
+    int page;
+    boolean hasNext;
+    boolean saveFirst;
+    boolean saveLast;
+}
+
+const int TransactionBrowsePageSize = 10;
+const int TransactionBrowsePageModulus = 100000000;
+
+atomic calculate preserveTransactionBrowseState(TransactionBrowseFacts, TransactionBrowsePlan) {
+    TransactionBrowsePlan.page = TransactionBrowseFacts.priorPage;
+    TransactionBrowsePlan.hasNext = TransactionBrowseFacts.priorHasNext;
+    TransactionBrowsePlan.rowCount = 0;
+    TransactionBrowsePlan.saveFirst = false;
+    TransactionBrowsePlan.saveLast = false;
+    TransactionBrowsePlan.outcome = TransactionBrowseOutcome.Listed;
+    if (TransactionBrowseFacts.direction == TransactionBrowseDirection.Search) {
+        TransactionBrowsePlan.page = 0;
+        if (TransactionBrowseFacts.referencePresent && !TransactionBrowseFacts.referenceNumeric) {
+            TransactionBrowsePlan.outcome = TransactionBrowseOutcome.InvalidId;
+        }
+    } else if (TransactionBrowseFacts.direction == TransactionBrowseDirection.Previous) {
+        TransactionBrowsePlan.hasNext = true;
+        if (TransactionBrowseFacts.priorPage <= 1) {
+            TransactionBrowsePlan.outcome = TransactionBrowseOutcome.BoundaryTop;
+        }
+    } else if (!TransactionBrowseFacts.priorHasNext) {
+        TransactionBrowsePlan.outcome = TransactionBrowseOutcome.BoundaryBottom;
+    }
+}
+
+atomic calculate planTransactionBrowse(TransactionBrowseFacts, TransactionBrowsePlan) {
+    if (TransactionBrowseFacts.startResult == TransactionBrowseStart.Missing) {
+        if (TransactionBrowseFacts.direction != TransactionBrowseDirection.Previous
+            && TransactionBrowsePlan.outcome != TransactionBrowseOutcome.InvalidId) {
+            TransactionBrowsePlan.hasNext = false;
+        }
+        TransactionBrowsePlan.outcome = TransactionBrowseOutcome.BrowseNotFound;
+    } else if (TransactionBrowseFacts.startResult == TransactionBrowseStart.Failed) {
+        TransactionBrowsePlan.outcome = TransactionBrowseOutcome.BrowseError;
+    } else if (TransactionBrowsePlan.outcome == TransactionBrowseOutcome.Listed) {
+        TransactionBrowsePlan.rowCount = TransactionBrowseFacts.availableRows;
+        if (TransactionBrowsePlan.rowCount > TransactionBrowsePageSize) {
+            TransactionBrowsePlan.rowCount = TransactionBrowsePageSize;
+        }
+    }
+}
+
+atomic calculate finishTransactionBrowse(TransactionBrowseFacts, TransactionBrowsePlan) {
+    boolean full = TransactionBrowsePlan.rowCount == TransactionBrowsePageSize;
+    boolean nonempty = TransactionBrowsePlan.rowCount > 0;
+    boolean lookahead = TransactionBrowseFacts.availableRows > TransactionBrowsePageSize;
+    if (TransactionBrowseFacts.direction == TransactionBrowseDirection.Previous) {
+        TransactionBrowsePlan.saveFirst = full;
+        TransactionBrowsePlan.saveLast = nonempty;
+        if (!lookahead) {
+            TransactionBrowsePlan.outcome = TransactionBrowseOutcome.ReachedTop;
+            if (full) {
+                TransactionBrowsePlan.page = 1;
+            }
+        } else {
+            TransactionBrowsePlan.page = TransactionBrowsePlan.page - 1;
+        }
+    } else {
+        TransactionBrowsePlan.saveFirst = nonempty;
+        TransactionBrowsePlan.saveLast = full;
+        TransactionBrowsePlan.hasNext = lookahead;
+        if (nonempty) {
+            TransactionBrowsePlan.page = (TransactionBrowsePlan.page + 1) % TransactionBrowsePageModulus;
+        }
+        if (!lookahead) {
+            TransactionBrowsePlan.outcome = TransactionBrowseOutcome.ReachedBottom;
+        }
+    }
+}
+
+readonly Scenario serial browseCardTransactions(TransactionBrowseFacts, TransactionBrowsePlan) {
+    preserveTransactionBrowseState;
+    if (TransactionBrowsePlan.outcome == TransactionBrowseOutcome.Listed
+        || TransactionBrowsePlan.outcome == TransactionBrowseOutcome.InvalidId) {
+        planTransactionBrowse;
+    }
+    if (TransactionBrowsePlan.outcome == TransactionBrowseOutcome.Listed) {
+        finishTransactionBrowse;
+    }
+}

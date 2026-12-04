@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147}
 GENERATED = 64
 
 
@@ -542,6 +542,68 @@ def generated_transaction_add(rng, index):
                                    action=rng.choice(("SUBMIT", "SUBMIT", "SUBMIT", "COPY")))
 
 
+def transaction_browse_fixture(name, *, action="SEARCH", reference="", first="", last="", page=0,
+                               has_next=False, transactions=(), missing_file=False):
+    return name, dict(action=action, reference=reference, transactions=list(transactions),
+                      state=dict(first=first, last=last, page=page, has_next=has_next, selected=card(29)),
+                      session=["DEMOUSER", "000000002", account_id(2), card(2)], missing_file=missing_file)
+
+
+def transaction_browse_edges():
+    transactions = [add_previous(i, amount=i * -151, description="A public fixture entry with extra detail")
+                    for i in range(1, 26)]
+    yield transaction_browse_fixture("empty_index")
+    yield transaction_browse_fixture("missing_file", missing_file=True)
+    yield transaction_browse_fixture("invalid_reference_empty_index", reference="bad", has_next=True, page=4)
+    yield transaction_browse_fixture("invalid_reference_missing_file", reference="bad", missing_file=True,
+                                     has_next=True, page=4)
+    yield transaction_browse_fixture("search_first_page", transactions=transactions)
+    yield transaction_browse_fixture("search_exact", reference=card(10), transactions=transactions)
+    yield transaction_browse_fixture("search_beyond_last", reference=card(26), transactions=transactions, page=7)
+    yield transaction_browse_fixture("search_nonnumeric", reference="AB-01", transactions=transactions, page=6)
+    yield transaction_browse_fixture("search_short_numeric", reference="1", transactions=transactions, page=6)
+    yield transaction_browse_fixture("search_between_keys", reference=card(1), transactions=transactions[1:])
+    for length in (1, 9, 10, 11):
+        yield transaction_browse_fixture(f"forward_boundary_{length}", transactions=transactions[:length])
+    yield transaction_browse_fixture("advance", action="NEXT", page=1, last=card(10), has_next=True,
+                                     transactions=transactions)
+    yield transaction_browse_fixture("advance_short_retains_last", action="NEXT", page=2, first=card(11),
+                                     last=card(20), has_next=True, transactions=transactions)
+    yield transaction_browse_fixture("advance_empty", action="NEXT", page=3, last=card(25), has_next=True,
+                                     transactions=transactions)
+    yield transaction_browse_fixture("advance_empty_cursor", action="NEXT", page=3, has_next=True,
+                                     transactions=transactions)
+    yield transaction_browse_fixture("advance_missing_anchor_skips_successor", action="NEXT", page=1,
+                                     last=card(10), has_next=True, transactions=transactions[:9]+transactions[10:])
+    yield transaction_browse_fixture("advance_limit", action="NEXT", page=3, last=card(25),
+                                     transactions=transactions)
+    yield transaction_browse_fixture("page_number_wrap", action="NEXT", page=99_999_999, last=card(10),
+                                     has_next=True, transactions=transactions)
+    yield transaction_browse_fixture("previous_limit", action="PREVIOUS", page=1, first=card(1),
+                                     transactions=transactions)
+    yield transaction_browse_fixture("previous_lookahead", action="PREVIOUS", page=3, first=card(21),
+                                     last=card(25), transactions=transactions)
+    yield transaction_browse_fixture("previous_exact_ten", action="PREVIOUS", page=8, first=card(11),
+                                     last=card(25), transactions=transactions)
+    yield transaction_browse_fixture("previous_short_retains_page_and_first", action="PREVIOUS", page=3,
+                                     first=card(5), last=card(14), transactions=transactions)
+    yield transaction_browse_fixture("previous_empty", action="PREVIOUS", page=2, first=card(1),
+                                     transactions=transactions)
+    yield transaction_browse_fixture("alphanumeric_index_rows_and_wide_amount", transactions=[
+        add_previous(1, id="TXN0000000000001", amount=-97_654_321_098),
+        add_previous(4, id="TXN0000000000004", amount=97_654_321_098),
+    ])
+
+
+def generated_transaction_browse(rng, index):
+    rows = [add_previous(i, amount=rng.randint(-10**10, 10**10)) for i in range(1, rng.randint(2, 39))]
+    action = rng.choice(("SEARCH", "NEXT", "PREVIOUS"))
+    return transaction_browse_fixture(f"generated_{index:02d}", action=action,
+                                     reference=rng.choice(("", card(rng.randint(1, 45)), "non-numeric")),
+                                     first=rng.choice(rows)["id"], last=rng.choice(rows)["id"],
+                                     page=rng.randint(0, 5), has_next=rng.choice((False, True)), transactions=rows)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -558,6 +620,7 @@ def cases(program):
         "CBIMPORT": (import_edges, generated_import),
         "COBIL00C": (payment_edges, generated_payment),
         "COTRN02C": (transaction_add_edges, generated_transaction_add),
+        "COTRN00C": (transaction_browse_edges, generated_transaction_browse),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

@@ -1,0 +1,374 @@
+--- COTRN00C.cbl
++++ COTRN00C.cbl
+@@ -28,0 +29,5 @@
++       INPUT-OUTPUT SECTION.
++       FILE-CONTROL.
++           SELECT TRAN-INDEX ASSIGN TO TRANFILE
++               ORGANIZATION INDEXED ACCESS DYNAMIC
++               RECORD KEY INDEX-TRAN-ID FILE STATUS INDEX-STATUS.
+@@ -29,0 +35,5 @@
++       FILE SECTION.
++       FD TRAN-INDEX.
++       01 INDEX-TRAN.
++           05 INDEX-TRAN-ID PIC X(16).
++           05 FILLER PIC X(334).
+@@ -80,2 +90,8 @@
+-       COPY DFHAID.
+-       COPY DFHBMSCA.
++       01 INDEX-STATUS PIC XX.
++       01 ORACLE-ACTION PIC X(8).
++       01 ORACLE-AT-END PIC 9.
++       01 EIBAID PIC X.
++       01 DFHENTER PIC X VALUE 'E'.
++       01 DFHPF3 PIC X VALUE '3'.
++       01 DFHPF7 PIC X VALUE '7'.
++       01 DFHPF8 PIC X VALUE '8'.
+@@ -86,5 +101,0 @@
+-       LINKAGE SECTION.
+-       01  DFHCOMMAREA.
+-         05  LK-COMMAREA                           PIC X(01)
+-             OCCURS 1 TO 32767 TIMES DEPENDING ON EIBCALEN.
+-
+@@ -96,19 +107,21 @@
+-
+-           SET ERR-FLG-OFF TO TRUE
+-           SET TRANSACT-NOT-EOF TO TRUE
+-           SET NEXT-PAGE-NO TO TRUE
+-           SET SEND-ERASE-YES TO TRUE
+-
+-           MOVE SPACES TO WS-MESSAGE
+-                          ERRMSGO OF COTRN0AO
+-
+-           MOVE -1       TO TRNIDINL OF COTRN0AI
+-
+-           IF EIBCALEN = 0
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-               PERFORM RETURN-TO-PREV-SCREEN
+-           ELSE
+-               MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA
+-               IF NOT CDEMO-PGM-REENTER
+-                   SET CDEMO-PGM-REENTER    TO TRUE
+-                   MOVE LOW-VALUES          TO COTRN0AO
++           ACCEPT ORACLE-ACTION FROM ARGUMENT-VALUE
++           ACCEPT TRNIDINI OF COTRN0AI FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-USER-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CUST-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-ACCT-ID FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CARD-NUM FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT00-TRNID-FIRST FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT00-TRNID-LAST FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT00-PAGE-NUM FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT00-NEXT-PAGE-FLG FROM ARGUMENT-VALUE
++           ACCEPT CDEMO-CT00-TRN-SELECTED FROM ARGUMENT-VALUE
++           OPEN INPUT TRAN-INDEX
++           EVALUATE ORACLE-ACTION
++               WHEN 'PREVIOUS'
++                   MOVE DFHPF7 TO EIBAID
++                   PERFORM PROCESS-PF7-KEY
++               WHEN 'NEXT'
++                   MOVE DFHPF8 TO EIBAID
++                   PERFORM PROCESS-PF8-KEY
++               WHEN OTHER
++                   MOVE DFHENTER TO EIBAID
+@@ -116,20 +129,6 @@
+-                   PERFORM SEND-TRNLST-SCREEN
+-               ELSE
+-                   PERFORM RECEIVE-TRNLST-SCREEN
+-                   EVALUATE EIBAID
+-                       WHEN DFHENTER
+-                           PERFORM PROCESS-ENTER-KEY
+-                       WHEN DFHPF3
+-                           MOVE 'COMEN01C' TO CDEMO-TO-PROGRAM
+-                           PERFORM RETURN-TO-PREV-SCREEN
+-                       WHEN DFHPF7
+-                           PERFORM PROCESS-PF7-KEY
+-                       WHEN DFHPF8
+-                           PERFORM PROCESS-PF8-KEY
+-                       WHEN OTHER
+-                           MOVE 'Y'                       TO WS-ERR-FLG
+-                           MOVE -1       TO TRNIDINL OF COTRN0AI
+-                           MOVE CCDA-MSG-INVALID-KEY      TO WS-MESSAGE
+-                           PERFORM SEND-TRNLST-SCREEN
+-                   END-EVALUATE
+-               END-IF
++           END-EVALUATE
++           DISPLAY 'RESPONSE=' WS-MESSAGE
++           IF TRNID01I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID01I OF COTRN0AI
++                   TDATE01I OF COTRN0AI TDESC01I OF COTRN0AI
++                   TAMT001I OF COTRN0AI
+@@ -137,5 +136,53 @@
+-
+-           EXEC CICS RETURN
+-                     TRANSID (WS-TRANID)
+-                     COMMAREA (CARDDEMO-COMMAREA)
+-           END-EXEC.
++           IF TRNID02I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID02I OF COTRN0AI
++                   TDATE02I OF COTRN0AI TDESC02I OF COTRN0AI
++                   TAMT002I OF COTRN0AI
++           END-IF
++           IF TRNID03I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID03I OF COTRN0AI
++                   TDATE03I OF COTRN0AI TDESC03I OF COTRN0AI
++                   TAMT003I OF COTRN0AI
++           END-IF
++           IF TRNID04I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID04I OF COTRN0AI
++                   TDATE04I OF COTRN0AI TDESC04I OF COTRN0AI
++                   TAMT004I OF COTRN0AI
++           END-IF
++           IF TRNID05I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID05I OF COTRN0AI
++                   TDATE05I OF COTRN0AI TDESC05I OF COTRN0AI
++                   TAMT005I OF COTRN0AI
++           END-IF
++           IF TRNID06I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID06I OF COTRN0AI
++                   TDATE06I OF COTRN0AI TDESC06I OF COTRN0AI
++                   TAMT006I OF COTRN0AI
++           END-IF
++           IF TRNID07I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID07I OF COTRN0AI
++                   TDATE07I OF COTRN0AI TDESC07I OF COTRN0AI
++                   TAMT007I OF COTRN0AI
++           END-IF
++           IF TRNID08I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID08I OF COTRN0AI
++                   TDATE08I OF COTRN0AI TDESC08I OF COTRN0AI
++                   TAMT008I OF COTRN0AI
++           END-IF
++           IF TRNID09I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID09I OF COTRN0AI
++                   TDATE09I OF COTRN0AI TDESC09I OF COTRN0AI
++                   TAMT009I OF COTRN0AI
++           END-IF
++           IF TRNID10I OF COTRN0AI NOT = SPACES AND LOW-VALUES
++               DISPLAY 'ROW=' TRNID10I OF COTRN0AI
++                   TDATE10I OF COTRN0AI TDESC10I OF COTRN0AI
++                   TAMT010I OF COTRN0AI
++           END-IF
++           DISPLAY 'COMMAREA=' CDEMO-USER-ID CDEMO-CUST-ID
++                   CDEMO-ACCT-ID CDEMO-CARD-NUM
++                   CDEMO-CT00-TRNID-FIRST CDEMO-CT00-TRNID-LAST
++                   CDEMO-CT00-PAGE-NUM CDEMO-CT00-NEXT-PAGE-FLG
++                   CDEMO-CT00-TRN-SELECTED
++           CLOSE TRAN-INDEX
++           MOVE 0 TO RETURN-CODE
++           STOP RUN.
+@@ -148,57 +195,2 @@
+-           EVALUATE TRUE
+-               WHEN SEL0001I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0001I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID01I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0002I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0002I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID02I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0003I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0003I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID03I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0004I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0004I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID04I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0005I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0005I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID05I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0006I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0006I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID06I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0007I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0007I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID07I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0008I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0008I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID08I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0009I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0009I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID09I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN SEL0010I OF COTRN0AI NOT = SPACES AND LOW-VALUES
+-                   MOVE SEL0010I OF COTRN0AI TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE TRNID10I OF COTRN0AI TO CDEMO-CT00-TRN-SELECTED
+-               WHEN OTHER
+-                   MOVE SPACES   TO CDEMO-CT00-TRN-SEL-FLG
+-                   MOVE SPACES   TO CDEMO-CT00-TRN-SELECTED
+-           END-EVALUATE
+-           IF (CDEMO-CT00-TRN-SEL-FLG NOT = SPACES AND LOW-VALUES) AND
+-              (CDEMO-CT00-TRN-SELECTED NOT = SPACES AND LOW-VALUES)
+-               EVALUATE CDEMO-CT00-TRN-SEL-FLG
+-                   WHEN 'S'
+-                   WHEN 's'
+-                        MOVE 'COTRN01C'   TO CDEMO-TO-PROGRAM
+-                        MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+-                        MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+-                        MOVE 0        TO CDEMO-PGM-CONTEXT
+-                        EXEC CICS
+-                            XCTL PROGRAM(CDEMO-TO-PROGRAM)
+-                            COMMAREA(CARDDEMO-COMMAREA)
+-                        END-EXEC
+-                   WHEN OTHER
+-      *                SET TRANSACT-EOF TO TRUE
+-                       MOVE
+-                       'Invalid selection. Valid value is S' TO
+-                                       WS-MESSAGE
+-                       MOVE -1       TO TRNIDINL OF COTRN0AI
+-      *                PERFORM SEND-TRNLST-SCREEN
+-               END-EVALUATE
+-           END-IF
++           MOVE SPACES TO CDEMO-CT00-TRN-SEL-FLG
++                          CDEMO-CT00-TRN-SELECTED
+@@ -510,14 +501,0 @@
+-       RETURN-TO-PREV-SCREEN.
+-
+-           IF CDEMO-TO-PROGRAM = LOW-VALUES OR SPACES
+-               MOVE 'COSGN00C' TO CDEMO-TO-PROGRAM
+-           END-IF
+-           MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+-           MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+-           MOVE ZEROS        TO CDEMO-PGM-CONTEXT
+-           EXEC CICS
+-               XCTL PROGRAM(CDEMO-TO-PROGRAM)
+-               COMMAREA(CARDDEMO-COMMAREA)
+-           END-EXEC.
+-
+-
+@@ -528,22 +506 @@
+-
+-           PERFORM POPULATE-HEADER-INFO
+-
+-           MOVE WS-MESSAGE TO ERRMSGO OF COTRN0AO
+-
+-           IF SEND-ERASE-YES
+-               EXEC CICS SEND
+-                         MAP('COTRN0A')
+-                         MAPSET('COTRN00')
+-                         FROM(COTRN0AO)
+-                         ERASE
+-                         CURSOR
+-               END-EXEC
+-           ELSE
+-               EXEC CICS SEND
+-                         MAP('COTRN0A')
+-                         MAPSET('COTRN00')
+-                         FROM(COTRN0AO)
+-      *                  ERASE
+-                         CURSOR
+-               END-EXEC
+-           END-IF.
++           CONTINUE.
+@@ -554,10 +510,0 @@
+-       RECEIVE-TRNLST-SCREEN.
+-
+-           EXEC CICS RECEIVE
+-                     MAP('COTRN0A')
+-                     MAPSET('COTRN00')
+-                     INTO(COTRN0AI)
+-                     RESP(WS-RESP-CD)
+-                     RESP2(WS-REAS-CD)
+-           END-EXEC.
+-
+@@ -567,21 +513,0 @@
+-       POPULATE-HEADER-INFO.
+-
+-           MOVE FUNCTION CURRENT-DATE  TO WS-CURDATE-DATA
+-
+-           MOVE CCDA-TITLE01           TO TITLE01O OF COTRN0AO
+-           MOVE CCDA-TITLE02           TO TITLE02O OF COTRN0AO
+-           MOVE WS-TRANID              TO TRNNAMEO OF COTRN0AO
+-           MOVE WS-PGMNAME             TO PGMNAMEO OF COTRN0AO
+-
+-           MOVE WS-CURDATE-MONTH       TO WS-CURDATE-MM
+-           MOVE WS-CURDATE-DAY         TO WS-CURDATE-DD
+-           MOVE WS-CURDATE-YEAR(3:2)   TO WS-CURDATE-YY
+-
+-           MOVE WS-CURDATE-MM-DD-YY    TO CURDATEO OF COTRN0AO
+-
+-           MOVE WS-CURTIME-HOURS       TO WS-CURTIME-HH
+-           MOVE WS-CURTIME-MINUTE      TO WS-CURTIME-MM
+-           MOVE WS-CURTIME-SECOND      TO WS-CURTIME-SS
+-
+-           MOVE WS-CURTIME-HH-MM-SS    TO CURTIMEO OF COTRN0AO.
+-
+@@ -593,8 +519,17 @@
+-           EXEC CICS STARTBR
+-                DATASET   (WS-TRANSACT-FILE)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-      *         GTEQ
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC.
++           MOVE TRAN-ID TO INDEX-TRAN-ID
++           MOVE 0 TO ORACLE-AT-END
++           EVALUATE TRUE
++               WHEN TRAN-ID = HIGH-VALUES
++                   START TRAN-INDEX KEY IS LESS THAN INDEX-TRAN-ID
++                   MOVE 1 TO ORACLE-AT-END
++               WHEN ORACLE-ACTION = 'PREVIOUS'
++                   START TRAN-INDEX KEY IS NOT GREATER
++                         THAN INDEX-TRAN-ID
++               WHEN OTHER
++                   START TRAN-INDEX KEY IS NOT LESS THAN INDEX-TRAN-ID
++           END-EVALUATE
++           EVALUATE INDEX-STATUS
++               WHEN '00' MOVE 0 TO WS-RESP-CD
++               WHEN '23' MOVE 13 TO WS-RESP-CD
++               WHEN OTHER MOVE 12 TO WS-RESP-CD
++           END-EVALUATE.
+@@ -603 +538 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -605 +540 @@
+-               WHEN DFHRESP(NOTFND)
++               WHEN 13
+@@ -626,9 +561,6 @@
+-           EXEC CICS READNEXT
+-                DATASET   (WS-TRANSACT-FILE)
+-                INTO      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC.
++           IF ORACLE-AT-END = 1
++               MOVE 20 TO WS-RESP-CD
++           ELSE
++               READ TRAN-INDEX NEXT RECORD INTO TRAN-RECORD
++               PERFORM ORACLE-READ-RESPONSE
++           END-IF.
+@@ -637 +569 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -639 +571 @@
+-               WHEN DFHRESP(ENDFILE)
++               WHEN 20
+@@ -660,9 +592,2 @@
+-           EXEC CICS READPREV
+-                DATASET   (WS-TRANSACT-FILE)
+-                INTO      (TRAN-RECORD)
+-                LENGTH    (LENGTH OF TRAN-RECORD)
+-                RIDFLD    (TRAN-ID)
+-                KEYLENGTH (LENGTH OF TRAN-ID)
+-                RESP      (WS-RESP-CD)
+-                RESP2     (WS-REAS-CD)
+-           END-EXEC.
++           READ TRAN-INDEX PREVIOUS RECORD INTO TRAN-RECORD
++           PERFORM ORACLE-READ-RESPONSE.
+@@ -671 +596 @@
+-               WHEN DFHRESP(NORMAL)
++               WHEN 0
+@@ -673 +598 @@
+-               WHEN DFHRESP(ENDFILE)
++               WHEN 20
+@@ -694,3 +619,8 @@
+-           EXEC CICS ENDBR
+-                DATASET   (WS-TRANSACT-FILE)
+-           END-EXEC.
++           CONTINUE.
++       ORACLE-READ-RESPONSE.
++           EVALUATE INDEX-STATUS
++               WHEN '00' MOVE 0 TO WS-RESP-CD
++               WHEN '10' MOVE 20 TO WS-RESP-CD
++               WHEN OTHER MOVE 12 TO WS-RESP-CD
++           END-EVALUATE.
++

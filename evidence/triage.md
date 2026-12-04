@@ -16,3 +16,7 @@ Leadkit marked the five later DD open failures as harness limits. The byte evide
 ## CBSTM03A
 
 With a local descriptor, Leadkit classified `long_name` as a harness limit and proposed rollback emulation. The record diff shows a two-byte truncation difference in one text line, so the reviewed classification is an APP rendering defect. The legacy text name is limited to 75 bytes and the HTML name to 50. The APP now applies each field width and preserves the HTML two-space delimiter. The earlier empty-file oracle crash came from the CEE3ABD shim reading an absent argument. After fixing both, all 80 cases match.
+
+## COTRN00C
+
+The first run matched the returned rows and messages, with 12 COMMAREA differences. `leadkit triage COTRN00C` required a missing program descriptor and made no proposals. Review classified all 12 as **S++ bug fixed**. The COBOL response send does not return from the business paragraph. A nonnumeric search consequently resets the page counter and still attempts STARTBR. When STARTBR returns NOTFND during a forward browse with no prior input error, the program clears its next-page flag. The final matrix included invalid IDs with missing and empty indexes and matched in all 91 cases.
