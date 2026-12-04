@@ -1,0 +1,561 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBTRN02C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBTRN02C.cbl"
+  },
+  "purpose": "Decide one incoming card transaction in file order and prepare its exact signed movements in minor units.",
+  "inputs": [
+    {
+      "name": "PostingFacts",
+      "type_or_field": "Card and account lookup results, transaction amount, transaction date ordering, credit limit, current balance, signed cycle credit/debit, category balance."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "PostingPlan",
+      "type_or_field": "PostingOutcome and signed deltas for balance, cycle credit, cycle debit, and category balance. For a rejection populate all deltas with zero."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Card reference missing",
+      "then": "Set InvalidCard and finish before testing other facts."
+    },
+    {
+      "when": "Card reference found but account missing",
+      "then": "Set MissingAccount and finish."
+    },
+    {
+      "when": "Account present",
+      "then": "Compute exposure as cycleCredit minus signed cycleDebit plus amount. Apply signed remainder by 100000000000 cents for the temporary 11-digit destination."
+    },
+    {
+      "when": "Transaction date later than account expiration",
+      "then": "Set Expired, overriding the over-limit result. Equality passes."
+    },
+    {
+      "when": "Unexpired and exposure greater than credit limit",
+      "then": "Set OverLimit. Equality passes."
+    },
+    {
+      "when": "Otherwise",
+      "then": "Set Posted. Balance and category apply the signed amount. If amount is nonnegative, add it to cycle credit. If negative, add it to signed cycle debit."
+    },
+    {
+      "when": "Computing a movement",
+      "then": "Take the signed remainder of current value plus change at the destination modulus, then subtract the current value to return the delta. Use 1000000000000 cents for account fields and 100000000000 cents for category fields. Use signed percent remainder, with no absolute value."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Category lookup missing for an accepted transaction",
+      "outcome": "Treat its prior category balance as zero and insert the category under the account/type/category key."
+    },
+    {
+      "when": "All daily inputs processed",
+      "outcome": "Job return is 4 if at least one validation reject was written, else 0."
+    },
+    {
+      "when": "Duplicate transaction ID after accepted validation",
+      "outcome": "Category and account writes precede the rejected transaction-file write. The batch abends with those writes already performed."
+    }
+  ],
+  "errors": [
+    {
+      "code": "InvalidCard / 0100",
+      "when": "No cross-reference for the card."
+    },
+    {
+      "code": "MissingAccount / 0101",
+      "when": "Cross-reference points to no account."
+    },
+    {
+      "code": "OverLimit / 0102",
+      "when": "Exposure exceeds the credit limit without expiration."
+    },
+    {
+      "code": "Expired / 0103",
+      "when": "Transaction date is later than expiration."
+    }
+  ],
+  "quantum": [
+    {
+      "from": "Posting clearing leg",
+      "to": "Account balance",
+      "amount": "Balance delta with direction reversed for a negative delta",
+      "when": "Posted"
+    },
+    {
+      "from": "Cycle credit, cycle debit, and category tracking legs",
+      "to": "Corresponding account or category projection",
+      "amount": "The signed projection deltas",
+      "when": "Posted"
+    }
+  ],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Card cross-reference",
+      "key": "cardNumber",
+      "lock": "exclusive batch input",
+      "when": "each transaction"
+    },
+    {
+      "operation": "read",
+      "entity": "Account",
+      "key": "accountId",
+      "lock": "exclusive batch",
+      "when": "resolved card"
+    },
+    {
+      "operation": "update",
+      "entity": "Account",
+      "key": "accountId",
+      "lock": "exclusive batch",
+      "when": "after updating category on accepted posting"
+    },
+    {
+      "operation": "insert",
+      "entity": "Posted transaction",
+      "key": "transactionId",
+      "lock": "exclusive batch",
+      "when": "after account write"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "No validation failure mutates balances. Each successful transaction observes prior writes in the same batch.",
+    "All monetary deltas are integer cents. Cycle debit is signed and is subtracted when calculating exposure."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The file adapter supplies indexed lookups, the original date comparison, and the output record projection. Technical job logs remain outside the financial comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBTRN02C.cbl:194",
+        "roles": [
+          "validation",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-DALYTRAN-OPEN",
+          "0100-TRANFILE-OPEN",
+          "0200-XREFFILE-OPEN",
+          "0300-DALYREJS-OPEN",
+          "0400-ACCTFILE-OPEN",
+          "0500-TCATBALF-OPEN",
+          "1000-DALYTRAN-GET-NEXT",
+          "1500-VALIDATE-TRAN",
+          "2000-POST-TRANSACTION",
+          "2500-WRITE-REJECT-REC",
+          "9000-DALYTRAN-CLOSE",
+          "9100-TRANFILE-CLOSE",
+          "9200-XREFFILE-CLOSE",
+          "9300-DALYREJS-CLOSE",
+          "9400-ACCTFILE-CLOSE",
+          "9500-TCATBALF-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-DALYTRAN-OPEN",
+        "at": "CBTRN02C.cbl:236",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0100-TRANFILE-OPEN",
+        "at": "CBTRN02C.cbl:254",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0200-XREFFILE-OPEN",
+        "at": "CBTRN02C.cbl:273",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0300-DALYREJS-OPEN",
+        "at": "CBTRN02C.cbl:291",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0400-ACCTFILE-OPEN",
+        "at": "CBTRN02C.cbl:309",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0500-TCATBALF-OPEN",
+        "at": "CBTRN02C.cbl:327",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-DALYTRAN-GET-NEXT",
+        "at": "CBTRN02C.cbl:345",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-VALIDATE-TRAN",
+        "at": "CBTRN02C.cbl:370",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1500-A-LOOKUP-XREF",
+          "1500-B-LOOKUP-ACCT"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-A-LOOKUP-XREF",
+        "at": "CBTRN02C.cbl:380",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1500-B-LOOKUP-ACCT",
+        "at": "CBTRN02C.cbl:393",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-POST-TRANSACTION",
+        "at": "CBTRN02C.cbl:424",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2700-UPDATE-TCATBAL",
+          "2800-UPDATE-ACCOUNT-REC",
+          "2900-WRITE-TRANSACTION-FILE",
+          "Z-GET-DB2-FORMAT-TIMESTAMP"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2500-WRITE-REJECT-REC",
+        "at": "CBTRN02C.cbl:446",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2700-UPDATE-TCATBAL",
+        "at": "CBTRN02C.cbl:467",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2700-A-CREATE-TCATBAL-REC",
+          "2700-B-UPDATE-TCATBAL-REC",
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2700-A-CREATE-TCATBAL-REC",
+        "at": "CBTRN02C.cbl:503",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2700-B-UPDATE-TCATBAL-REC",
+        "at": "CBTRN02C.cbl:526",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2800-UPDATE-ACCOUNT-REC",
+        "at": "CBTRN02C.cbl:545",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2900-WRITE-TRANSACTION-FILE",
+        "at": "CBTRN02C.cbl:562",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-DALYTRAN-CLOSE",
+        "at": "CBTRN02C.cbl:582",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-TRANFILE-CLOSE",
+        "at": "CBTRN02C.cbl:600",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-XREFFILE-CLOSE",
+        "at": "CBTRN02C.cbl:619",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9300-DALYREJS-CLOSE",
+        "at": "CBTRN02C.cbl:637",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9400-ACCTFILE-CLOSE",
+        "at": "CBTRN02C.cbl:655",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-TCATBALF-CLOSE",
+        "at": "CBTRN02C.cbl:674",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "Z-GET-DB2-FORMAT-TIMESTAMP",
+        "at": "CBTRN02C.cbl:692",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBTRN02C.cbl:707",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "9910-DISPLAY-IO-STATUS",
+        "at": "CBTRN02C.cbl:714",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [
+      {
+        "code": "4",
+        "at": "CBTRN02C.cbl:230",
+        "guard_sites": [
+          "CBTRN02C.cbl:229"
+        ]
+      }
+    ],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBTRN02C.cbl:711"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decidePosting(PostingFacts, PostingPlan)"
+  }
+}

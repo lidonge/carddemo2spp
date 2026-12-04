@@ -1,0 +1,41 @@
+package demo.carddemo;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
+import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
+import com.servpp.service.runtime.GeneratedApplicationDeployment;
+import demo.carddemo.carddemo.model.CalculateCategoryInterestRequest;
+import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
+import demo.carddemo.carddemo.model.PostCardTransactionRequest;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+public final class ScenarioRunner {
+    private ScenarioRunner() {}
+
+    public static void main(String[] args) throws Exception {
+        var mapper = new ObjectMapper();
+        var datasource = new DriverManagerJdbcDataSource(
+                "org.h2.Driver", "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1", null, null);
+        var runtime = LocalGeneratedServiceRuntime.jsonSnapshots(datasource, mapper, ignored -> null);
+        GeneratedApplicationDeployment.install(runtime, "cardDemo");
+
+        try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            for (String line; (line = input.readLine()) != null; ) {
+                JsonNode envelope = mapper.readTree(line);
+                String scenario = envelope.required("scenario").asText();
+                JsonNode facts = envelope.required("request");
+                Object request = switch (scenario) {
+                    case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
+                    case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
+                    case "completeInterestGroup" -> mapper.treeToValue(facts, CompleteInterestGroupRequest.class);
+                    default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
+                };
+                runtime.executeGeneratedService("carddemo." + scenario, request);
+                System.out.println("@RESULT " + mapper.writeValueAsString(request));
+            }
+        }
+    }
+}

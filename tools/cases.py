@@ -1,0 +1,127 @@
+"""Deterministic synthetic CardDemo job inputs."""
+from random import Random
+
+SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104}
+GENERATED = 64
+
+
+def account_id(number):
+    return f"{number:011d}"
+
+
+def card(number):
+    return f"{number:016d}"
+
+
+def account(number=1, **values):
+    return dict({"id": account_id(number), "balance": 10_000, "limit": 40_000,
+                 "credit": 500, "debit": -200, "expires": "2030-01-01", "group": "GOLD",
+                 "active": "Y", "filler": "fixture"}, **values)
+
+
+def xref(number=1, account_number=None):
+    return {"card": card(number), "account": account_id(number if account_number is None else account_number),
+            "customer": number}
+
+
+def category(number=1, amount=12_345, kind="01", code="0005"):
+    return {"account": account_id(number), "type": kind, "category": code, "balance": amount}
+
+
+def rate(amount, group="GOLD", kind="01", code="0005"):
+    return {"group": group, "type": kind, "category": code, "rate": amount}
+
+
+def txn(number=1, amount=1_000, owner=1, date="2026-01-01", kind="01", code="0005"):
+    return {"id": f"txn{number:013d}", "type": kind, "category": code, "card": card(owner),
+            "amount": amount, "original": f"{date}-10.12.59.000000", "processed": "original fixture",
+            "source": "Synthetic", "description": "Public demo fixture", "merchant": 17,
+            "name": "Sample store", "city": "Sample city", "zip": "00000", "filler": "input filler"}
+
+
+def job(name, accounts=(), xrefs=(), categories=(), transactions=(), rates=()):
+    return name, dict(accounts=list(accounts), xrefs=list(xrefs), categories=list(categories),
+                      transactions=list(transactions), rates=list(rates))
+
+
+def posting_edges():
+    yield job("empty")
+    yield job("create_category", [account()], [xref()], transactions=[txn()])
+    yield job("update_category_and_signed_debit", [account()], [xref()], [category()],
+              [txn(amount=-1_537), txn(2, amount=2_200), txn(3, amount=0)])
+    yield job("lookup_rejections", [account()], [xref(2, 100)], transactions=[txn(), txn(2, owner=2)])
+    yield job("limit_and_expiry_equality", [account(limit=1700)], [xref()],
+              transactions=[txn(date="2030-01-01"), txn(2, amount=1)])
+    yield job("expiry_overrides_limit", [account(limit=1)], [xref()],
+              transactions=[txn(date="2030-01-02"), txn(2), txn(3, amount=-1_000, date="2030-01-02")])
+    yield job("previous_commit_changes_admission", [account(limit=1700)], [xref()],
+              transactions=[txn(), txn(2, amount=1), txn(3, amount=-350), txn(4, amount=1)])
+    yield job("duplicate_after_writes", [account()], [xref()], transactions=[txn(), txn(amount=300), txn(2)])
+    yield job("positive_display_overflow", [account(balance=999_999_999_980, credit=999_999_999_990, limit=999_999_999_999)],
+              [xref()], [category(amount=99_999_999_990)], [txn(amount=75)])
+    yield job("negative_display_overflow", [account(balance=-999_999_999_980, debit=-999_999_999_990, limit=999_999_999_999)],
+              [xref()], [category(amount=-99_999_999_990)], [txn(amount=-75)])
+    yield job("temporary_balance_width", [account(credit=100_000_000_001, debit=0, limit=4)], [xref()],
+              transactions=[txn(amount=3), txn(2, amount=1)])
+    yield job("two_cards_one_account", [account()], [xref(), xref(2, 1)], transactions=[txn(), txn(2, owner=2)])
+
+
+def interest_edges():
+    yield job("empty")
+    yield job("last_group_eof", [account()], [xref()], [category()], rates=[rate(1200)])
+    yield job("group_transition_only", [account(), account(2)], [xref(), xref(2)],
+              [category(2, 22_345), category(1, 12_345)], rates=[rate(1200)])
+    yield job("default_rate_same_key", [account(group="SILVER")], [xref()], [category()],
+              rates=[rate(1200, "DEFAULT"), rate(4200, "DEFAULT", code="0006")])
+    yield job("specific_zero_suppresses_default", [account(), account(2)], [xref(), xref(2)],
+              [category(), category(2, 22_345)], rates=[rate(0), rate(1200, "DEFAULT")])
+    yield job("nonzero_rate_zero_interest", [account()], [xref()], [category(amount=1)],
+              rates=[rate(1)])
+    yield job("negative_and_per_row_truncation", [account(), account(2)], [xref(), xref(2)],
+              [category(amount=199), category(amount=199, code="0006"), category(2, 250)],
+              rates=[rate(-1200), rate(-1200, code="0006")])
+    yield job("missing_account", [], [xref()], [category()], rates=[rate(1200)])
+    yield job("missing_xref_after_group_close", [account(), account(2)], [xref()],
+              [category(), category(2)], rates=[rate(1200)])
+    yield job("missing_default_after_earlier_write", [account()], [xref()],
+              [category(), category(code="0006")], rates=[rate(1200)])
+    yield job("monthly_and_total_display_overflow", [account(balance=999_999_999_995), account(2)],
+              [xref(), xref(2)], [category(amount=99_999_999_999), category(amount=99_999_999_999, code="0006"), category(2)],
+              rates=[rate(999_999), rate(999_999, code="0006")])
+    yield job("zero_cycles_with_negative_credit", [account(credit=-500, debit=200), account(2)], [xref(), xref(2)],
+              [category(), category(2)], rates=[rate(0)])
+
+
+def generated_posting(rng, idx):
+    accounts = [account(number, balance=rng.randrange(-200_000, 200_000), limit=rng.randrange(500, 60_000),
+                        credit=rng.randrange(0, 60_000), debit=-rng.randrange(0, 10_000),
+                        expires=rng.choice(["2026-01-01", "2030-01-01"])) for number in range(1, 4)]
+    xrefs = [xref(1), xref(2), xref(3), xref(4, 9)]
+    categories = [category(number, rng.randrange(-30_000, 70_000)) for number in range(1, 4) if rng.choice([True, False])]
+    transactions = [txn(idx * 100 + i, rng.randrange(-40_000, 40_000), rng.randrange(1, 6),
+                        rng.choice(["2025-12-31", "2026-01-01", "2026-01-02"]),
+                        code=rng.choice(["0005", "0006"])) for i in range(rng.randrange(4, 13))]
+    return job(f"generated_{idx:03d}", accounts, xrefs, categories, transactions)
+
+
+def generated_interest(rng, idx):
+    accounts = [account(number, balance=rng.randrange(-200_000, 200_000),
+                        credit=rng.randrange(0, 60_000), debit=-rng.randrange(0, 10_000),
+                        group=rng.choice(["GOLD", "SILVER"])) for number in range(1, 5)]
+    xrefs = [xref(n) for n in range(1, 5) if idx % 9 or n != 3]
+    rates = [rate(rng.choice([-1500, 0, 1525, 3200]), "DEFAULT", code=code) for code in ("0005", "0006")]
+    if idx % 7 == 0:
+        rates.pop()
+    rates.append(rate(rng.choice([-43, 0, 1999]), code="0005"))
+    categories = [category(number, rng.randrange(-4_000_000, 9_000_000), code=code)
+                  for number in range(1, 5) for code in ("0005", "0006") if rng.randrange(4)]
+    rng.shuffle(categories)
+    return job(f"generated_{idx:03d}", accounts, xrefs, categories, rates=rates)
+
+
+def cases(program):
+    edges, generate = (posting_edges, generated_posting) if program == "CBTRN02C" else (interest_edges, generated_interest)
+    yield from edges()
+    rng = Random(SEEDS[program])
+    for index in range(GENERATED):
+        yield generate(rng, index)

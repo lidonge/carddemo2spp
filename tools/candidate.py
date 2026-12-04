@@ -1,0 +1,163 @@
+"""Run the generated S++ scenarios and map their results to CardDemo file records."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
+
+DEFAULT_GROUP = "DEFAULT"
+INTEREST_TYPE = "01"
+INTEREST_CATEGORY = "0005"
+
+
+class Scenarios:
+    def __enter__(self):
+        java = Path(os.environ.get("JAVA_HOME", "/home/lidong/sppj/jdk/current")) / "bin/java"
+        classpath = (SCRATCH / "generated/classpath").read_text().strip()
+        self.process = subprocess.Popen(
+            [java, "-cp", classpath, "demo.carddemo.ScenarioRunner"], cwd=ROOT,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+        )
+        self.ordinal = 0
+        return self
+
+    def __exit__(self, exc_type, value, traceback):
+        self.process.stdin.close()
+        self.process.stdout.close()
+        result = self.process.wait(timeout=20)
+        if not exc_type and result:
+            raise RuntimeError(f"Generated S++ runner exited {result}")
+
+    def run(self, scenario, **request):
+        self.process.stdin.write(json.dumps({"scenario": scenario, "request": request}) + "\n")
+        self.process.stdin.flush()
+        for line in self.process.stdout:
+            if line.startswith("@RESULT "):
+                return json.loads(line[8:])
+        raise RuntimeError(f"Generated S++ scenario {scenario} produced no result")
+
+    def post(self, txn, account, xref, prior_category):
+        self.ordinal += 1
+        position = f"{txn['id']}/{self.ordinal}"
+        facts = {
+            "positionId": position,
+            "cardFound": xref is not None,
+            "accountFound": account is not None,
+            "amount": txn["amount"],
+            "expired": False if account is None else account["expires"] < txn["original"][:10],
+            "creditLimit": 0 if account is None else account["limit"],
+            **account_position(account),
+            "categoryBalance": prior_category,
+        }
+        legs = dict(positionId=position, clearing=0, creditTracking=0, debitTracking=0, categoryTracking=0)
+        result = self.run("postCardTransaction", postingFacts=facts, postingPlan={}, postingLegs=legs)
+        decision = result["postingPlan"]["outcome"]
+        if decision == "Posted":
+            for item, clearing in (("balance", "clearing"), ("cycleCredit", "creditTracking"),
+                                   ("cycleDebit", "debitTracking"), ("categoryBalance", "categoryTracking")):
+                assert result["postingFacts"][item] + result["postingLegs"][clearing] == facts[item]
+        return decision, result["postingFacts"]
+
+    def interest(self, account, xref, specific, default, balance, total):
+        facts = dict(accountFound=account is not None, cardFound=xref is not None,
+                     specificFound=specific is not None, defaultFound=default is not None,
+                     specificRate=0 if specific is None else specific["rate"],
+                     defaultRate=0 if default is None else default["rate"],
+                     categoryBalance=balance, groupTotal=total)
+        return self.run("calculateCategoryInterest", interestFacts=facts, interestPlan={})["interestPlan"]
+
+    def close_group(self, account, total):
+        self.ordinal += 1
+        key = f"{account['id']}/{self.ordinal}"
+        closing = dict(positionId=key, **account_position(account))
+        legs = dict(positionId=key, clearing=0, settledCredits=0, settledDebits=0)
+        result = self.run("completeInterestGroup", interestClose=closing,
+                          interestSettlement={"groupTotal": total}, interestLegs=legs)
+        for item, clearing in (("balance", "clearing"), ("cycleCredit", "settledCredits"), ("cycleDebit", "settledDebits")):
+            assert result["interestClose"][item] + result["interestLegs"][clearing] == closing[item]
+        save_account(account, result["interestClose"])
+
+
+def account_position(account):
+    return dict(balance=0, cycleCredit=0, cycleDebit=0) if account is None else {
+        "balance": account["balance"], "cycleCredit": account["credit"], "cycleDebit": account["debit"],
+    }
+
+
+def save_account(account, position):
+    account.update(balance=position["balance"], credit=position["cycleCredit"], debit=position["cycleDebit"])
+
+
+def category_key(row):
+    return row["account"], row["type"], row["category"]
+
+
+def posting(case, scenarios, accounts, categories):
+    cards = {row["card"]: row for row in case["xrefs"]}
+    posted, rejects = {}, []
+    abend = None
+    for txn in case["transactions"]:
+        xref = cards.get(txn["card"])
+        account = accounts.get(xref["account"]) if xref else None
+        key = (xref["account"], txn["type"], txn["category"]) if xref else None
+        prior = categories[key]["balance"] if key in categories else 0
+        decision, position = scenarios.post(txn, account, xref, prior)
+        if decision != "Posted":
+            code, text = REASONS[decision]
+            rejects.append(pack(REJECT, {"original": pack(TRAN, txn).decode(), "reason": code, "description": text}))
+            continue
+        if key not in categories:
+            categories[key] = dict(zip(("account", "type", "category"), key))
+        categories[key]["balance"] = position["categoryBalance"]
+        save_account(account, position)
+        if txn["id"] in posted:
+            abend = "Duplicate"
+            break
+        posted[txn["id"]] = dict(txn, processed=STAMP, filler="")
+    return dict(exit_code=99 if abend else (4 if rejects else 0), abend=abend,
+                transactions=b"".join(pack(TRAN, posted[key]) for key in sorted(posted)),
+                rejects=b"".join(rejects))
+
+
+def interest(case, scenarios, accounts, categories):
+    cards = {row["account"]: row for row in case["xrefs"]}
+    rates = {(row["group"], row["type"], row["category"]): row for row in case["rates"]}
+    transactions = []
+    current, abend, total = None, None, 0
+    for account_id, type_code, category in sorted(categories):
+        if account_id != current:
+            if current is not None:
+                scenarios.close_group(accounts[current], total)
+            current, total = account_id, 0
+        account = accounts.get(account_id)
+        specific = rates.get((account["group"], type_code, category)) if account else None
+        default = rates.get((DEFAULT_GROUP, type_code, category))
+        category_balance = categories[(account_id, type_code, category)]["balance"]
+        plan = scenarios.interest(account, cards.get(account_id), specific, default, category_balance, total)
+        outcome = plan["outcome"]
+        if outcome == "Emit":
+            # Legacy output presentation. The native scenario returns the semantic posting and amount.
+            ordinal = (len(transactions) + 1) % 1000000
+            transactions.append(pack(TRAN, {
+                "id": f"{JOB_DATE}{ordinal:06d}", "type": INTEREST_TYPE, "category": INTEREST_CATEGORY,
+                "source": "System", "description": f"Int. for a/c {account_id}", "amount": plan["interest"],
+                "card": cards[account_id]["card"], "original": STAMP, "processed": STAMP,
+            }))
+        elif outcome != "Skip":
+            abend = outcome
+            break
+        total = plan["groupTotal"]
+    # Legacy EOF closes the output but leaves the final account open.
+    return dict(exit_code=99 if abend else 0, abend=abend, transactions=b"".join(transactions))
+
+
+def candidate(program, case, scenarios):
+    accounts = {row["id"]: dict(row) for row in case["accounts"]}
+    categories = {category_key(row): dict(row) for row in case["categories"]}
+    run = posting if program == "CBTRN02C" else interest
+    outcome = run(case, scenarios, accounts, categories)
+    outcome["exit"] = outcome.pop("exit_code")
+    outcome["accounts"] = b"".join(pack(ACCOUNT, accounts[key]) for key in sorted(accounts))
+    outcome["categories"] = b"".join(pack(CATEGORY, categories[key]) for key in sorted(categories))
+    return outcome

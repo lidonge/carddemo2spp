@@ -1,0 +1,147 @@
+"""CardDemo pilot boundary: fixed DISPLAY records, job DDs, and JCL PARM."""
+import os
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRATCH = ROOT / ".pilot-scratch"
+BIN = SCRATCH / "oracle"
+CLOCK = "2026/01/20 03:04:05.00"
+STAMP = "2026-01-20-03.04.05.000000"
+JOB_DATE = "2022071800"
+
+# The AWS copybooks are authoritative for field order and record width.
+ACCOUNT = "id:11 active:1 balance:s12 limit:s12 cashLimit:s12 opened:10 expires:10 reissued:10 credit:s12 debit:s12 zip:10 group:10 filler:178"
+XREF = "card:16 customer:n9 account:11 filler:14"
+CATEGORY = "account:11 type:2 category:4 balance:s11 filler:22"
+RATE = "group:10 type:2 category:4 rate:s6 filler:28"
+TRAN = "id:16 type:2 category:4 source:10 description:100 amount:s11 merchant:n9 name:50 city:50 zip:10 card:16 original:26 processed:26 filler:20"
+REJECT = "original:350 reason:n4 description:76"
+REASONS = {
+    "InvalidCard": (100, "INVALID CARD NUMBER FOUND"),
+    "MissingAccount": (101, "ACCOUNT RECORD NOT FOUND"),
+    "OverLimit": (102, "OVERLIMIT TRANSACTION"),
+    "Expired": (103, "TRANSACTION RECEIVED AFTER ACCT EXPIRATION"),
+}
+ABENDS = {
+    "MissingAccount": "ERROR READING ACCOUNT FILE",
+    "MissingCard": "ERROR READING XREF FILE",
+    "MissingRate": "ERROR READING DEFAULT DISCLOSURE GROUP",
+    "Duplicate": "ERROR WRITING TO TRANSACTION FILE",
+}
+
+
+def fields(layout):
+    for field in layout.split():
+        name, shape = field.split(":")
+        kind = shape[0] if shape[0] in "ns" else "x"
+        yield name, kind, int(shape if kind == "x" else shape[1:])
+
+
+def pack(layout, record):
+    result = []
+    for name, kind, width in fields(layout):
+        value = record.get(name, "" if kind == "x" else 0)
+        if kind == "x":
+            field = str(value).ljust(width)
+        else:
+            field = f"{abs(value):0{width}d}"
+            if kind == "s" and value < 0:
+                # Native ASCII DISPLAY sign (GnuCOBOL -fsign=ASCII).
+                field = field[:-1] + chr(ord("p") + int(field[-1]))
+        if len(field) != width:
+            raise ValueError(f"{name} overflows width {width}: {value!r}")
+        result.append(field)
+    return "".join(result).encode("ascii")
+
+
+def unpack(layout, records):
+    length = sum(width for _, _, width in fields(layout))
+    if len(records) % length:
+        raise ValueError(f"partial {length}-byte record ({len(records)} bytes)")
+    result = []
+    for start in range(0, len(records), length):
+        offset = start
+        item = {}
+        for name, kind, width in fields(layout):
+            value = records[offset:offset + width].decode("ascii")
+            offset += width
+            if kind == "s" and value[-1] in "pqrstuvwxy":
+                item[name] = -int(value[:-1] + str(ord(value[-1]) - ord("p")))
+            elif kind != "x":
+                item[name] = int(value)
+            else:
+                item[name] = value.rstrip()
+        result.append(item)
+    return result
+
+
+def environment():
+    env = dict(os.environ, COB_LIBRARY_PATH=str(BIN), COB_CURRENT_DATE=CLOCK,
+               CARDEMO_JOB_DATE=JOB_DATE, TZ="UTC")
+    lib = SCRATCH / "cobol/usr/lib/x86_64-linux-gnu"
+    if lib.is_dir():
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, (str(lib), env.get("LD_LIBRARY_PATH"))))
+        env["COB_CONFIG_DIR"] = str(SCRATCH / "cobol/etc/gnucobol")
+    return env
+
+
+def oracle(program, case, work):
+    work.mkdir()
+    env = environment()
+
+    def index(mode, schema, dd, raw):
+        keyed = work / dd
+        env[f"DD_{dd}"] = str(keyed)
+        run = subprocess.run([BIN / f"indexed-{schema}", mode, raw, keyed],
+                             capture_output=True, env=env, cwd=work)
+        if run.returncode:
+            raise RuntimeError(run.stdout.decode() + run.stderr.decode())
+
+    def load(schema, dd, layout, rows):
+        raw = work / f"{dd}.input"
+        raw.write_bytes(b"".join(pack(layout, row) for row in rows))
+        index("load", schema, dd, raw)
+
+    def dump(schema, dd):
+        raw = work / f"{dd}.output"
+        index("dump", schema, dd, raw)
+        return raw.read_bytes()
+
+    def sequential(dd):
+        path = work / dd
+        env[f"DD_{dd}"] = str(path)
+        return path
+
+    load("account", "ACCTFILE", ACCOUNT, case["accounts"])
+    load("category", "TCATBALF", CATEGORY, case["categories"])
+    if program == "CBTRN02C":
+        load("xref-post", "XREFFILE", XREF, case["xrefs"])
+        sequential("DALYTRAN").write_bytes(b"".join(pack(TRAN, row) for row in case["transactions"]))
+        rejects = sequential("DALYREJS")
+        sequential("TRANFILE")
+        executable = "post"
+    else:
+        load("xref-interest", "XREFFILE", XREF, case["xrefs"])
+        load("group", "DISCGRP", RATE, case["rates"])
+        emitted = sequential("TRANSACT")
+        executable = "interest"
+
+    job = subprocess.run([BIN / executable], capture_output=True, env=env, cwd=work)
+    log = (job.stdout + job.stderr).decode("ascii", errors="replace")
+    (work / "job.log").write_text(log)
+    status = job.returncode
+    if status not in (0, 4, 99) or (status == 99 and "CEE3ABD=" not in log):
+        raise RuntimeError(f"{program}: unexpected oracle exit {status}\n{log}")
+    outcome = {
+        "exit": status,
+        "abend": next((key for key, message in ABENDS.items() if message in log), None),
+        "accounts": dump("account", "ACCTFILE"),
+        "categories": dump("category", "TCATBALF"),
+    }
+    if program == "CBTRN02C":
+        outcome["transactions"] = dump("posted", "TRANFILE")
+        outcome["rejects"] = rejects.read_bytes()
+    else:
+        outcome["transactions"] = emitted.read_bytes()
+    return outcome

@@ -1,0 +1,514 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBACT04C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBACT04C.cbl"
+  },
+  "purpose": "Resolve a disclosure rate for one ordered category row and calculate its monthly interest, preserving signed fixed-width behavior.",
+  "inputs": [
+    {
+      "name": "InterestFacts",
+      "type_or_field": "Account and cross-reference presence, exact and default disclosure lookup results, rate in hundredths of annual percent, category balance in cents, prior account group interest in cents."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "InterestPlan",
+      "type_or_field": "InterestOutcome, this row's interest amount and updated group total in cents."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Account absent",
+      "then": "Set MissingAccount and preserve the prior group total."
+    },
+    {
+      "when": "Account present with missing cross-reference",
+      "then": "Set MissingCard and preserve the prior group total."
+    },
+    {
+      "when": "Account and cross-reference found",
+      "then": "Use the specific rate when found, including when it equals zero. Otherwise use the DEFAULT group rate for the same type and category when found."
+    },
+    {
+      "when": "Neither rate key found",
+      "then": "Set MissingRate and preserve the prior group total."
+    },
+    {
+      "when": "Resolved rate is zero",
+      "then": "Set Skip and preserve the prior group total."
+    },
+    {
+      "when": "Resolved rate is nonzero",
+      "then": "Set Emit even when the monthly interest truncates to zero. Compute interest cents as categoryBalance times rate divided by RateDivisor (120000), using integer division toward zero. Use signed percent remainder by 100000000000 cents for the monthly field and again for the updated group total."
+    },
+    {
+      "when": "Any branch other than Emit",
+      "then": "Set row interest to zero."
+    },
+    {
+      "when": "Next account group begins",
+      "then": "Apply the previous group total to its account balance, wrap the receiving 12-digit field and reset both cycle fields to zero before loading the next account and cross-reference. Start the new group total at zero."
+    },
+    {
+      "when": "End of file",
+      "then": "Leave the final group account balance and its cycle fields unchanged, while keeping all emitted rows. An empty file changes no account."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Rate found only in DEFAULT",
+      "outcome": "Use the fallback for the identical transaction type and category."
+    },
+    {
+      "when": "Any nonzero resolved rate",
+      "outcome": "Emit a sequential interest transaction with the job run key followed by a six-digit incrementing suffix. Use semantic interest posting fields; the adapter supplies legacy output formatting."
+    }
+  ],
+  "errors": [
+    {
+      "code": "MissingAccount",
+      "when": "No account at the category account ID."
+    },
+    {
+      "code": "MissingCard",
+      "when": "No alternate cross-reference for the account."
+    },
+    {
+      "code": "MissingRate",
+      "when": "The exact and default disclosure records are both absent."
+    }
+  ],
+  "quantum": [
+    {
+      "from": "Interest clearing leg",
+      "to": "Previous account group balance",
+      "amount": "Signed total interest after receiving-field truncation",
+      "when": "On group transition"
+    },
+    {
+      "from": "Cycle credit and debit projection",
+      "to": "Cycle reset legs",
+      "amount": "The prior signed cycle amounts",
+      "when": "On group transition"
+    }
+  ],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Category balance",
+      "key": "accountId/typeCode/categoryCode",
+      "lock": "key ordered",
+      "when": "each category"
+    },
+    {
+      "operation": "read",
+      "entity": "Disclosure rates",
+      "key": "accountGroup/typeCode/categoryCode or DEFAULT/typeCode/categoryCode",
+      "lock": "exclusive batch input",
+      "when": "each category"
+    },
+    {
+      "operation": "insert",
+      "entity": "Interest transaction",
+      "key": "job run key and ordinal",
+      "lock": "sequential output",
+      "when": "rate is nonzero"
+    },
+    {
+      "operation": "update",
+      "entity": "Account",
+      "key": "previous accountId",
+      "lock": "exclusive batch",
+      "when": "only at next group"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Truncate each interest line before accumulating. A nonzero rate can post zero cents.",
+    "Missing-rate and missing-reference failures stop the batch after any preceding writes. Fee computation has no effect.",
+    "The absolute product of valid signed cents and hundredths-percent fits in a signed 64-bit integer."
+  ],
+  "differences": [
+    {
+      "kind": "source-defect",
+      "detail": "The source sets EOF inside the read branch and exits the loop without executing its alternate branch, leaving the final account unupdated."
+    },
+    {
+      "kind": "expected-difference",
+      "detail": "Date, sequence formatting, the legacy memo and file failures are handled by the batch boundary. Technical logs are outside the financial comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBACT04C.cbl:181",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-TCATBALF-OPEN",
+          "0100-XREFFILE-OPEN",
+          "0200-DISCGRP-OPEN",
+          "0300-ACCTFILE-OPEN",
+          "0400-TRANFILE-OPEN",
+          "1000-TCATBALF-GET-NEXT",
+          "1050-UPDATE-ACCOUNT",
+          "1100-GET-ACCT-DATA",
+          "1110-GET-XREF-DATA",
+          "1200-GET-INTEREST-RATE",
+          "1300-COMPUTE-INTEREST",
+          "1400-COMPUTE-FEES",
+          "9000-TCATBALF-CLOSE",
+          "9100-XREFFILE-CLOSE",
+          "9200-DISCGRP-CLOSE",
+          "9300-ACCTFILE-CLOSE",
+          "9400-TRANFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-TCATBALF-OPEN",
+        "at": "CBACT04C.cbl:234",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0100-XREFFILE-OPEN",
+        "at": "CBACT04C.cbl:252",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0200-DISCGRP-OPEN",
+        "at": "CBACT04C.cbl:270",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0300-ACCTFILE-OPEN",
+        "at": "CBACT04C.cbl:289",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0400-TRANFILE-OPEN",
+        "at": "CBACT04C.cbl:307",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-TCATBALF-GET-NEXT",
+        "at": "CBACT04C.cbl:325",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1050-UPDATE-ACCOUNT",
+        "at": "CBACT04C.cbl:350",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1100-GET-ACCT-DATA",
+        "at": "CBACT04C.cbl:372",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1110-GET-XREF-DATA",
+        "at": "CBACT04C.cbl:393",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-GET-INTEREST-RATE",
+        "at": "CBACT04C.cbl:415",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1200-A-GET-DEFAULT-INT-RATE",
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-A-GET-DEFAULT-INT-RATE",
+        "at": "CBACT04C.cbl:443",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1300-COMPUTE-INTEREST",
+        "at": "CBACT04C.cbl:462",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1300-B-WRITE-TX"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1300-B-WRITE-TX",
+        "at": "CBACT04C.cbl:473",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM",
+          "Z-GET-DB2-FORMAT-TIMESTAMP"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1400-COMPUTE-FEES",
+        "at": "CBACT04C.cbl:518",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-TCATBALF-CLOSE",
+        "at": "CBACT04C.cbl:522",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-XREFFILE-CLOSE",
+        "at": "CBACT04C.cbl:541",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-DISCGRP-CLOSE",
+        "at": "CBACT04C.cbl:559",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9300-ACCTFILE-CLOSE",
+        "at": "CBACT04C.cbl:577",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9400-TRANFILE-CLOSE",
+        "at": "CBACT04C.cbl:595",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "Z-GET-DB2-FORMAT-TIMESTAMP",
+        "at": "CBACT04C.cbl:613",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBACT04C.cbl:628",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "9910-DISPLAY-IO-STATUS",
+        "at": "CBACT04C.cbl:635",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT04C.cbl:632"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate assessInterest(InterestFacts, InterestPlan)"
+  }
+}

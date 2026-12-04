@@ -1,0 +1,50 @@
+# AWS CardDemo → S++ pilot
+
+## 迁移范围与来源
+
+试点覆盖 AWS CardDemo 的 **CBTRN02C** 日终交易过账和 **CBACT04C** 分类余额计息。过账覆盖卡号及账户查找、额度和到期校验、账户余额及周期借贷累计、分类余额和 rejects。计息覆盖主利率及 DEFAULT fallback、逐笔截断、利息流水、账户组切换和 EOF。S++ 场景执行金融规则及 quantum transfers。Python job adapter 负责键查找、定长文件、批次循环、文件错误映射和显示格式。APP/PHY 配置本地 H2 quantum journal，运行时 source transactions 由 Basic CLI 生成的 Java 执行。
+
+上游钉在 `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e`。保留了 Apache-2.0 [LICENSE](LICENSE) 及 Amazon [NOTICE](NOTICE)。检查了仓库中的许可文件、README 和 pilot 源文件/依赖的 copybook。未发现 pilot COBOL、copybooks 或 JCL 另有许可声明。Micro Focus 与 UniKix 的预编译 sample bundles、厂商运行时及可选 IMS/Db2/MQ 环境未用于 pilot 或训练。Oracle fixture 为合成数据。 [AWS CardDemo 固定版本](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e)
+
+清单按 Git 跟踪文件、扩展名大小写无关、物理行统计。共 44 个 COBOL 源文件、30,175 行，其中 25 个含有效 `EXEC CICS`，12 个是 core batch，7 个是其他非 CICS 组件。另有 62 个 copybooks、10,651 行，55 个 JCL、3,388 行，21 个 BMS、5,756 行。IDCAMS 扫描记录了 15 个不同的显式 cluster 名和 3 个 AIX 名。 [逐文件及 dataset 清单](evidence/inventory.md)
+
+## Oracle 与文件对照
+
+GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编译并执行两个固定版本 COBOL 源文件。编译器及依赖按用户权限解包。JCL 的 DD 映射为每例独立文件，`INTCALC` 的 10 字节 PARM 通过 COBOL driver 传入，`CEE3ABD` runtime shim 保留诊断并将 abend 映射为进程退出码 99。冻结时钟使交易时间戳也可逐字节比较。pilot 已跑通的两个程序均直接使用 GnuCOBOL oracle。
+
+| 文件 | 记录及索引 | 对应 copybook |
+| --- | --- | --- |
+| ACCTFILE | 300 字节，账户号 11 字节主键 | CVACT01Y |
+| XREFFILE | 50 字节，卡号 16 字节主键。计息另按偏移 25 的 11 字节账户号读取 | CVACT03Y |
+| TCATBALF | 50 字节，账户号 + 类型 + 分类组成 17 字节主键 | CVTRA01Y |
+| DISCGRP | 50 字节，组 + 类型 + 分类构成 16 字节主键 | CVTRA02Y |
+| DALYTRAN | 350 字节日交易，保持输入文件顺序 | CVTRA06Y |
+| TRANFILE / TRANSACT | 350 字节。过账输出按交易 ID 为主键，利息流水为顺序文件 | CVTRA05Y |
+| DALYREJS | 430 字节，350 字节原交易 + 80 字节拒绝原因 | CBTRN02C FD |
+
+扩展检查对全部 12 个 core batch 源执行 GnuCOBOL syntax-only。9 个通过，其中两个 pilot 还做了实际文件执行。CBEXPORT 和 CBIMPORT 在该工具链报 `EXPORT-SEQUENCE-NUM` 未定义，CBSTM03A 引入的 `CUSTREC.cpy` 报 PICTURE 和括号语法错误。这三项只记录语法检查结果。在线程序需 CICS runtime，batch 以外的工具和选件未建 oracle。本 pilot 的 XREF alternate key 复现 CBACT04C 文件声明的唯一性，JCL 声明 NONUNIQUE 的一对多账户未纳入计息验证。JCL `TRANFILE` 的下游 AIX 和 z/OS 作业系统的异常语义按试点边界留在外部。
+
+## 差分与代码量
+
+| Program | COBOL 行 | S++ 行 | 物理行差 | Generated + edge cases | 差异 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CBTRN02C | 731 | 102 | 629（86.0%） | 64 + 12 | 0 |
+| CBACT04C | 652 | 103 | 549（84.2%） | 64 + 12 | 0 |
+
+独立作业共 **152 例，0 差异**。差分比较定长文件完整字节、退出码与已覆盖的 abend 类别。每个 case 的输出记录数和 SHA-256 随报告保存。 [CBTRN02C 差分](evidence/CBTRN02C-difftest.json) · [CBACT04C 差分](evidence/CBACT04C-difftest.json)
+
+行数按文件物理行计，前侧为整个 COBOL 程序（含 FD、文件操作、诊断和注释），后侧为对应 S++ 文件（含角色、计算、quantum 和场景）。另外有 56 行共享 APP/PHY。Python indexed 文件维护、JCL driver、格式和测试代码属于运行适配，未计入 S++ 行数。这个比例仅描述列出的文件。
+
+1. **源缺陷，保留行为。** CBACT04C 在读取 EOF 时改写循环标记，随后退出循环。最终账户组流水已写出，余额及周期累计未结转。只有遇到下一组才结转前一组，oracle 覆盖空文件、单组、两组和中途 abend。
+2. **过账顺序，保留行为。** 同时超限和过期时取过期。重复交易 ID 的写失败发生在分类余额和账户更新之后，测试确认这两笔改动在 abend 时可见。保留该顺序；public demo 不声称批次回滚语义。
+3. **金额兼容。** 额度比较使用有符号 11 位临时字段和有符号 cycle debit。利息按分类逐笔截到分，非零利率产生流水，即使金额截为零。覆盖正负金额、字段溢出及周期清零。
+
+## Qwen 与交付记录
+
+两个 unit 均从 `cobol-ast` → `trace-skeleton` → `leadkit spec` 建卡。系统 Qwen 使用 `qwen3-coder-spp-c:latest` 从业务 SPEC 和 S++ skeleton 起草。草稿中的校验顺序和部分分支被采用，金额定宽规则、零利息流水与组累计由 lead 校正并差分。两份训练样本标记 `lead-corrected`。 [工具链、APP 和测试绑定记录](evidence/toolchain.md)
+
+历史差异中，重复交易诊断结论由 lead 改判为 harness limit。计息初次起跑中的 BDB status 21 是 fixture loader 模式问题。 [差分 triage 记录](evidence/triage.md)
+
+遗留文本由 job adapter 保留，包括四种拒绝原因、利息 memo `Int. for a/c <account>`、来源字段 `System`、日期和序号格式。S++ 中使用语义 Enum 和整数金额。CBTRN02C 和 CBACT04C 的 start/end、计数、文件错误及调试信息属于原 oracle 的日志输出，逐字节衡量覆盖账户、分类余额、交易和拒绝记录，并另外比较退出情况。
+
+[一页网站样稿](DEMO.md)供维护者审核。训练集与代码均为本地交付。

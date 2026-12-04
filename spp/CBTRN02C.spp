@@ -1,0 +1,102 @@
+domain carddemo;
+Enum PostingOutcome { Posted, InvalidCard, MissingAccount, OverLimit, Expired }
+Role PostingFacts {
+    business("Batch journal position reference") String positionId;
+    boolean cardFound;
+    boolean accountFound;
+    boolean expired;
+    long amount;
+    quantum long balance;
+    long creditLimit;
+    quantum long cycleCredit;
+    quantum long cycleDebit;
+    quantum long categoryBalance;
+}
+Contract PostingPlan {
+    PostingOutcome outcome;
+    long balanceDelta;
+    long creditDelta;
+    long debitDelta;
+    long categoryDelta;
+}
+const long DisplayBase = 1000000000;
+
+atomic calculate decidePosting(PostingFacts, PostingPlan) {
+    long accountModulus = DisplayBase * 1000;
+    long categoryModulus = DisplayBase * 100;
+    PostingPlan.balanceDelta = 0;
+    PostingPlan.creditDelta = 0;
+    PostingPlan.debitDelta = 0;
+    PostingPlan.categoryDelta = 0;
+    if (!PostingFacts.cardFound) {
+        PostingPlan.outcome = PostingOutcome.InvalidCard;
+    } else if (!PostingFacts.accountFound) {
+        PostingPlan.outcome = PostingOutcome.MissingAccount;
+    } else {
+        long exposure = (PostingFacts.cycleCredit - PostingFacts.cycleDebit + PostingFacts.amount) % categoryModulus;
+        if (PostingFacts.expired) {
+            PostingPlan.outcome = PostingOutcome.Expired;
+        } else if (exposure > PostingFacts.creditLimit) {
+            PostingPlan.outcome = PostingOutcome.OverLimit;
+        } else {
+            PostingPlan.outcome = PostingOutcome.Posted;
+            long amount = PostingFacts.amount;
+            PostingPlan.balanceDelta = (PostingFacts.balance + amount) % accountModulus - PostingFacts.balance;
+            PostingPlan.categoryDelta = (PostingFacts.categoryBalance + amount) % categoryModulus - PostingFacts.categoryBalance;
+            if (amount >= 0) {
+                PostingPlan.creditDelta = (PostingFacts.cycleCredit + amount) % accountModulus - PostingFacts.cycleCredit;
+            } else {
+                PostingPlan.debitDelta = (PostingFacts.cycleDebit + amount) % accountModulus - PostingFacts.cycleDebit;
+            }
+        }
+    }
+}
+
+Role PostingLegs {
+    business("Batch journal position reference") String positionId;
+    quantum long clearing;
+    quantum long creditTracking;
+    quantum long debitTracking;
+    quantum long categoryTracking;
+}
+
+quantum update postMovements(PostingFacts, PostingPlan, PostingLegs) {
+    if (PostingPlan.balanceDelta < 0) {
+        PostingFacts.balance -> PostingLegs.clearing : -PostingPlan.balanceDelta;
+    } else {
+        PostingLegs.clearing -> PostingFacts.balance : PostingPlan.balanceDelta;
+    }
+    if (PostingPlan.creditDelta < 0) {
+        PostingFacts.cycleCredit -> PostingLegs.creditTracking : -PostingPlan.creditDelta;
+    } else {
+        PostingLegs.creditTracking -> PostingFacts.cycleCredit : PostingPlan.creditDelta;
+    }
+    if (PostingPlan.debitDelta < 0) {
+        PostingFacts.cycleDebit -> PostingLegs.debitTracking : -PostingPlan.debitDelta;
+    } else {
+        PostingLegs.debitTracking -> PostingFacts.cycleDebit : PostingPlan.debitDelta;
+    }
+    if (PostingPlan.categoryDelta < 0) {
+        PostingFacts.categoryBalance -> PostingLegs.categoryTracking : -PostingPlan.categoryDelta;
+    } else {
+        PostingLegs.categoryTracking -> PostingFacts.categoryBalance : PostingPlan.categoryDelta;
+    }
+}
+
+Scenario serial postCardTransaction(PostingFacts, PostingPlan, PostingLegs) {
+    decidePosting;
+    if (PostingPlan.outcome == PostingOutcome.Posted) {
+        transaction {
+            postMovements bounds {
+                PostingFacts.balance: [null, null];
+                PostingFacts.cycleCredit: [null, null];
+                PostingFacts.cycleDebit: [null, null];
+                PostingFacts.categoryBalance: [null, null];
+                PostingLegs.clearing: [null, null];
+                PostingLegs.creditTracking: [null, null];
+                PostingLegs.debitTracking: [null, null];
+                PostingLegs.categoryTracking: [null, null];
+            };
+        }
+    }
+}

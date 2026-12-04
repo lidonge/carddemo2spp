@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+scratch="$PWD/.pilot-scratch"
+upstream="$scratch/upstream"
+version=59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e
+mkdir -p "$scratch/oracle"
+if [[ ! -e "$upstream" ]]; then
+    git clone https://github.com/aws-samples/aws-mainframe-modernization-carddemo "$upstream"
+    git -C "$upstream" config user.name Claude
+    git -C "$upstream" config user.email noreply@anthropic.com
+    git -C "$upstream" checkout --detach "$version"
+fi
+[[ $(git -C "$upstream" rev-parse HEAD) == "$version" ]]
+cmp LICENSE "$upstream/LICENSE"
+
+if ! command -v cobc >/dev/null; then
+    base="$scratch/cobol"
+    mkdir -p "$base"
+    if [[ ! -f "$base/usr/include/x86_64-linux-gnu/gmp.h" ]]; then
+        (
+            cd -- "$base"
+            apt-get download gnucobol3=3.1.2-5 libcob4=3.1.2-5 libcob4-dev=3.1.2-5 libgmp-dev
+            for package in gnucobol3_*.deb libcob4_*.deb libcob4-dev_*.deb libgmp-dev_*.deb; do
+                dpkg-deb -x "$package" .
+            done
+        )
+    fi
+    lib="$base/usr/lib/x86_64-linux-gnu"
+    export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export COB_CONFIG_DIR="$base/etc/gnucobol"
+    cobc=("$base/usr/bin/cobc" -A "-I$base/usr/include -I$base/usr/include/x86_64-linux-gnu" -L "$lib")
+else
+    cobc=(cobc)
+fi
+export TMPDIR="$scratch"
+dest="$scratch/oracle"
+"${cobc[@]}" -info > "$dest/compiler.txt"
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/post" "$upstream/app/cbl/CBTRN02C.cbl"
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -m -o "$dest/CBACT04C.so" "$upstream/app/cbl/CBACT04C.cbl"
+"${cobc[@]}" -std=ibm -free -x -o "$dest/interest" oracle/interest-job.cob
+"${cobc[@]}" -std=ibm -free -m -o "$dest/CEE3ABD.so" oracle/CEE3ABD.cob
+python3 tools/indexed.py "$dest"
+for source in "$dest"/indexed-*.cob; do
+    "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"
+done

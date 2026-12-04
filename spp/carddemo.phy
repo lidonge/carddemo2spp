@@ -1,0 +1,18 @@
+domain carddemo;
+
+phy {
+    backend localJob {
+        adapter localJdbc;
+        quantumStore jobMovements;
+        config datasourceUrl = "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1";
+        config driverClassName = "org.h2.Driver";
+    }
+    quantumStore jobMovements {
+        adapter jdbcQuantum;
+        config datasourceUrl = "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1";
+        config driverClassName = "org.h2.Driver";
+        config journalStore = "com.servpp.service.transaction.JdbcQuantumJournalStore";
+        config journalTable = "carddemo_movements";
+        config valueTable = "carddemo_positions";
+    }
+}
