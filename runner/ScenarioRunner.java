@@ -23,6 +23,7 @@ import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
+import demo.carddemo.carddemo.model.ViewCardAccountRequest;
 import demo.carddemo.carddemo.model.ViewCardTransactionRequest;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -66,6 +67,7 @@ public final class ScenarioRunner {
                     case "routeTransactionAdd" -> mapper.treeToValue(facts, RouteTransactionAddRequest.class);
                     case "browseCardTransactions" -> mapper.treeToValue(facts, BrowseCardTransactionsRequest.class);
                     case "viewCardTransaction" -> mapper.treeToValue(facts, ViewCardTransactionRequest.class);
+                    case "viewCardAccount" -> mapper.treeToValue(facts, ViewCardAccountRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);

@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from account_extract import extract_accounts
+from account_view import account_view_job
 from billing import bill_job
 from daily_report import daily_report
 from daily_verification import verify_daily
@@ -174,6 +175,9 @@ def candidate(program, case, scenarios):
         return verify_daily(case, scenarios)
     if program == "CBTRN03C":
         return daily_report(case, scenarios)
+    if program == "COACTVWC":
+        return account_view_job(case, scenarios)
+
     if program == "COTRN00C":
         return transaction_browse_job(case, scenarios)
 

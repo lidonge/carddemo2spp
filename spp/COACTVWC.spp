@@ -1,0 +1,62 @@
+domain carddemo;
+
+Enum AccountViewLookup { Found, Missing, Failed }
+Enum AccountViewOutcome {
+    Found, MissingAccountId, InvalidAccountId, MissingCrossReference, CrossReferenceError,
+    MissingAccount, AccountReadError, MissingCustomer, CustomerReadError
+}
+
+Role AccountViewFacts {
+    boolean supplied;
+    boolean numeric;
+    boolean nonzero;
+    AccountViewLookup crossReference;
+    AccountViewLookup account;
+    AccountViewLookup customer;
+}
+
+Contract AccountViewPlan {
+    AccountViewOutcome outcome;
+    business("Clear the selected account reference on invalid input") boolean clearAccountId;
+    boolean useCrossReferenceIdentity;
+    boolean includeAccount;
+    boolean includeCustomer;
+}
+
+atomic calculate assessAccountView(AccountViewFacts, AccountViewPlan) {
+    AccountViewPlan.clearAccountId = false;
+    AccountViewPlan.useCrossReferenceIdentity = false;
+    AccountViewPlan.includeAccount = false;
+    AccountViewPlan.includeCustomer = false;
+    if (!AccountViewFacts.supplied) {
+        AccountViewPlan.outcome = AccountViewOutcome.MissingAccountId;
+        AccountViewPlan.clearAccountId = true;
+    } else if (!AccountViewFacts.numeric || !AccountViewFacts.nonzero) {
+        AccountViewPlan.outcome = AccountViewOutcome.InvalidAccountId;
+        AccountViewPlan.clearAccountId = true;
+    } else if (AccountViewFacts.crossReference == AccountViewLookup.Missing) {
+        AccountViewPlan.outcome = AccountViewOutcome.MissingCrossReference;
+    } else if (AccountViewFacts.crossReference == AccountViewLookup.Failed) {
+        AccountViewPlan.outcome = AccountViewOutcome.CrossReferenceError;
+    } else {
+        AccountViewPlan.useCrossReferenceIdentity = true;
+        AccountViewPlan.includeCustomer = AccountViewFacts.customer == AccountViewLookup.Found;
+        AccountViewPlan.includeAccount = AccountViewFacts.account == AccountViewLookup.Found
+            || AccountViewPlan.includeCustomer;
+        if (AccountViewFacts.customer == AccountViewLookup.Failed) {
+            AccountViewPlan.outcome = AccountViewOutcome.CustomerReadError;
+        } else if (AccountViewFacts.account == AccountViewLookup.Failed) {
+            AccountViewPlan.outcome = AccountViewOutcome.AccountReadError;
+        } else if (AccountViewFacts.account == AccountViewLookup.Missing) {
+            AccountViewPlan.outcome = AccountViewOutcome.MissingAccount;
+        } else if (AccountViewFacts.customer == AccountViewLookup.Missing) {
+            AccountViewPlan.outcome = AccountViewOutcome.MissingCustomer;
+        } else {
+            AccountViewPlan.outcome = AccountViewOutcome.Found;
+        }
+    }
+}
+
+readonly Scenario serial viewCardAccount(AccountViewFacts, AccountViewPlan) {
+    assessAccountView;
+}

@@ -1,6 +1,6 @@
 # CardDemo to S++
 
-这是 AWS CardDemo batch jobs 的本地迁移与逐字节差分项目。原始版本、许可、文件映射、行数与实测差分见 [REPORT.md](REPORT.md)。网站文案草稿见 [DEMO.md](DEMO.md)。
+这是 AWS CardDemo core batch 与 CICS 业务流程的本地迁移与逐字节差分项目。原始版本、许可、文件映射、行数与实测差分见 [REPORT.md](REPORT.md)。网站文案草稿见 [DEMO.md](DEMO.md)。
 
 ## Reproduce
 
@@ -14,7 +14,7 @@ export BASIC_CLI_JAR=/path/to/spp-basic-cli.jar
 tools/setup-oracle.sh
 ~/sppj/heavy.sh -- tools/build-spp.sh
 mkdir -p .pilot-scratch/results
-for program in CBTRN02C CBACT04C CBACT01C CBACT02C CBACT03C CBCUS01C CBTRN01C CBTRN03C CBSTM03A CBSTM03B CBEXPORT CBIMPORT COBIL00C COTRN02C COTRN00C COTRN01C; do
+for program in CBTRN02C CBACT04C CBACT01C CBACT02C CBACT03C CBCUS01C CBTRN01C CBTRN03C CBSTM03A CBSTM03B CBEXPORT CBIMPORT COBIL00C COTRN02C COTRN00C COTRN01C COACTVWC; do
     ~/sppj/heavy.sh -- python3 tools/difftest.py "$program" ".pilot-scratch/results/$program.json" || exit
 done
 python3 tools/inventory.py .pilot-scratch/upstream

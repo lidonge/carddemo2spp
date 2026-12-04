@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COACTVWC/2200-EDIT-MAP-INPUTS",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COACTVWC.cbl"
+  },
+  "purpose": "Validate a nonzero account identifier and return account and customer information from the account cross-reference.",
+  "inputs": [
+    {
+      "name": "AccountViewFacts",
+      "type_or_field": "Presence, 11-digit numeric shape and nonzero value; account cross-reference, account master and customer master lookup statuses."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "AccountViewPlan",
+      "type_or_field": "Semantic message, response data visibility, and COMMAREA identity updates."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Blank identifier or wildcard",
+      "then": "Return MissingAccountId, clear the COMMAREA account and preserve the customer and card."
+    },
+    {
+      "when": "Identifier not numeric or zero",
+      "then": "Return InvalidAccountId, clear the COMMAREA account and preserve the customer and card."
+    },
+    {
+      "when": "Valid identifier",
+      "then": "Set the COMMAREA account. Query the alternate XREF account index first."
+    },
+    {
+      "when": "Cross-reference missing or unavailable",
+      "then": "Stop. Return MissingCrossReference or CrossReferenceError."
+    },
+    {
+      "when": "Cross-reference found",
+      "then": "Assign its customer and card identifiers in COMMAREA. Read the account and then the customer master even when the account read returns missing or failure."
+    },
+    {
+      "when": "Customer read returns unavailable",
+      "then": "The customer I/O error replaces an earlier account error."
+    },
+    {
+      "when": "Customer is missing and there is an earlier account error",
+      "then": "Preserve the account error. Otherwise return MissingCustomer."
+    },
+    {
+      "when": "Customer is found",
+      "then": "Include customer details. Return account details if the account lookup succeeds, or initialized account details if only the customer lookup succeeds."
+    },
+    {
+      "when": "Account found and customer absent",
+      "then": "Include the account details and omit customer details."
+    },
+    {
+      "when": "Both master reads succeed",
+      "then": "Return Found with both account and customer details."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "File reads do not alter indexed rows.",
+    "The APP owns display strings, edited decimal fields, and identifier formatting. Synthetic fixture records are public demo inputs."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Use an indexed substitution and direct action boundary. The source terminal flow is outside the comparison. Unique XREF alternate-key fixtures stand in for the legacy path."
+    }
+  ],
+  "evidence": {
+    "entry": "2200-EDIT-MAP-INPUTS",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COACTVWC.cbl:262",
+        "roles": [],
+        "performs": [
+          "1000-SEND-MAP",
+          "2000-PROCESS-INPUTS",
+          "9000-READ-ACCT",
+          "SEND-PLAIN-TEXT",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COACTVWC.cbl:394",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-MAIN-EXIT",
+        "at": "COACTVWC.cbl:408",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-UNUSED-DUPLICATE-EXIT",
+        "at": "COACTVWC.cbl:411",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-SEND-MAP",
+        "at": "COACTVWC.cbl:416",
+        "roles": [],
+        "performs": [
+          "1100-SCREEN-INIT",
+          "1200-SETUP-SCREEN-VARS",
+          "1300-SETUP-SCREEN-ATTRS",
+          "1400-SEND-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-SEND-MAP-EXIT",
+        "at": "COACTVWC.cbl:427",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-SCREEN-INIT",
+        "at": "COACTVWC.cbl:431",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-SCREEN-INIT-EXIT",
+        "at": "COACTVWC.cbl:457",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-SETUP-SCREEN-VARS",
+        "at": "COACTVWC.cbl:460",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-SETUP-SCREEN-VARS-EXIT",
+        "at": "COACTVWC.cbl:537",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1300-SETUP-SCREEN-ATTRS",
+        "at": "COACTVWC.cbl:541",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1300-SETUP-SCREEN-ATTRS-EXIT",
+        "at": "COACTVWC.cbl:574",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1400-SEND-SCREEN",
+        "at": "COACTVWC.cbl:577",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1400-SEND-SCREEN-EXIT",
+        "at": "COACTVWC.cbl:592",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-PROCESS-INPUTS",
+        "at": "COACTVWC.cbl:596",
+        "roles": [],
+        "performs": [
+          "2100-RECEIVE-MAP",
+          "2200-EDIT-MAP-INPUTS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-PROCESS-INPUTS-EXIT",
+        "at": "COACTVWC.cbl:607",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-RECEIVE-MAP",
+        "at": "COACTVWC.cbl:610",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-RECEIVE-MAP-EXIT",
+        "at": "COACTVWC.cbl:619",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2200-EDIT-MAP-INPUTS",
+        "at": "COACTVWC.cbl:622",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2210-EDIT-ACCOUNT"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2200-EDIT-MAP-INPUTS-EXIT",
+        "at": "COACTVWC.cbl:645",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2210-EDIT-ACCOUNT",
+        "at": "COACTVWC.cbl:649",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2210-EDIT-ACCOUNT-EXIT",
+        "at": "COACTVWC.cbl:683",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-ACCT",
+        "at": "COACTVWC.cbl:687",
+        "roles": [],
+        "performs": [
+          "9200-GETCARDXREF-BYACCT",
+          "9300-GETACCTDATA-BYACCT",
+          "9400-GETCUSTDATA-BYCUST"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-ACCT-EXIT",
+        "at": "COACTVWC.cbl:720",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9200-GETCARDXREF-BYACCT",
+        "at": "COACTVWC.cbl:723",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9200-GETCARDXREF-BYACCT-EXIT",
+        "at": "COACTVWC.cbl:771",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-GETACCTDATA-BYACCT",
+        "at": "COACTVWC.cbl:774",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-GETACCTDATA-BYACCT-EXIT",
+        "at": "COACTVWC.cbl:821",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9400-GETCUSTDATA-BYCUST",
+        "at": "COACTVWC.cbl:825",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9400-GETCUSTDATA-BYCUST-EXIT",
+        "at": "COACTVWC.cbl:870",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-PLAIN-TEXT",
+        "at": "COACTVWC.cbl:877",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-PLAIN-TEXT-EXIT",
+        "at": "COACTVWC.cbl:888",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-LONG-TEXT",
+        "at": "COACTVWC.cbl:896",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-LONG-TEXT-EXIT",
+        "at": "COACTVWC.cbl:907",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY",
+        "at": "CSSTRPFY.cpy:17",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "YYYY-STORE-PFKEY-EXIT",
+        "at": "CSSTRPFY.cpy:80",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ABEND-ROUTINE",
+        "at": "COACTVWC.cbl:916",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149}
 GENERATED = 64
 
 
@@ -638,6 +638,55 @@ def generated_transaction_view(rng, index):
                                     selected=card(rng.randint(1, 8)), transactions=rows)
 
 
+def account_view_fixture(name, *, reference=1, accounts=None, xrefs=None, customers=None, missing_files=()):
+    return name, dict(account=account_id(reference) if isinstance(reference, int) else reference,
+                      accounts=[account()] if accounts is None else accounts,
+                      xrefs=[xref()] if xrefs is None else xrefs,
+                      customers=[statement_customer()] if customers is None else customers,
+                      missing_files=list(missing_files),
+                      session=["DEMOUSER", "000000008", account_id(8), card(8)])
+
+
+def account_view_edges():
+    yield account_view_fixture("blank", reference="")
+    yield account_view_fixture("wildcard", reference="*")
+    yield account_view_fixture("nonnumeric", reference="ABCDEFGHIJK")
+    yield account_view_fixture("short_numeric", reference="1")
+    yield account_view_fixture("zero", reference=0)
+    yield account_view_fixture("found")
+    yield account_view_fixture("no_cross_reference", reference=2)
+    yield account_view_fixture("missing_cross_reference_file", missing_files=["XREFFILE"])
+    yield account_view_fixture("missing_master_defaults_account", accounts=[])
+    yield account_view_fixture("missing_customer_keeps_account", customers=[])
+    yield account_view_fixture("missing_both_masters", accounts=[], customers=[])
+    yield account_view_fixture("account_file_unavailable", missing_files=["ACCTFILE"])
+    yield account_view_fixture("customer_file_unavailable", missing_files=["CUSTFILE"])
+    yield account_view_fixture("customer_io_error_overrides_missing_account", accounts=[], missing_files=["CUSTFILE"])
+    yield account_view_fixture("customer_miss_retains_account_io_error", customers=[], missing_files=["ACCTFILE"])
+    yield account_view_fixture("later_customer_io_error_overrides_account_io_error", missing_files=["ACCTFILE","CUSTFILE"])
+    yield account_view_fixture("cross_reference_has_distinct_card_number", xrefs=[xref(9, 1)],
+                               customers=[statement_customer(9)])
+    yield account_view_fixture("complete_response_widths",
+                               accounts=[account(balance=-123456789012, limit=234567890123, cashLimit=99999999999,
+                                                 credit=100000000000, debit=-100000000000, opened="2001-01-03",
+                                                 reissued="2024-05-06", active="N")],
+                               customers=[statement_customer(ssn=123456789, fico=911, birthDate="1980-01-01",
+                                                             phone1="123456789012345", phone2="987654321098765",
+                                                             zip="1234567890", eftAccount="0000000001", primary="Y",
+                                                             governmentId="PUBLIC-FIXTURE")])
+
+
+def generated_account_view(rng, index):
+    accounts = [account(i, balance=rng.randint(-10**12+1,10**12-1), cashLimit=rng.randrange(10**12),
+                        credit=rng.randrange(10**12), debit=-rng.randrange(10**12))
+                for i in range(1, 5) if rng.choice((False, True, True))]
+    customers = [statement_customer(i*2, ssn=rng.randrange(10**9), fico=rng.randrange(10**3))
+                 for i in range(1, 5) if rng.choice((False, True, True))]
+    xrefs = [xref(i*2, i) for i in range(1, 5) if rng.choice((False, True, True))]
+    return account_view_fixture(f"generated_{index:02d}", reference=rng.choice((0,1,2,2,3,4,5,"?","")),
+                                accounts=accounts, customers=customers, xrefs=xrefs)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -656,6 +705,7 @@ def cases(program):
         "COTRN02C": (transaction_add_edges, generated_transaction_add),
         "COTRN00C": (transaction_browse_edges, generated_transaction_browse),
         "COTRN01C": (transaction_view_edges, generated_transaction_view),
+        "COACTVWC": (account_view_edges, generated_account_view),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

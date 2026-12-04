@@ -69,6 +69,11 @@ for program in COTRN00C COTRN01C; do
     patch --batch --forward --silent --output "$source" "$upstream/app/cbl/$program.cbl" "oracle/patches/$program-query-entry.patch"
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/$program-fallback" "$source"
 done
+normalized="$dest/patched/COACTVWC-normalized.cbl"
+source="$dest/patched/COACTVWC.cbl"
+sed 's/[[:space:]]\+$//' "$upstream/app/cbl/COACTVWC.cbl" > "$normalized"
+patch --batch --forward --silent --output "$source" "$normalized" oracle/patches/COACTVWC-account-query.patch
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COACTVWC-fallback" "$source"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

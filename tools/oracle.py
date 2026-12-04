@@ -215,6 +215,25 @@ def oracle(program, case, work):
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
 
+    if program == "COACTVWC":
+        from account_view import FILES
+
+        missing_files = case.get("missing_files", ())
+        for dd, schema, layout, name, _ in FILES:
+            if dd in missing_files:
+                sequential(dd)
+            else:
+                load(schema, dd, layout, case[name])
+        job = subprocess.run([BIN / "COACTVWC-fallback", case["account"], *case["session"]],
+                             capture_output=True, env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        lines = job.stdout.split(b"\n")
+        response = b"".join(line.split(b"=", 1)[1] for line in lines
+                            if line.startswith((b"RESPONSE=", b"ACCOUNT=", b"CUSTOMER=")))
+        commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
+        after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
+        return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
+
     if program in ("COTRN00C", "COTRN01C"):
         from transaction_browse import browse_arguments
         from transaction_view import view_arguments

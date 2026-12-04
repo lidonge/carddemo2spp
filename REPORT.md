@@ -107,7 +107,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COTRN02C | 783 | 206 | 112 | 0 | 交易 ID 回绕到 0，保留重复写入时的草稿和上一条流水的 filler | 采用字段检查顺序及写入结果分流，lead 修正确认、序号、查找顺序和语法 |
 | COACCT01 | 620 | — | — | — | — | — |
 | COACTUPC | 4236 | — | — | — | — | — |
-| COACTVWC | 941 | — | — | — | — | — |
+| COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
 | COADM01C | 288 | — | — | — | — | — |
 | COCRDLIC | 1459 | — | — | — | — | — |
 | COCRDSLC | 887 | — | — | — | — | — |
@@ -139,4 +139,8 @@ COTRN00C 的 91 例比较业务列表字段、分页 COMMAREA 和完整只读交
 
 COTRN01C 的 76 例比较交易详情、消息、COMMAREA 和查询后的全部交易行。S++ 通过 APP 生成的 repository 查询 H2 交易表。测试装载和读取快照的 Java 代码有 61 行，legacy 编解码有 39 行，均单列为 scaffolding。APP review 有 2 个 holes（主键和查询），均拒绝无变更提案。Basic CLI 拒绝自动生成的 repository 语法，最终采用已验证的 APP 参数绑定和 100 字符描述列。 `leadkit tests` 缺少该程序的 descriptor。 [COTRN01C SPEC](specs/COTRN01C.json) · [差分明细](evidence/COTRN01C-difftest.json) · [APP repository](spp/transaction-journal.app)
 
-累计完成 12 项 core batch 与 4 项 CICS，1,231 例、0 diffs。新增前的 1,064 例已完整重跑，报告与各基线逐字节相同。下一项是 **COACTVWC**，随后是 COACTUPC。
+COACTVWC 的 82 例比较账户和客户明细、消息、COMMAREA，以及 3 个只读数据集的完整行。GnuCOBOL fallback 保留原程序的 lookup 和金额编辑。金额格式、SSN 标点、定长消息和字段宽度由 APP locale 与 78 行迁移 codec 处理。APP review 有 0 个 holes，部署采用编译并执行验证的 shared testing resource。 `leadkit tests` 缺少该程序的 descriptor。 [COACTVWC SPEC](specs/COACTVWC.json) · [差分明细](evidence/COACTVWC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
+
+累计完成 12 项 core batch 与 5 项 CICS，1,313 例、0 diffs。Round 3 完成 4 个程序，已按程序提交并写入经差分验证的 `lead-corrected` 训练样本。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+
+后续有 20 项 CICS。下一项是 **COACTUPC**，随后处理卡片列表、详情和更新。COACTUPC 已有独立 cb2j 失败记录，后续按本轮规则先复核该证据，再接 indexed fallback。
