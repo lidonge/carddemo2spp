@@ -58,11 +58,11 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | CBACT03C | 178 | 25（共用） | 67 | 0 | 两次 DISPLAY 保留，覆盖同账户多张卡 | 采用双次输出和终止条件，lead 修正参与者和终止分支 |
 | CBCUS01C | 178 | 25（共用） | 67 | 0 | 两次 DISPLAY 保留，覆盖字段填充 | 采用成功状态和终止条件，lead 合并到共用 scenario |
 | CBTRN01C | 494 | 29 | 74 | 0 | EOF 仍执行一次查找，保留 | 采用 EOF 抑制输出及查找顺序，lead 修正参与者与控制流 |
-| CBTRN03C | — | — | — | — | 待转换 | — |
-| CBSTM03A | — | — | — | — | GnuCOBOL 扩展 tab 后截断 copybook | — |
-| CBSTM03B | — | — | — | — | 待转换 | — |
-| CBEXPORT | — | — | — | — | 索引键需要在 FD 中声明 | — |
-| CBIMPORT | — | — | — | — | 索引键需要在 FD 中声明 | — |
+| CBTRN03C | 649 | — | — | — | 待转换 | — |
+| CBSTM03A | 924 | — | — | — | GnuCOBOL 扩展 tab 后截断 copybook | — |
+| CBSTM03B | 230 | — | — | — | 待转换 | — |
+| CBEXPORT | 582 | — | — | — | 索引键需要在 FD 中声明 | — |
+| CBIMPORT | 487 | — | — | — | 索引键需要在 FD 中声明 | — |
 
 CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、110 字节 ARRYFILE、12/39 字节 VBRCFILE payload、原生 GnuCOBOL 变长 framing、退出码和缺失输入文件 abend。COBDATFT shim 依据公开汇编的 type 2 → type 2 分支复制日期字符，涵盖非标准分隔符。Octet 比较采用 ASCII DISPLAY 与 GnuCOBOL 的 4 字节记录头。z/OS BDW/RDW、DISPLAY 诊断和未注入的 I/O 故障仍待验证。 [差分明细](evidence/CBACT01C-difftest.json) · [公开 assembler](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/COBDATFT.asm)
 
@@ -75,3 +75,10 @@ CBACT03C 比较完整 xref listing，包括同一账户的不同卡号、50 字�
 CBCUS01C 比较完整 500 字节记录及日志。三个 indexed listing 共用 25 行 S++，APP 配置分别指定 1、2、2 次输出。合并后 CBACT02C、CBACT03C 各 67 例重跑，报告和各自基线逐字节相同。CBCUS01C 的 APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBCUS01C-difftest.json) · [规则卡](specs/CBCUS01C.json)
 
 CBTRN01C 比较 350 字节交易打印行、查找输出、六种 DD open 失败及退出码。EOF 迭代使用上次交易缓冲区或初始空白卡号做一次查找，但省略原始记录的打印。GnuCOBOL 隐式 CLOSE 警告保留在原始 job.log，差分投影比较业务 transcript 及 oracle abend shim。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBTRN01C-difftest.json) · [规则卡](specs/CBTRN01C.json)
+
+### GnuCOBOL oracle 兼容
+
+- **CBSTM03A** 用 `-std=ibm -ftab-width=4` 编译。默认 tab 展开会把 `CUSTREC.cpy` 的 PICTURE 子句推到 fixed-format 第 72 列之外。该选项只用于这份 oracle 的编译。
+- **CBEXPORT / CBIMPORT** 的 indexed SELECT 需要在关联 FD 记录中声明主键。Oracle 补丁在字节偏移 27 处暴露原有的 4 字节 `PIC 9(9) COMP` 序号，两侧保留 27 和 469 字节，记录仍为 500 字节。编译脚本仅对 scratch 副本打补丁。 [Export patch](oracle/patches/CBEXPORT.patch) · [Import patch](oracle/patches/CBIMPORT.patch)
+
+三个可执行文件已由 GnuCOBOL 3.1.2 生成。它们的作业级运行和 S++ 差分留待各自的转换。

@@ -45,6 +45,13 @@ dest="$scratch/oracle"
 for program in CBACT02C CBACT03C CBCUS01C CBTRN01C; do
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program" "$upstream/app/cbl/$program.cbl"
 done
+mkdir -p "$dest/patched"
+for program in CBEXPORT CBIMPORT; do
+    source="$dest/patched/$program.cbl"
+    patch --batch --forward --silent --output "$source" "$upstream/app/cbl/$program.cbl" "oracle/patches/$program.patch"
+    "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program" "$source"
+done
+"${cobc[@]}" -std=ibm -ftab-width=4 -I "$upstream/app/cpy" -x -o "$dest/CBSTM03A" "$upstream/app/cbl/CBSTM03A.CBL"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"
