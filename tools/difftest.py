@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from account_extract import FIXED_LENGTHS, count_variable_records
+from account_inquiry import QUEUE_RECORD_SIZE
 from candidate import Scenarios, candidate
 from card_update import UPDATE_CARD_LAYOUT
 from cases import SEEDS, cases
@@ -14,7 +15,9 @@ from oracle import ACCOUNT, CATEGORY, CUSTOMER, IMPORT_OUTPUTS, MIGRATION_RECORD
 
 from report_submission import RECORD_SIZE as REPORT_JOB_SIZE
 
-FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"JOBS": REPORT_JOB_SIZE, "REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE}
+FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"JOBS": REPORT_JOB_SIZE, "REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE,
+    "inquiryReply": QUEUE_RECORD_SIZE, "inquiryError": QUEUE_RECORD_SIZE,
+}
 LAYOUTS = dict(cards=LISTINGS["CBACT02C"].layout, accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF)
 KEY_FIELDS = {
     "cards": ("card",), "accounts": ("id",), "categories": ("account", "type", "category"),

@@ -105,7 +105,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | COBIL00C | 572 | 77 | 80 | 0 | 重复交易写失败后仍扣余额，缺 XREF 仍写交易 | 采用确认、账户和余额 guard，lead 修正金额宽度、序号及 quantum transfer |
 | COTRN02C | 783 | 206 | 112 | 0 | 交易 ID 回绕到 0，保留重复写入时的草稿和上一条流水的 filler | 采用字段检查顺序及写入结果分流，lead 修正确认、序号、查找顺序和语法 |
-| COACCT01 | 620 | — | — | — | — | — |
+| COACCT01 | 620 | 43 | 79 | 0 | 原始 display key 按固定宽度比较，部分非数字键进入查找并返回缺失 | 采用请求 guard，lead 补齐查询绑定、缺失和读取失败 |
 | COACTUPC | 4236 | 353 | 142 | 0 | 客户锁失败返回完成状态及错误消息，成功写入把 group 存入原 ZIP 字段 | 草稿混入 Java、码表和状态转移有误，lead 重写 |
 | COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
 | COADM01C | 288 | — | — | — | — | — |
@@ -151,6 +151,8 @@ COCRDUPC 的 108 例比较响应、COMMAREA 的身份、主键、阶段及 befor
 
 CORPT00C 比较 JOBS 队列的全部 80 字节记录、响应诊断与字段重置标记，以及 COMMAREA 的用户、用户类型、客户、账户和卡号。成功提交写入 17 条记录，含 `/*EOF`。月报选项优先，反向日期区间仍提交，部分写入失败保留已接受的记录。APP locale 渲染 JCL 和响应文案，77 行请求／格式适配与 101 行 oracle boundary 单独计为 scaffolding。APP 草稿没有持久化 holes，两项场景沿用已验证的 shared testing application。`leadkit tests` 缺少 native descriptor，未生成 `.spptest`。 [CORPT00C SPEC](specs/CORPT00C.json) · [差分明细](evidence/CORPT00C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#corpt00c-report-submission)
 
-累计完成 12 项 core batch 与 10 项 CICS，共 1,852 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+COACCT01 比较完整的 1000 字节 MQ reply 或 error payload，以及全部账户行。请求为四字节功能码和十一字节账户键。S++ 使用 APP 生成的主键 repository 查询账户，APP locale 渲染标签及有符号 DISPLAY 字段。53 行请求／格式适配和 91 行 oracle boundary 单列为 scaffolding。APP review 拒绝 1 个 query hole，最终绑定通过 Basic CLI 和 H2 差分。工具缺少 native descriptor，未生成 `.spptest`。 [COACCT01 SPEC](specs/COACCT01.json) · [差分明细](evidence/COACCT01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coacct01-account-inquiry)
+
+累计完成 12 项 core batch 与 11 项 CICS，共 1,931 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 
 剩余 16 项 CICS。下一项为 **CORPT00C**（交易报表提交），优先对照日期校验、提交参数和作业请求的业务结果。

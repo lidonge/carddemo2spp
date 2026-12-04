@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COACCT01/4000-PROCESS-REQUEST-REPLY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COACCT01.cbl"
+  },
+  "purpose": "Answer one account inquiry received from a message queue.",
+  "inputs": [
+    {
+      "name": "Request",
+      "type_or_field": "Four function bytes and eleven account-key bytes at the start of the received message."
+    },
+    {
+      "name": "Decoded envelope",
+      "type_or_field": "An inquiry flag and whether the unsigned legacy display key compares greater than all zeros."
+    },
+    {
+      "name": "Source",
+      "type_or_field": "Account master keyed by the exact 11-byte account ID, plus file availability and input queue name for the legacy error record."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Outcome",
+      "type_or_field": "Found account, invalid request, missing account or read failure."
+    },
+    {
+      "name": "Found record",
+      "type_or_field": "Account ID, status, five signed monetary amounts, three business dates and group ID."
+    },
+    {
+      "name": "Queue effect",
+      "type_or_field": "One 1000-byte reply for found and invalid requests, one 1000-byte error record for a read failure. All account rows stay unchanged."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Function is not the supported inquiry, or the account key compares equal to or below zero",
+      "then": "Return InvalidRequest with both original request fields in the diagnostic."
+    },
+    {
+      "when": "Inquiry and account key compares above zero",
+      "then": "Read the account master by the exact supplied bytes. There is no additional numeric validation; nonnumeric bytes that compare high can reach a not-found response."
+    },
+    {
+      "when": "Lookup finds the account",
+      "then": "Expose the row's business fields. APP formats the labeled response including native DISPLAY signed fields, space padding, and the original key."
+    },
+    {
+      "when": "Lookup completes without a row",
+      "then": "Return MissingAccount and report only the account key, without adding the requested function to the diagnostic."
+    },
+    {
+      "when": "Lookup fails",
+      "then": "Return ReadFailed; write the formatted read error record to the error output only, supplying the file status and input queue name."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Account master",
+      "key": "Exact account key",
+      "lock": "none",
+      "when": "Supported function and account key above display zero"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Inquiry never updates the account master.",
+    "Transport headers and message delivery mechanics stay at the application boundary."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The business oracle enters after MQ receive and compares ASCII queue payloads. Native MQ delivery, syncpoint, encoding negotiation and platform collation for malformed display fields are outside this comparison."
+    }
+  ],
+  "evidence": {
+    "entry": "4000-PROCESS-REQUEST-REPLY",
+    "paragraphs": [
+      {
+        "name": "1000-CONTROL",
+        "at": "COACCT01.cbl:178",
+        "roles": [],
+        "performs": [
+          "2100-OPEN-ERROR-QUEUE",
+          "2300-OPEN-INPUT-QUEUE",
+          "2400-OPEN-OUTPUT-QUEUE",
+          "3000-GET-REQUEST",
+          "4000-MAIN-PROCESS",
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2300-OPEN-INPUT-QUEUE",
+        "at": "COACCT01.cbl:222",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "2400-OPEN-OUTPUT-QUEUE",
+        "at": "COACCT01.cbl:255",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "2100-OPEN-ERROR-QUEUE",
+        "at": "COACCT01.cbl:289",
+        "roles": [],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQOPEN"
+        ]
+      },
+      {
+        "name": "4000-MAIN-PROCESS",
+        "at": "COACCT01.cbl:325",
+        "roles": [],
+        "performs": [
+          "3000-GET-REQUEST"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-GET-REQUEST",
+        "at": "COACCT01.cbl:334",
+        "roles": [],
+        "performs": [
+          "4000-PROCESS-REQUEST-REPLY",
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQGET"
+        ]
+      },
+      {
+        "name": "4000-PROCESS-REQUEST-REPLY",
+        "at": "COACCT01.cbl:390",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "4100-PUT-REPLY",
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4100-PUT-REPLY",
+        "at": "COACCT01.cbl:462",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQPUT"
+        ]
+      },
+      {
+        "name": "9000-ERROR",
+        "at": "COACCT01.cbl:501",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQPUT"
+        ]
+      },
+      {
+        "name": "8000-TERMINATION",
+        "at": "COACCT01.cbl:538",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "5000-CLOSE-INPUT-QUEUE",
+          "5100-CLOSE-OUTPUT-QUEUE",
+          "5200-CLOSE-ERROR-QUEUE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5000-CLOSE-INPUT-QUEUE",
+        "at": "COACCT01.cbl:552",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      },
+      {
+        "name": "5100-CLOSE-OUTPUT-QUEUE",
+        "at": "COACCT01.cbl:574",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      },
+      {
+        "name": "5200-CLOSE-ERROR-QUEUE",
+        "at": "COACCT01.cbl:597",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "8000-TERMINATION",
+          "9000-ERROR"
+        ],
+        "calls": [
+          "MQCLOSE"
+        ]
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:479"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:479"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:479"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:557"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:579"
+      },
+      {
+        "name": "MQCLOSE",
+        "at": "COACCT01.cbl:602"
+      },
+      {
+        "name": "MQPUT",
+        "at": "COACCT01.cbl:516"
+      }
+    ],
+    "segments": []
+  }
+}

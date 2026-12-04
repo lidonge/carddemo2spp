@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from account_extract import extract_accounts
+from account_inquiry import account_inquiry_job
 from account_update import account_update_job
 from account_view import account_view_job
 from billing import bill_job
@@ -179,6 +180,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "COACCT01":
+        return account_inquiry_job(case, scenarios)
     if program == "CORPT00C":
         return report_submission_job(case, scenarios)
     if program == "CBACT01C":

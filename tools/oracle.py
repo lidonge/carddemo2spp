@@ -234,6 +234,21 @@ def oracle(program, case, work):
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
 
+    if program == "COACCT01":
+        from account_inquiry import account_inquiry_request
+
+        request, reply, error = (sequential(dd) for dd in ("REQUEST", "REPLY", "ERROR"))
+        request.write_bytes(account_inquiry_request(case))
+        if case["missing_file"]:
+            sequential("ACCTDAT")
+        else:
+            load("account", "ACCTDAT", ACCOUNT, case["accounts"])
+        job = subprocess.run([BIN / "COACCT01-fallback"], capture_output=True, env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        accounts = b"" if case["missing_file"] else dump("account", "ACCTDAT")
+        return dict(exit=job.returncode, abend=None, inquiryReply=reply.read_bytes(),
+                    inquiryError=error.read_bytes(), accounts=accounts)
+
     if program == "COACTVWC":
         from account_view import FILES
 

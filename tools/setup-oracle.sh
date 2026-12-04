@@ -90,6 +90,9 @@ done
 source="$dest/patched/CORPT00C.cbl"
 python3 tools/prepare_report_submission_oracle.py "$upstream/app/cbl/CORPT00C.cbl" "$source"
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/CORPT00C-fallback" "$source"
+source="$dest/patched/COACCT01.cbl"
+python3 tools/prepare_account_inquiry_oracle.py "$upstream/app/app-vsam-mq/cbl/COACCT01.cbl" "$source"
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/COACCT01-fallback" "$source"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"
