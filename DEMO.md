@@ -146,3 +146,7 @@ transaction {
 ```
 
 One case raises cycle credit from $3.00 to $4.00 and changes the customer's first name to Alison. Another rejects the customer write at the database and verifies that both rows retain their original bytes. All 142 cases matched the indexed GnuCOBOL oracle, including the response and COMMAREA business fields. [Account-update evidence](evidence/COACTUPC-difftest.json)
+
+## Card-list continuation with an account filter
+
+A list request returns up to seven matching cards. The COBOL browse then reads one more physical record, outside the filter, and stores that card as the inclusive start key of the next request. The S++ calculation keeps the same boundary by checking the page count before applying either filter to the next row. The fixture `account_filter_lookahead_does_not_match` compares the seven returned cards, the key of the excluded card, the next-page flag, and every byte of the unchanged card index. [Card-list evidence](evidence/COCRDLIC-difftest.json)

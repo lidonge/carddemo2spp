@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151}
 GENERATED = 64
 
 
@@ -793,6 +793,70 @@ def generated_account_update(rng, index):
     return account_update_fixture(f"generated_{index:02d}", action=action, request=changes, fail_write=fail_write)
 
 
+def online_card_list_fixture(name, cards=(), *, action="Refresh", account="", card_filter="",
+                             first="", last="", first_account=0, last_account=0, page=1,
+                             has_next=False, missing_file=False):
+    cursor = dict(firstCard=first, firstAccount=account_id(first_account),
+                  lastCard=last, lastAccount=account_id(last_account), page=page, hasNext=has_next)
+    return name, dict(cards=list(cards), action=action, account=account, card=card_filter,
+                      cursor=cursor, session=("DEMOUSR1", "000000023"), missing_file=missing_file)
+
+
+def online_card_list_edges():
+    rows = [card_row(number, account=(number % 2) + 1, active="N" if number % 3 else "Y")
+            for number in range(1, 17)]
+    yield online_card_list_fixture("empty")
+    yield online_card_list_fixture("empty_page_zero", page=0)
+    yield online_card_list_fixture("one_card", rows[:1], page=0)
+    yield online_card_list_fixture("exact_page", rows[:7])
+    yield online_card_list_fixture("full_page_unfiltered_lookahead", rows[:8])
+    yield online_card_list_fixture("unsorted_cards", rows[::-1])
+    yield online_card_list_fixture("account_filter_lookahead_does_not_match", rows[:15], account=account_id(1))
+    yield online_card_list_fixture("last_physical_card_does_not_match", rows[:6], account=account_id(2))
+    yield online_card_list_fixture("exact_card", rows, card_filter=card(13))
+    yield online_card_list_fixture("combined_filters", rows, card_filter=card(14), account=account_id(1))
+    yield online_card_list_fixture("incompatible_filters", rows, card_filter=card(14), account=account_id(2))
+    yield online_card_list_fixture("low_value_filters_are_absent", rows, account="\0" * 11, card_filter="\0" * 16)
+    yield online_card_list_fixture("zero_filters_are_absent", rows, account="0" * 11, card_filter="0" * 16)
+    yield online_card_list_fixture("invalid_account_valid_card", rows, account="0000000000X",
+                                   card_filter=card(13))
+    yield online_card_list_fixture("invalid_card_valid_account", rows, account=account_id(2), card_filter="1")
+    yield online_card_list_fixture("account_error_wins", rows, account="A", card_filter="B", first=card(8),
+                                   last=card(15), page=2, has_next=True)
+    yield online_card_list_fixture("next_includes_saved_key", rows, action="Next", last=card(8),
+                                   first=card(1), has_next=True)
+    yield online_card_list_fixture("next_without_continuation", rows, action="Next", first=card(13),
+                                   last=card(16), page=3)
+    yield online_card_list_fixture("previous_full", rows, action="Previous", first=card(8), page=2, first_account=1)
+    yield online_card_list_fixture("previous_short", rows, action="Previous", first=card(4), page=2, first_account=1)
+    yield online_card_list_fixture("previous_with_filter", rows, action="Previous", first=card(16), page=2,
+                                   first_account=1, account=account_id(2))
+    yield online_card_list_fixture("previous_at_start", rows, action="Previous", first=card(1))
+    yield online_card_list_fixture("previous_zero_becomes_one", rows, action="Previous", first=card(16), page=0)
+    yield online_card_list_fixture("next_page_wraps_then_reads", rows, action="Next", last=card(8),
+                                   page=9, has_next=True)
+    yield online_card_list_fixture("next_page_wraps_empty", rows, action="Next", last=card(18),
+                                   page=9, has_next=True)
+    yield online_card_list_fixture("previous_empty", action="Previous", first=card(1), page=2)
+    yield online_card_list_fixture("missing_card_file", missing_file=True)
+    yield online_card_list_fixture("missing_card_file_during_previous", action="Previous", page=2,
+                                   first=card(8), first_account=1, missing_file=True)
+    yield online_card_list_fixture("non_numeric_stored_card", [card_row(1, card="X123".ljust(16))])
+
+
+def generated_online_card_list(rng, index):
+    keys = rng.sample(range(1, 38), rng.randrange(1, 34))
+    rows = [card_row(key, account=rng.randrange(1, 4), active=rng.choice("YN ")) for key in keys]
+    first, last = rng.choices(rows, k=2)
+    return online_card_list_fixture(f"generated_{index:03d}", rows,
+                                    action=rng.choice(("Refresh", "Next", "Previous")),
+                                    account=rng.choice(("", "", account_id(1), account_id(2), "Z")),
+                                    card_filter=rng.choice(("", "", "", rng.choice(rows)["card"], "0" * 16)),
+                                    first=first["card"], last=last["card"],
+                                    first_account=first["account"], last_account=last["account"],
+                                    page=rng.randrange(10), has_next=rng.choice((False, True)))
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -813,6 +877,7 @@ def cases(program):
         "COTRN01C": (transaction_view_edges, generated_transaction_view),
         "COACTVWC": (account_view_edges, generated_account_view),
         "COACTUPC": (account_update_edges, generated_account_update),
+        "COCRDLIC": (online_card_list_edges, generated_online_card_list),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

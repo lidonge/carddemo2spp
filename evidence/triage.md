@@ -20,3 +20,7 @@ With a local descriptor, Leadkit classified `long_name` as a harness limit and p
 ## COTRN00C
 
 The first run matched the returned rows and messages, with 12 COMMAREA differences. `leadkit triage COTRN00C` required a missing program descriptor and made no proposals. Review classified all 12 as **S++ bug fixed**. The COBOL response send does not return from the business paragraph. A nonnumeric search consequently resets the page counter and still attempts STARTBR. When STARTBR returns NOTFND during a forward browse with no prior input error, the program clears its next-page flag. The final matrix included invalid IDs with missing and empty indexes and matched in all 91 cases.
+
+## COCRDLIC
+
+The 92-case first run had 11 differing cases. `leadkit triage COCRDLIC` reported a missing descriptor and produced no proposals. Review classified nine response differences as **APP rendering defects fixed**. The original moves each numeric CICS result to an alphanumeric field with nine digits and a trailing space. Three cases had **S++ cursor defects fixed**, including one case that also had the response difference. Subtracting one from zero into the unsigned COBOL field leaves one. The corrected run also adds a raw low-values filter case and matches all 93 cases.

@@ -254,6 +254,24 @@ def oracle(program, case, work):
         after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
 
+    if program == "COCRDLIC":
+        from card_list import CARD_LAYOUT, arguments, filters
+
+        if case["missing_file"]:
+            sequential("CARDFILE")
+        else:
+            load("card", "CARDFILE", CARD_LAYOUT, case["cards"])
+        sequential("FILTERFILE").write_bytes("".join(filters(case)).encode("ascii"))
+        job = subprocess.run([BIN / "COCRDLIC-fallback", *arguments(case)], capture_output=True,
+                             env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        lines = job.stdout.split(b"\n")
+        response, = [line.removeprefix(b"RESPONSE=") for line in lines if line.startswith(b"RESPONSE=")]
+        commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
+        response += b"".join(line.removeprefix(b"ROW=") for line in lines if line.startswith(b"ROW="))
+        return dict(exit=0, abend=None, response=response, commarea=commarea,
+                    cards=b"" if case["missing_file"] else dump("card", "CARDFILE"))
+
     if program in ("COTRN00C", "COTRN01C"):
         from transaction_browse import browse_arguments
         from transaction_view import view_arguments

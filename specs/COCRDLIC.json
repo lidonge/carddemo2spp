@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COCRDLIC/0000-MAIN",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COCRDLIC.cbl"
+  },
+  "purpose": "List cards by optional exact account and card filters and preserve the legacy business continuation cursor.",
+  "inputs": [
+    {
+      "name": "Request",
+      "type_or_field": "Refresh, next or previous. Optional fixed-width account and card filters, 11 and 16 digits respectively."
+    },
+    {
+      "name": "Session",
+      "type_or_field": "User and customer identity, selected account and card, one-digit page number, first and last card keys with their accounts, and next-page flag."
+    },
+    {
+      "name": "Data source",
+      "type_or_field": "Unfiltered rows returned in ascending or descending card-key order from the planned anchor, with end-of-stream or read failure. Each row has card, account and status."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Page",
+      "type_or_field": "Up to seven rows in ascending key order, semantic message, current cursor and filter values in the account and card session fields."
+    },
+    {
+      "name": "Dataset",
+      "type_or_field": "The complete card dataset remains unchanged."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Either filter is blank, low values, or entirely zero",
+      "then": "Treat that filter as absent and clear its session ID."
+    },
+    {
+      "when": "A nonblank filter is not entirely ASCII digits at the legacy width",
+      "then": "Return an invalid-filter response without reading cards. Validate both and update the two session IDs independently. The account error wins when both fail."
+    },
+    {
+      "when": "Selecting a browse anchor",
+      "then": "Refresh reads forward inclusively from the first card in the cursor. Next with continuation reads forward inclusively from the saved last key and increments the one-digit page modulo ten. A next request without continuation refreshes from the first key. Previous on page one refreshes the first page and reports the start boundary. Other previous requests substitute the first key for last, subtract one into the unsigned one-digit page field (zero becomes one), and read descending after discarding the positioning row."
+    },
+    {
+      "when": "Reading each candidate",
+      "then": "Include it only if each supplied filter equals the corresponding account or card. Limit the result to seven, in ascending order even during a descending read."
+    },
+    {
+      "when": "Reading the first matching forward row",
+      "then": "Save its card and account as the first cursor and turn a zero page number into one."
+    },
+    {
+      "when": "A forward page is full",
+      "then": "Read one more physical row before applying any filter. Its key becomes the continuation cursor. If absent, use the seventh row as the last cursor and clear continuation at EOF."
+    },
+    {
+      "when": "Forward EOF with fewer than seven matches",
+      "then": "Save the last physical card and account, even if it was filtered out. If nothing was read, this is the initialized card buffer. Clear continuation. Report no matches only if the page number is one and the page is empty."
+    },
+    {
+      "when": "Descending browse returns seven matching rows",
+      "then": "Save the lowest included card as the first cursor. A shorter descending page retains the first cursor and reports a read error on EOF. A failure on the initial positioning read reports its actual read result. Continuation remains true."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Listing performs no writes.",
+    "Plain request actions express list pagination. Screen layout, attributes, key bindings and transitions to another screen are outside the service.",
+    "Return message identifiers. APP supplies localized text."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Response contains a compact list of card/account/status rows and business cursor state. Terminal selection, empty display slots and repeat-last-page presentation are outside the business projection."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COCRDLIC.cbl:298",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-SEND-MAP",
+          "2000-RECEIVE-MAP",
+          "9000-READ-FORWARD",
+          "9100-READ-BACKWARDS",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COCRDLIC.cbl:604",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1400-SETUP-MESSAGE",
+        "at": "COCRDLIC.cbl:895",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2210-EDIT-ACCOUNT",
+        "at": "COCRDLIC.cbl:1003",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2220-EDIT-CARD",
+        "at": "COCRDLIC.cbl:1036",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-FORWARD",
+        "at": "COCRDLIC.cbl:1123",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-FILTER-RECORDS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-READ-BACKWARDS",
+        "at": "COCRDLIC.cbl:1264",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-FILTER-RECORDS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-FILTER-RECORDS",
+        "at": "COCRDLIC.cbl:1382",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

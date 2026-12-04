@@ -12,9 +12,9 @@ from indexed_listing import LISTINGS
 from oracle import ACCOUNT, CATEGORY, CUSTOMER, IMPORT_OUTPUTS, MIGRATION_RECORD_SIZE, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, XREF, fields, oracle, unpack
 
 FIXED_JOB_OUTPUTS = FIXED_LENGTHS | STATEMENT_OUTPUTS | IMPORT_OUTPUTS | {"REPLIES": STATEMENT_REPLY_SIZE, "EXPFILE": MIGRATION_RECORD_SIZE}
-LAYOUTS = dict(accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF)
+LAYOUTS = dict(cards=LISTINGS["CBACT02C"].layout, accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT, customers=CUSTOMER, xrefs=XREF)
 KEY_FIELDS = {
-    "accounts": ("id",), "categories": ("account", "type", "category"),
+    "cards": ("card",), "accounts": ("id",), "categories": ("account", "type", "category"),
     "transactions": ("id",), "rejects": ("reason",), "customers": ("customer",), "xrefs": ("card",),
 }
 

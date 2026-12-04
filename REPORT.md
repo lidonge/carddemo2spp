@@ -109,7 +109,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COACTUPC | 4236 | 353 | 142 | 0 | 客户锁失败返回完成状态及错误消息，成功写入把 group 存入原 ZIP 字段 | 草稿混入 Java、码表和状态转移有误，lead 重写 |
 | COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
 | COADM01C | 288 | — | — | — | — | — |
-| COCRDLIC | 1459 | — | — | — | — | — |
+| COCRDLIC | 1459 | 173 | 93 | 0 | 续页键取满页后的下一条物理记录，零页码倒查减一后变成 1 | 采用有序行与位置标记的表示，lead 重写筛选、游标与错误处理 |
 | COCRDSLC | 887 | — | — | — | — | — |
 | COCRDUPC | 1560 | — | — | — | — | — |
 | CODATE01 | 524 | — | — | — | — | — |
@@ -143,6 +143,8 @@ COACTVWC 的 82 例比较账户和客户明细、消息、COMMAREA，以及 3 �
 
 COACTUPC 的 142 例比较业务 response、COMMAREA 及完整账户、客户和 XREF 行。确认保存由 APP 生成的 H2 服务在一个 transaction 内锁定并复核两行，再写入两条记录。第二次写入的测试故障由 H2 约束触发，第一行随事务回滚。旧系统的固定宽度、诊断、group 在 ZIP 槽中的历史布局和定长 filler 在迁移边界重现。Scaffolding 单列为 Python codec 294 行、Java DB fixture 97 行、GnuCOBOL boundary generator 179 行。生产 Qwen 生成的草稿混入 Java，且误用州和区号码表，未采用其代码。APP skeleton 的绑定审查过程见 oracle 记录。`leadkit tests` 和 `leadkit triage` 报缺少程序 descriptor，手写差分补足覆盖。初轮 3 例均为候选侧必填诊断差异，已逐例修正。COTRN02C、COTRN01C 和 COACTVWC 回归共 270 例，结果文件与已提交版本逐字节一致。 [COACTUPC SPEC](specs/COACTUPC.json) · [差分明细](evidence/COACTUPC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-累计完成 12 项 core batch 与 6 项 CICS，1,455 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+COCRDLIC 的 93 例比较卡列表的账号、卡号及状态，完整的 150 字节卡主档记录，以及 COMMAREA 的用户、客户、筛选值、首尾游标、页码和续页标记。迁移适配器提供有序卡记录并渲染 APP locale，S++ 决定筛选结果、页码、续页方向和诊断。Python codec 65 行，GnuCOBOL oracle boundary 160 行，单列为 scaffolding。APP review 产生 0 个 holes，沿用已通过 Basic CLI 的 testing resource。`leadkit tests` 和 `leadkit triage` 缺少程序 descriptor，差分覆盖用手写边界与固定种子的 fixtures。 [COCRDLIC SPEC](specs/COCRDLIC.json) · [差分明细](evidence/COCRDLIC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-后续有 19 项 CICS。下一项是 **COCRDLIC**（卡片列表），随后处理 **COCRDSLC**（卡片详情）和 **COCRDUPC**（卡片更新）。
+累计完成 12 项 core batch 与 7 项 CICS，1,548 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+
+后续有 18 项 CICS。下一项是 **COCRDSLC**（卡片详情），随后处理 **COCRDUPC**（卡片更新）。
