@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COPAUS1C/READ-AUTH-RECORD",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COPAUS1C.cbl"
+  },
+  "purpose": "View authorization details or toggle fraud status with coordinated IMS and Db2 effects.",
+  "inputs": [
+    {
+      "name": "Authorization identity",
+      "type_or_field": "Account and selected authorization key in COMMAREA."
+    },
+    {
+      "name": "Action",
+      "type_or_field": "Read exact detail, advance to next detail, or mark/remove fraud."
+    },
+    {
+      "name": "Storage results",
+      "type_or_field": "Account summary, positioned detail, IMS status and the linked fraud service response."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Detail",
+      "type_or_field": "Authorization, transaction, merchant, approval/decline, match and fraud fields."
+    },
+    {
+      "name": "Maintenance result",
+      "type_or_field": "Requested fraud action, updated date/status, and committed or rolled-back effects."
+    },
+    {
+      "name": "Business COMMAREA",
+      "type_or_field": "Account/customer identifiers and current authorization key."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Read detail",
+      "then": "Issue GU for the account summary and GNP for the exact authorization key. Missing/end-of-database marks EOF. Other statuses retain the corresponding summary/detail diagnostic."
+    },
+    {
+      "when": "Advance detail",
+      "then": "Read the next child using GNP in the positioned account, and keep the existing key when the end is reached. Finish any scheduled browse with SYNCPOINT."
+    },
+    {
+      "when": "Fraud action",
+      "then": "Read the current detail. If fraud is confirmed, request removal. Otherwise request confirmation. Pass the detail and account/customer IDs to COPAUS2C."
+    },
+    {
+      "when": "COPAUS2C returns success",
+      "then": "Rewrite the child from the returned record and synchronize the unit of work on success."
+    },
+    {
+      "when": "The linked program, Db2 outcome or IMS REPL fails",
+      "then": "Roll back the unit of work. Preserve the relevant business diagnostic."
+    },
+    {
+      "when": "Display a decline reason",
+      "then": "Resolve the original reason code through the pinned lookup table; retain the generic error outcome for unmatched reasons. APP owns formatting."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "ReadFailed",
+      "when": "IMS returns a status other than success, not found or end."
+    },
+    {
+      "code": "FraudWriteFailed",
+      "when": "The link, Db2 action or DL/I REPL fails."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "PAUTSUM0",
+      "key": "Account ID",
+      "lock": "DL/I GU",
+      "when": "Lookup or fraud action"
+    },
+    {
+      "operation": "read",
+      "entity": "PAUTDTL1",
+      "key": "Selected child key or next positioned child",
+      "lock": "DL/I GNP",
+      "when": "Lookup, advance or fraud action"
+    },
+    {
+      "operation": "update",
+      "entity": "PAUTDTL1",
+      "key": "Child selected by the preceding GNP",
+      "lock": "DL/I REPL with CICS SYNCPOINT or ROLLBACK",
+      "when": "Linked fraud operation succeeds"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "COPAUS2C",
+      "request": [
+        {
+          "name": "Fraud link area",
+          "type_or_field": "Authorization detail, account and customer identity, and fraud action"
+        }
+      ],
+      "reply": [
+        {
+          "name": "Fraud result",
+          "type_or_field": "Updates or adds the fraud row and returns the fraud detail and operation result in the link area."
+        }
+      ],
+      "when": "A fraud action is requested"
+    }
+  ],
+  "invariants": [
+    "The parent/child browse position belongs to the requested account.",
+    "IMS and Db2 changes share the original coordinated unit of work."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "SPEC only. DL/I positioning, status and unit-of-work effects require an IMS-compatible runtime. Paragraph locations use the original public source. A scratch-only AST pass replaced EXEC DLI with CONTINUE and retained line positions; the rules were checked against the original statements."
+    }
+  ],
+  "evidence": {
+    "entry": "READ-AUTH-RECORD",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COPAUS1C.cbl:157",
+        "roles": [],
+        "performs": [
+          "MARK-AUTH-FRAUD",
+          "PROCESS-ENTER-KEY",
+          "PROCESS-PF8-KEY",
+          "RECEIVE-AUTHVIEW-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-AUTHVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COPAUS1C.cbl:208",
+        "roles": [],
+        "performs": [
+          "POPULATE-AUTH-DETAILS",
+          "READ-AUTH-RECORD",
+          "TAKE-SYNCPOINT"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MARK-AUTH-FRAUD",
+        "at": "COPAUS1C.cbl:230",
+        "roles": [],
+        "performs": [
+          "POPULATE-AUTH-DETAILS",
+          "READ-AUTH-RECORD",
+          "ROLL-BACK",
+          "UPDATE-AUTH-DETAILS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-PF8-KEY",
+        "at": "COPAUS1C.cbl:268",
+        "roles": [],
+        "performs": [
+          "POPULATE-AUTH-DETAILS",
+          "READ-AUTH-RECORD",
+          "READ-NEXT-AUTH-RECORD",
+          "TAKE-SYNCPOINT"
+        ],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-AUTH-DETAILS",
+        "at": "COPAUS1C.cbl:291",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COPAUS1C.cbl:360",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-AUTHVIEW-SCREEN",
+        "at": "COPAUS1C.cbl:373",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-AUTHVIEW-SCREEN",
+        "at": "COPAUS1C.cbl:398",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COPAUS1C.cbl:409",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-AUTH-RECORD",
+        "at": "COPAUS1C.cbl:431",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SCHEDULE-PSB",
+          "SEND-AUTHVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "READ-NEXT-AUTH-RECORD",
+        "at": "COPAUS1C.cbl:493",
+        "roles": [],
+        "performs": [
+          "SEND-AUTHVIEW-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-AUTH-DETAILS",
+        "at": "COPAUS1C.cbl:520",
+        "roles": [],
+        "performs": [
+          "ROLL-BACK",
+          "SEND-AUTHVIEW-SCREEN",
+          "TAKE-SYNCPOINT"
+        ],
+        "calls": []
+      },
+      {
+        "name": "TAKE-SYNCPOINT",
+        "at": "COPAUS1C.cbl:557",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ROLL-BACK",
+        "at": "COPAUS1C.cbl:565",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SCHEDULE-PSB",
+        "at": "COPAUS1C.cbl:574",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-AUTHVIEW-SCREEN"
+        ],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
