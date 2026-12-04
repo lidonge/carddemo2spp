@@ -113,7 +113,21 @@ def oracle(program, case, work):
         env[f"DD_{dd}"] = str(path)
         return path
 
-    load("account", "ACCTFILE", ACCOUNT, case["accounts"])
+    if not case.get("missing_account_file"):
+        load("account", "ACCTFILE", ACCOUNT, case["accounts"])
+    else:
+        env["DD_ACCTFILE"] = str(work / "ACCTFILE")
+    if program == "CBACT01C":
+        paths = {name: sequential(name) for name in ("OUTFILE", "ARRYFILE", "VBRCFILE")}
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        log = job.stdout + job.stderr
+        (work / "job.log").write_bytes(log)
+        if job.returncode == 99 and b"ERROR OPENING ACCTFILE" in log and b"CEE3ABD=" in log:
+            return dict(exit=99, abend="AccountOpen")
+        if job.returncode:
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
+        return dict(exit=0, abend=None, **{name: path.read_bytes() for name, path in paths.items()})
+
     load("category", "TCATBALF", CATEGORY, case["categories"])
     if program == "CBTRN02C":
         load("xref-post", "XREFFILE", XREF, case["xrefs"])

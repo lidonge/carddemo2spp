@@ -23,6 +23,18 @@ if (PostingFacts.expired) {
 }
 ```
 
+## Round 2 · account extract compatibility
+
+The account extract writes a 107-byte fixed record, a 110-byte array record, and two variable records per account. The fixed-record debit begins with seven zero bytes. Once a source account has a zero cycle debit, the job writes 2525.00 and retains that value for subsequent accounts with nonzero debits.
+
+```spp
+if (AccountExtractFacts.cycleDebit == 0) {
+    AccountExtractPlan.retainedDebit = DefaultExtractDebit;
+}
+```
+
+A differential fixture supplies accounts out of order and crosses both states in one job. The scenario runs in indexed key order and all three output streams match the GnuCOBOL bytes in 69 cases. [CBACT01C evidence](evidence/CBACT01C-difftest.json)
+
 ## What the pilot measured
 
 | Batch job | COBOL source | S++ source | Differential tests |

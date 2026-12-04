@@ -1,10 +1,11 @@
-"""Compare generated S++ jobs against the two compiled CardDemo COBOL programs."""
+"""Compare generated S++ jobs against the compiled CardDemo COBOL programs."""
 import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from oracle import ACCOUNT, CATEGORY, REJECT, SCRATCH, TRAN, oracle, unpack
@@ -17,6 +18,10 @@ KEY_FIELDS = {
 
 
 def group_differences(field, old, new):
+    if isinstance(old, bytes) or isinstance(new, bytes):
+        if field not in LAYOUTS or old is None or new is None:
+            return {field: dict(legacy=old.hex() if old is not None else None,
+                                spp=new.hex() if new is not None else None)}
     if field not in LAYOUTS:
         return {field: dict(legacy=old, spp=new)}
     old_rows, new_rows = unpack(LAYOUTS[field], old), unpack(LAYOUTS[field], new)
@@ -36,11 +41,19 @@ def group_differences(field, old, new):
 def compare(program, case_name, fixture, work, scenarios):
     legacy, spp = oracle(program, fixture, work), candidate(program, fixture, scenarios)
     differences = {}
-    for key in legacy:
-        if legacy[key] != spp[key]:
-            differences.update(group_differences(key, legacy[key], spp[key]))
+    for key in dict.fromkeys((*legacy, *spp)):
+        if legacy.get(key) != spp.get(key):
+            differences.update(group_differences(key, legacy.get(key), spp.get(key)))
     counts = {name: len(unpack(layout, legacy[name]))
               for name, layout in LAYOUTS.items() if name in legacy}
+    for name, length in FIXED_LENGTHS.items():
+        if name in legacy:
+            count, remainder = divmod(len(legacy[name]), length)
+            if remainder:
+                raise ValueError(f"Partial {length}-byte {name} record")
+            counts[name] = count
+    if "VBRCFILE" in legacy:
+        counts["VBRCFILE"] = count_variable_records(legacy["VBRCFILE"])
     report = dict(case=case_name, exit=legacy["exit"], abend=legacy["abend"], records=counts,
                   differences=differences,
                   sha256={key: sha256(legacy[key]).hexdigest() for key in counts})

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from account_extract import extract_accounts
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
 
 DEFAULT_GROUP = "DEFAULT"
@@ -153,6 +154,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "CBACT01C":
+        return extract_accounts(case, scenarios)
     accounts = {row["id"]: dict(row) for row in case["accounts"]}
     categories = {category_key(row): dict(row) for row in case["categories"]}
     run = posting if program == "CBTRN02C" else interest

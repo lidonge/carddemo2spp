@@ -1,0 +1,40 @@
+domain carddemo;
+
+Role AccountExtractFacts {
+    long balance;
+    long cycleDebit;
+}
+
+Role AccountExtractPlan {
+    long retainedDebit;
+    long firstBalance;
+    long firstDebit;
+    long secondBalance;
+    long secondDebit;
+    long thirdBalance;
+    long thirdDebit;
+    long emptyAmount;
+}
+
+const long DefaultExtractDebit = 252500;
+const long FirstArrayDebit = 100500;
+const long SecondArrayDebit = 152500;
+const long ThirdBalanceMagnitude = 102500;
+const long ThirdDebitMagnitude = 250000;
+
+atomic calculate planAccountExtract(AccountExtractFacts, AccountExtractPlan) {
+    if (AccountExtractFacts.cycleDebit == 0) {
+        AccountExtractPlan.retainedDebit = DefaultExtractDebit;
+    }
+    AccountExtractPlan.firstBalance = AccountExtractFacts.balance;
+    AccountExtractPlan.firstDebit = FirstArrayDebit;
+    AccountExtractPlan.secondBalance = AccountExtractFacts.balance;
+    AccountExtractPlan.secondDebit = SecondArrayDebit;
+    AccountExtractPlan.thirdBalance = -ThirdBalanceMagnitude;
+    AccountExtractPlan.thirdDebit = -ThirdDebitMagnitude;
+    AccountExtractPlan.emptyAmount = 0;
+}
+
+readonly Scenario serial extractAccount(AccountExtractFacts, AccountExtractPlan) {
+    planAccountExtract;
+}

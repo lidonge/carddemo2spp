@@ -14,6 +14,7 @@ export BASIC_CLI_JAR=/path/to/spp-basic-cli.jar
 tools/setup-oracle.sh
 ~/sppj/heavy.sh -- tools/build-spp.sh
 mkdir -p .pilot-scratch/results
+~/sppj/heavy.sh -- python3 tools/difftest.py CBACT01C .pilot-scratch/results/CBACT01C.json
 ~/sppj/heavy.sh -- python3 tools/difftest.py CBTRN02C .pilot-scratch/results/CBTRN02C.json
 ~/sppj/heavy.sh -- python3 tools/difftest.py CBACT04C .pilot-scratch/results/CBACT04C.json
 python3 tools/inventory.py .pilot-scratch/upstream

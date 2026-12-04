@@ -48,3 +48,22 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 遗留文本由 job adapter 保留，包括四种拒绝原因、利息 memo `Int. for a/c <account>`、来源字段 `System`、日期和序号格式。S++ 中使用语义 Enum 和整数金额。CBTRN02C 和 CBACT04C 的 start/end、计数、文件错误及调试信息属于原 oracle 的日志输出，逐字节衡量覆盖账户、分类余额、交易和拒绝记录，并另外比较退出情况。
 
 [一页网站样稿](DEMO.md)供维护者审核。训练集与代码均为本地交付。
+
+## Round 2 · core batch
+
+| Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects / 兼容行为 | Qwen |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| CBACT01C | 430 | 40 | 69 | 0 | 首次零借方之前保留 7 个零字节，之后非零借方沿用 2525.00 | 采用零值 guard 和数组赋值，lead 修正参与者名、状态保留和常量 |
+| CBACT02C | 178 | — | — | — | 待转换 | — |
+| CBACT03C | 178 | — | — | — | 待转换 | — |
+| CBCUS01C | 178 | — | — | — | 待转换 | — |
+| CBTRN01C | 494 | — | — | — | 待转换 | — |
+| CBTRN03C | — | — | — | — | 待转换 | — |
+| CBSTM03A | — | — | — | — | GnuCOBOL 扩展 tab 后截断 copybook | — |
+| CBSTM03B | — | — | — | — | 待转换 | — |
+| CBEXPORT | — | — | — | — | 索引键需要在 FD 中声明 | — |
+| CBIMPORT | — | — | — | — | 索引键需要在 FD 中声明 | — |
+
+CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、110 字节 ARRYFILE、12/39 字节 VBRCFILE payload、原生 GnuCOBOL 变长 framing、退出码和缺失输入文件 abend。COBDATFT shim 依据公开汇编的 type 2 → type 2 分支复制日期字符，涵盖非标准分隔符。Octet 比较采用 ASCII DISPLAY 与 GnuCOBOL 的 4 字节记录头。z/OS BDW/RDW、DISPLAY 诊断和未注入的 I/O 故障仍待验证。 [差分明细](evidence/CBACT01C-difftest.json) · [公开 assembler](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/COBDATFT.asm)
+
+CBACT01C 先完成 SPEC，再用生产 tag `qwen3-coder-spp-c:latest` 起草。APP review 产生 0 个 holes，默认草稿缺少 testing transaction resource；共用 pilot APP 的 resource 通过 Basic CLI 和生成服务验证。编译后、手写作业级边界用例前运行 `leadkit tests CBACT01C`，工具报告缺少 native binding，未生成 `.spptest`。 [规则卡](specs/CBACT01C.json)

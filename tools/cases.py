@@ -1,7 +1,7 @@
 """Deterministic synthetic CardDemo job inputs."""
 from random import Random
 
-SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104}
+SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101}
 GENERATED = 64
 
 
@@ -119,8 +119,37 @@ def generated_interest(rng, idx):
     return job(f"generated_{idx:03d}", accounts, xrefs, categories, rates=rates)
 
 
+def account_extract_edges():
+    yield job("empty")
+    yield "missing_account_file", dict(accounts=[], missing_account_file=True)
+    yield job("retained_buffer_in_key_order", [
+        account(3, debit=7), account(1, debit=-1), account(2, debit=0), account(4, debit=-1),
+    ])
+    yield job("arbitrary_date_separators", [account(reissued="2031x09!27", active="N")])
+    yield job("signed_field_boundaries", [
+        account(1, balance=-999_999_999_999, credit=999_999_999_999),
+        account(2, balance=999_999_999_999, credit=-999_999_999_999, limit=-999_999_999_999),
+    ])
+
+
+def generated_account_extract(rng, idx):
+    accounts = [
+        account(number, debit=rng.choice([0, 0, -200, 200]),
+                balance=rng.randrange(-10**12 + 1, 10**12), limit=rng.randrange(-500, 50_000),
+                cashLimit=rng.randrange(-100_000, 100_000), credit=rng.randrange(-10**12 + 1, 10**12),
+                active=rng.choice(["Y", "N", " "]), reissued=f"2026/{number:02d}/23")
+        for number in range(1, rng.randrange(2, 9))
+    ]
+    rng.shuffle(accounts)
+    return job(f"generated_{idx:03d}", accounts)
+
+
 def cases(program):
-    edges, generate = (posting_edges, generated_posting) if program == "CBTRN02C" else (interest_edges, generated_interest)
+    edges, generate = {
+        "CBTRN02C": (posting_edges, generated_posting),
+        "CBACT04C": (interest_edges, generated_interest),
+        "CBACT01C": (account_extract_edges, generated_account_extract),
+    }[program]
     yield from edges()
     rng = Random(SEEDS[program])
     for index in range(GENERATED):

@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBACT01C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBACT01C.cbl"
+  },
+  "purpose": "Project an indexed account record into three batch output streams while preserving the prior fixed-record debit.",
+  "inputs": [
+    {
+      "name": "AccountExtractFacts",
+      "type_or_field": "Signed current balance and current-cycle debit in cents."
+    },
+    {
+      "name": "AccountExtractPlan",
+      "type_or_field": "Packed output debit in cents, initialized to zero for each new job and carried in record order."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "AccountExtractPlan",
+      "type_or_field": "Next packed output debit, first and second array debits, third array balance and debit, and zero for the unused array positions."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Start of job",
+      "then": "Start with seven zero bytes in the packed debit field, then process accounts in ascending 11-digit key order. The S++ plan represents the unassigned FD field with a zero retained debit."
+    },
+    {
+      "when": "Source cycle debit is zero",
+      "then": "Store 252500 cents in the retained output debit."
+    },
+    {
+      "when": "Source cycle debit is nonzero",
+      "then": "Leave the retained output debit unchanged, including across accounts."
+    },
+    {
+      "when": "Each successful account read",
+      "then": "Emit one fixed account projection, one fixed five-occurrence array, and two variable records in that order within their respective files."
+    },
+    {
+      "when": "Building the five-occurrence array",
+      "then": "Use the source balance for positions one and two, with debits of 100500 and 152500 cents. Use a balance of -102500 cents and a debit of -250000 cents for position three. The final two balances and debits are zero."
+    },
+    {
+      "when": "Building the fixed projection",
+      "then": "Directly project the common account fields, drop billing ZIP and source filler, use the retained debit as signed packed decimal, and emit the reissue date as eight selected characters followed by two spaces."
+    },
+    {
+      "when": "Building variable records",
+      "then": "First emit the ID and active flag as 12 bytes. Then emit ID, signed balance, signed limit, and the first four reissue date bytes as 39 bytes."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Empty indexed input",
+      "outcome": "All three output streams are empty and the job returns 0."
+    }
+  ],
+  "errors": [
+    {
+      "code": "Abend999",
+      "when": "A required file cannot be opened or unexpected account I/O fails. The job stops at the failed operation."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Account data",
+      "key": "Account ID",
+      "lock": "sequential batch input",
+      "when": "Each indexed read"
+    },
+    {
+      "operation": "insert",
+      "entity": "Account, array and variable file projections",
+      "key": "Encounter order",
+      "lock": "batch output",
+      "when": "After each account read"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "COBDATFT",
+      "when": "For each fixed account output",
+      "request": [
+        {
+          "name": "Date facts",
+          "type_or_field": "Source reissue date and input/output type 2"
+        }
+      ],
+      "reply": [
+        {
+          "name": "Fixed output date",
+          "type_or_field": "Select date bytes 1–4, 6–7, and 9–10 regardless of separators. The date converter does not validate the calendar."
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    "Amounts are whole cents in S++. The source account record is read-only.",
+    "The APP file boundary handles decimal encoding, record lengths, date byte selection, and fixed field projection."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The original z/OS assembler date routine is independently ported for the one call signature used by this job. Variable payloads are compared in GnuCOBOL framing, without z/OS BDW/RDW."
+    }
+  ],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBACT01C.cbl:141",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-ACCTFILE-OPEN",
+          "1000-ACCTFILE-GET-NEXT",
+          "2000-OUTFILE-OPEN",
+          "3000-ARRFILE-OPEN",
+          "4000-VBRFILE-OPEN",
+          "9000-ACCTFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-ACCTFILE-GET-NEXT",
+        "at": "CBACT01C.cbl:165",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1100-DISPLAY-ACCT-RECORD",
+          "1300-POPUL-ACCT-RECORD",
+          "1350-WRITE-ACCT-RECORD",
+          "1400-POPUL-ARRAY-RECORD",
+          "1450-WRITE-ARRY-RECORD",
+          "1500-POPUL-VBRC-RECORD",
+          "1550-WRITE-VB1-RECORD",
+          "1575-WRITE-VB2-RECORD",
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1100-DISPLAY-ACCT-RECORD",
+        "at": "CBACT01C.cbl:200",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1300-POPUL-ACCT-RECORD",
+        "at": "CBACT01C.cbl:215",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "COBDATFT"
+        ]
+      },
+      {
+        "name": "1350-WRITE-ACCT-RECORD",
+        "at": "CBACT01C.cbl:242",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1400-POPUL-ARRAY-RECORD",
+        "at": "CBACT01C.cbl:253",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1450-WRITE-ARRY-RECORD",
+        "at": "CBACT01C.cbl:263",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1500-POPUL-VBRC-RECORD",
+        "at": "CBACT01C.cbl:276",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1550-WRITE-VB1-RECORD",
+        "at": "CBACT01C.cbl:287",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1575-WRITE-VB2-RECORD",
+        "at": "CBACT01C.cbl:302",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-ACCTFILE-OPEN",
+        "at": "CBACT01C.cbl:317",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-OUTFILE-OPEN",
+        "at": "CBACT01C.cbl:334",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "3000-ARRFILE-OPEN",
+        "at": "CBACT01C.cbl:352",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "4000-VBRFILE-OPEN",
+        "at": "CBACT01C.cbl:370",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-ACCTFILE-CLOSE",
+        "at": "CBACT01C.cbl:388",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9910-DISPLAY-IO-STATUS",
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBACT01C.cbl:406",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "9910-DISPLAY-IO-STATUS",
+        "at": "CBACT01C.cbl:413",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "COBDATFT",
+        "at": "CBACT01C.cbl:231"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBACT01C.cbl:410"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planAccountExtract(AccountExtractFacts, AccountExtractPlan)"
+  }
+}
