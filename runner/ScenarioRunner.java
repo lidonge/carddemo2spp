@@ -28,6 +28,7 @@ import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.VerifyDailyTransactionRequest;
 import demo.carddemo.carddemo.model.ViewCardAccountRequest;
+import demo.carddemo.carddemo.model.ViewCardDetailRequest;
 import demo.carddemo.carddemo.model.ViewCardTransactionRequest;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -56,6 +57,10 @@ public final class ScenarioRunner {
                 if (seedMasters) {
                     AccountUpdateFixture.seed(datasource, envelope.required("accountUpdateFixture"));
                 }
+                boolean seedCards = envelope.has("cardMasterFixture");
+                if (seedCards) {
+                    CardMasterFixture.seed(datasource, envelope.required("cardMasterFixture"));
+                }
                 Object request = switch (scenario) {
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
@@ -77,6 +82,7 @@ public final class ScenarioRunner {
                     case "viewCardTransaction" -> mapper.treeToValue(facts, ViewCardTransactionRequest.class);
                     case "planCardList" -> mapper.treeToValue(facts, PlanCardListRequest.class);
                     case "completeCardList" -> mapper.treeToValue(facts, CompleteCardListRequest.class);
+                    case "viewCardDetail" -> mapper.treeToValue(facts, ViewCardDetailRequest.class);
                     case "viewCardAccount" -> mapper.treeToValue(facts, ViewCardAccountRequest.class);
                     case "planCardAccountUpdate" -> mapper.treeToValue(facts, PlanCardAccountUpdateRequest.class);
                     case "saveCardAccountUpdate" -> mapper.treeToValue(facts, SaveCardAccountUpdateRequest.class);
@@ -89,6 +95,9 @@ public final class ScenarioRunner {
                 }
                 if (seedMasters) {
                     response.set("accountUpdateFixture", AccountUpdateFixture.read(datasource, mapper));
+                }
+                if (seedCards) {
+                    response.set("cardMasterFixture", CardMasterFixture.read(datasource, mapper));
                 }
                 System.out.println("@RESULT " + mapper.writeValueAsString(response));
             }

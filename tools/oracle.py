@@ -254,21 +254,24 @@ def oracle(program, case, work):
         after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
 
-    if program == "COCRDLIC":
-        from card_list import CARD_LAYOUT, arguments, filters
+    if program in ("COCRDLIC", "COCRDSLC"):
+        from card_list import CARD_LAYOUT, arguments as card_list_arguments, filters
+        from card_view import arguments as card_view_arguments
 
         if case["missing_file"]:
             sequential("CARDFILE")
         else:
             load("card", "CARDFILE", CARD_LAYOUT, case["cards"])
+        arguments = card_list_arguments(case) if program == "COCRDLIC" else card_view_arguments(case)
         sequential("FILTERFILE").write_bytes("".join(filters(case)).encode("ascii"))
-        job = subprocess.run([BIN / "COCRDLIC-fallback", *arguments(case)], capture_output=True,
+        job = subprocess.run([BIN / f"{program}-fallback", *arguments], capture_output=True,
                              env=env, cwd=work, check=True)
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         lines = job.stdout.split(b"\n")
         response, = [line.removeprefix(b"RESPONSE=") for line in lines if line.startswith(b"RESPONSE=")]
         commarea, = [line.removeprefix(b"COMMAREA=") for line in lines if line.startswith(b"COMMAREA=")]
-        response += b"".join(line.removeprefix(b"ROW=") for line in lines if line.startswith(b"ROW="))
+        row_prefix = b"ROW=" if program == "COCRDLIC" else b"DETAIL="
+        response += b"".join(line.removeprefix(row_prefix) for line in lines if line.startswith(row_prefix))
         return dict(exit=0, abend=None, response=response, commarea=commarea,
                     cards=b"" if case["missing_file"] else dump("card", "CARDFILE"))
 

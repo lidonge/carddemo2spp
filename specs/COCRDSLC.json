@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COCRDSLC/0000-MAIN",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COCRDSLC.cbl"
+  },
+  "purpose": "Retrieve a card detail by primary card number while preserving the legacy request and COMMAREA behavior.",
+  "inputs": [
+    {
+      "name": "Lookup",
+      "type_or_field": "Direct request with optional fixed-width account and card filters, or selected numeric account and card already present in session."
+    },
+    {
+      "name": "Card master",
+      "type_or_field": "Read-only rows keyed by the exact card number, with account, CVV, holder, expiration and status."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Result",
+      "type_or_field": "Semantic status, optional card detail with holder, expiration and status, and account/card request values for the session."
+    },
+    {
+      "name": "Data effect",
+      "type_or_field": "All master rows remain unchanged."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Direct input is blank, low values, an asterisk placeholder or an all-zero field",
+      "then": "Treat it as missing. Validate both fields and clear each invalid or missing session field independently."
+    },
+    {
+      "when": "Both fields are missing",
+      "then": "Return NoInput, overriding either required-field message."
+    },
+    {
+      "when": "Only one field is missing or invalid",
+      "then": "Report the issue for that field. An account issue wins when both fields have issues, except for the both-missing rule."
+    },
+    {
+      "when": "Input is a trusted selection from the list",
+      "then": "Use the numeric session values as the search context without repeating direct input validation."
+    },
+    {
+      "when": "Direct inputs are valid or this is a trusted selection",
+      "then": "Read by exact card number only. A mismatching request account does not suppress a found detail or change the session account."
+    },
+    {
+      "when": "Master row is found",
+      "then": "Return the holder, expiration and active status. The legacy response exposes month and year as stored substrings."
+    },
+    {
+      "when": "Master row is absent or the file cannot be read",
+      "then": "Return Missing or ReadError, keep session account and card, and return no detail."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The only data access is an exact card primary-key read.",
+    "Plain request and response fields replace terminal transport. Render text in APP locale."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Compare business response and session fields using the indexed CICS boundary. Screen presentation and terminal abend routing are outside the lookup."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COCRDSLC.cbl:248",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-SEND-MAP",
+          "2000-PROCESS-INPUTS",
+          "9000-READ-DATA",
+          "SEND-PLAIN-TEXT",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COCRDSLC.cbl:394",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-SETUP-SCREEN-VARS",
+        "at": "COCRDSLC.cbl:457",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2200-EDIT-MAP-INPUTS",
+        "at": "COCRDSLC.cbl:608",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2210-EDIT-ACCOUNT",
+          "2220-EDIT-CARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2210-EDIT-ACCOUNT",
+        "at": "COCRDSLC.cbl:647",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2220-EDIT-CARD",
+        "at": "COCRDSLC.cbl:685",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-DATA",
+        "at": "COCRDSLC.cbl:726",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9100-GETCARD-BYACCTCARD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-GETCARD-BYACCTCARD",
+        "at": "COCRDSLC.cbl:736",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

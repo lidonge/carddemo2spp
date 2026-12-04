@@ -20,3 +20,5 @@
 | CBACT04C | Account/xref guard order, specific-before-default lookup | Preserve prior group total when skipped or missing data, choose Emit by resolved nonzero rate, calculate truncated monthly interest and add it to the prior total, account closure quantum transfers and EOF compatibility |
 
 Lead accepted neither complete Qwen draft verbatim. Both final implementations were reviewed as corrected translations.
+
+Round 5 card-list and card-detail verification used the installed Basic CLI `1.0-SNAPSHOT` with jar SHA-256 `55e35ea4555bca6778ee60085c19d73f6150982b0d686b63b83e00b6be3d508d`, JDK 25 and H2 2.2.224. The drafts used production tag `qwen3-coder-spp-c:latest`, model ID `27680c3ecdd9`. [Oracle and APP review details](cics-oracle.md)

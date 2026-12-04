@@ -9,6 +9,7 @@ from account_update import account_update_job
 from account_view import account_view_job
 from billing import bill_job
 from card_list import card_list_job
+from card_view import card_view_job
 from daily_report import daily_report
 from daily_verification import verify_daily
 from indexed_listing import LISTINGS, listing_result
@@ -44,12 +45,15 @@ class Scenarios:
         if not exc_type and result:
             raise RuntimeError(f"Generated S++ runner exited {result}")
 
-    def run(self, scenario, *, journal_fixture=None, account_update_fixture=None, **request):
+    def run(self, scenario, *, journal_fixture=None, account_update_fixture=None,
+            card_master_fixture=None, **request):
         envelope = {"scenario": scenario, "request": request}
         if journal_fixture is not None:
             envelope["journalFixture"] = journal_fixture
         if account_update_fixture is not None:
             envelope["accountUpdateFixture"] = account_update_fixture
+        if card_master_fixture is not None:
+            envelope["cardMasterFixture"] = card_master_fixture
         self.process.stdin.write(json.dumps(envelope) + "\n")
         self.process.stdin.flush()
         for line in self.process.stdout:
@@ -185,6 +189,8 @@ def candidate(program, case, scenarios):
         return account_update_job(case, scenarios)
     if program == "COCRDLIC":
         return card_list_job(case, scenarios)
+    if program == "COCRDSLC":
+        return card_view_job(case, scenarios)
 
     if program == "COTRN00C":
         return transaction_browse_job(case, scenarios)

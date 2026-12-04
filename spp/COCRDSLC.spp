@@ -1,0 +1,86 @@
+domain carddemo;
+
+Entity CardMasterRow {
+    String card;
+    long account;
+    String name;
+    String expires;
+    String active;
+}
+
+Enum CardDetailInput { Direct, Selected }
+Enum CardDetailOutcome {
+    Found, NoInput, AccountRequired, CardRequired, InvalidAccount, InvalidCard, Missing, ReadError
+}
+
+Role CardDetailRequest {
+    CardDetailInput input;
+    CardListFilter accountFilter;
+    CardListFilter cardFilter;
+    String account;
+    String card;
+    boolean masterAvailable;
+}
+
+Contract CardDetailResult {
+    CardDetailOutcome outcome;
+    String account;
+    String card;
+    String holder;
+    String expiry;
+    String status;
+}
+
+atomic query findCardMasterRow(CardMasterRow, CardMasterRow[]);
+
+atomic calculate validateCardDetail(CardDetailRequest, CardDetailResult, CardMasterRow) {
+    CardDetailResult.outcome = CardDetailOutcome.Missing;
+    CardDetailResult.holder = null;
+    CardDetailResult.expiry = null;
+    CardDetailResult.status = null;
+    CardDetailResult.account = CardListZeroAccount;
+    CardDetailResult.card = CardListZeroCard;
+    if (CardDetailRequest.input == CardDetailInput.Selected) {
+        CardDetailResult.account = CardDetailRequest.account;
+        CardDetailResult.card = CardDetailRequest.card;
+    } else {
+        if (CardDetailRequest.accountFilter == CardListFilter.Valid) {
+            CardDetailResult.account = CardDetailRequest.account;
+        }
+        if (CardDetailRequest.cardFilter == CardListFilter.Valid) {
+            CardDetailResult.card = CardDetailRequest.card;
+        }
+        if (CardDetailRequest.accountFilter == CardListFilter.Absent && CardDetailRequest.cardFilter == CardListFilter.Absent) {
+            CardDetailResult.outcome = CardDetailOutcome.NoInput;
+        } else if (CardDetailRequest.accountFilter == CardListFilter.Absent) {
+            CardDetailResult.outcome = CardDetailOutcome.AccountRequired;
+        } else if (CardDetailRequest.accountFilter == CardListFilter.Invalid) {
+            CardDetailResult.outcome = CardDetailOutcome.InvalidAccount;
+        } else if (CardDetailRequest.cardFilter == CardListFilter.Absent) {
+            CardDetailResult.outcome = CardDetailOutcome.CardRequired;
+        } else if (CardDetailRequest.cardFilter == CardListFilter.Invalid) {
+            CardDetailResult.outcome = CardDetailOutcome.InvalidCard;
+        }
+    }
+    CardMasterRow.card = CardDetailResult.card;
+    if (CardDetailResult.outcome == CardDetailOutcome.Missing && !CardDetailRequest.masterAvailable) {
+        CardDetailResult.outcome = CardDetailOutcome.ReadError;
+    }
+}
+
+atomic calculate projectCardDetail(CardMasterRow[], CardDetailResult) {
+    for (CardMasterRow row : CardMasterRow[]) {
+        CardDetailResult.holder = row.name;
+        CardDetailResult.expiry = row.expires;
+        CardDetailResult.status = row.active;
+        CardDetailResult.outcome = CardDetailOutcome.Found;
+    }
+}
+
+readonly Scenario serial viewCardDetail(CardDetailRequest, CardMasterRow, CardMasterRow[], CardDetailResult) {
+    validateCardDetail;
+    if (CardDetailResult.outcome == CardDetailOutcome.Missing) {
+        findCardMasterRow;
+        projectCardDetail;
+    }
+}

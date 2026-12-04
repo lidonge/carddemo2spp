@@ -10,6 +10,9 @@ tables entities {
     table CARD_JOURNAL_ROWS(CardJournalRow) {
         primarykey(CardJournalRow.id);
     }
+    table CARD_MASTER(CardMasterRow) {
+        primarykey(CardMasterRow.card);
+    }
 }
 
 scope {

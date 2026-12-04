@@ -110,7 +110,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
 | COADM01C | 288 | — | — | — | — | — |
 | COCRDLIC | 1459 | 173 | 93 | 0 | 续页键取满页后的下一条物理记录，零页码倒查减一后变成 1 | 采用有序行与位置标记的表示，lead 重写筛选、游标与错误处理 |
-| COCRDSLC | 887 | — | — | — | — | — |
+| COCRDSLC | 887 | 86 | 87 | 0 | 只按卡号读取，保留请求账号与卡所属账号不一致时返回详情的行为 | 采用直接与预选请求的分流，lead 重写校验、结果和 APP 查询绑定 |
 | COCRDUPC | 1560 | — | — | — | — | — |
 | CODATE01 | 524 | — | — | — | — | — |
 | COMEN01C | 308 | — | — | — | — | — |
@@ -145,6 +145,8 @@ COACTUPC 的 142 例比较业务 response、COMMAREA 及完整账户、客户和
 
 COCRDLIC 的 93 例比较卡列表的账号、卡号及状态，完整的 150 字节卡主档记录，以及 COMMAREA 的用户、客户、筛选值、首尾游标、页码和续页标记。迁移适配器提供有序卡记录并渲染 APP locale，S++ 决定筛选结果、页码、续页方向和诊断。Python codec 65 行，GnuCOBOL oracle boundary 160 行，单列为 scaffolding。APP review 产生 0 个 holes，沿用已通过 Basic CLI 的 testing resource。`leadkit tests` 和 `leadkit triage` 缺少程序 descriptor，差分覆盖用手写边界与固定种子的 fixtures。 [COCRDLIC SPEC](specs/COCRDLIC.json) · [差分明细](evidence/COCRDLIC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-累计完成 12 项 core batch 与 7 项 CICS，1,548 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+COCRDSLC 的 87 例比较持卡人、到期月份与年份、卡状态、业务诊断、COMMAREA 用户和客户以及请求账号与卡号。S++ 使用 APP 生成的 H2 卡主档 repository，按精确卡号读取。差分对照 H2 查询后的卡主档业务字段，迁移 codec 从原 fixture 补回未进入业务表的 CVV 和 filler。Scaffolding 单列为 Python codec 36 行、Java fixture 49 行和 GnuCOBOL boundary 87 行。APP review 拒绝两个无改动提案，最终主键和查询绑定由 Basic CLI 生成并执行验证。`leadkit tests` 缺少程序 descriptor。COCRDLIC、COTRN01C、COACTUPC 的 311 例回归报告与已提交证据逐字节一致。 [COCRDSLC SPEC](specs/COCRDSLC.json) · [差分明细](evidence/COCRDSLC-difftest.json) · [APP repository](spp/card-master.app)
 
-后续有 18 项 CICS。下一项是 **COCRDSLC**（卡片详情），随后处理 **COCRDUPC**（卡片更新）。
+累计完成 12 项 core batch 与 8 项 CICS，1,635 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+
+后续有 17 项 CICS。下一项是 **COCRDUPC**（卡片更新）。`carddemo-online-api/evidence/cics-oracle.md` 已记录该程序的 cb2j G1–G10。

@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152}
 GENERATED = 64
 
 
@@ -857,6 +857,58 @@ def generated_online_card_list(rng, index):
                                     page=rng.randrange(10), has_next=rng.choice((False, True)))
 
 
+def card_view_fixture(name, cards=(), *, account="", card_filter="", selected=False,
+                      selected_account=1, selected_card=1, missing_file=False):
+    return name, dict(cards=list(cards), account=account, card=card_filter, selected=selected,
+                      selected_keys=[account_id(selected_account), card(selected_card)],
+                      session=("DEMOUSR1", "000000024"), missing_file=missing_file)
+
+
+def card_view_edges():
+    rows = [card_row(1, account=1, name="Fifty characters " + "x" * 33, cvv=932, filler="legacy filler"),
+            card_row(2, account=1, active="N", expires="2057X02!18"),
+            card_row(3, account=3, active=" ", expires=" " * 10),
+            card_row(4, card="0000000000000000")]
+    yield card_view_fixture("no_input", rows)
+    yield card_view_fixture("both_zero", rows, account="0" * 11, card_filter="0" * 16)
+    yield card_view_fixture("raw_low_values", rows, account="\0" * 11, card_filter="\0" * 16)
+    yield card_view_fixture("asterisk_placeholders", rows, account="*", card_filter="*")
+    yield card_view_fixture("empty_account", rows, card_filter=card(1))
+    yield card_view_fixture("empty_card", rows, account=account_id(1))
+    yield card_view_fixture("both_invalid_account_error_wins", rows, account="1", card_filter="x" * 16)
+    yield card_view_fixture("invalid_account_with_valid_card", rows, account="a" * 11, card_filter=card(1))
+    yield card_view_fixture("invalid_card_with_valid_account", rows, account=account_id(1), card_filter="9")
+    yield card_view_fixture("invalid_account_over_missing_card", rows, account="ABC", card_filter="*")
+    yield card_view_fixture("missing_account_over_invalid_card", rows, account="*", card_filter="bad")
+    yield card_view_fixture("exact_key_full_width", rows, account=account_id(1), card_filter=card(1))
+    yield card_view_fixture("account_mismatch_still_finds_card", rows, account=account_id(999), card_filter=card(1))
+    yield card_view_fixture("date_separators_are_not_parsed", rows, account=account_id(1), card_filter=card(2))
+    yield card_view_fixture("blank_expiry_and_status", rows, account=account_id(3), card_filter=card(3))
+    yield card_view_fixture("exact_key_not_found", rows, account=account_id(1), card_filter=card(5))
+    yield card_view_fixture("valid_direct_input_empty_master", account=account_id(1), card_filter=card(1))
+    yield card_view_fixture("selected_input_overrides_direct_fields", rows, account="x", card_filter="x",
+                            selected=True, selected_account=4, selected_card=2)
+    yield card_view_fixture("selected_zero_bypasses_direct_input_guard", rows, selected=True,
+                            selected_account=0, selected_card=0)
+    yield card_view_fixture("selected_card_not_found", rows, selected=True, selected_card=6)
+    yield card_view_fixture("missing_master_ignored_for_invalid_input", missing_file=True)
+    yield card_view_fixture("missing_master_valid_input", account=account_id(1), card_filter=card(1),
+                            missing_file=True)
+    yield card_view_fixture("selected_missing_master", selected=True, missing_file=True)
+
+
+def generated_card_view(rng, index):
+    rows = [card_row(key, account=rng.randrange(1, 10), active=rng.choice("YN "),
+                     expires=f"{rng.randrange(2026, 2060)}-{rng.randrange(1, 13):02d}-02",
+                     cvv=rng.randrange(1000), filler=f"synthetic {key}")
+            for key in rng.sample(range(1, 12), rng.randrange(0, 11))]
+    return card_view_fixture(f"generated_{index:03d}", rows,
+                             account=rng.choice(("", account_id(rng.randrange(1, 10)), "*", "X")),
+                             card_filter=rng.choice(("", card(rng.randrange(1, 12)), card(rng.randrange(1, 12)), "X")),
+                             selected=rng.choice((False, True)), selected_account=rng.randrange(1, 10),
+                             selected_card=rng.randrange(1, 13), missing_file=index % 19 == 0)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -878,6 +930,7 @@ def cases(program):
         "COACTVWC": (account_view_edges, generated_account_view),
         "COACTUPC": (account_update_edges, generated_account_update),
         "COCRDLIC": (online_card_list_edges, generated_online_card_list),
+        "COCRDSLC": (card_view_edges, generated_card_view),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])
