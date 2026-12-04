@@ -175,7 +175,7 @@ COMEN01C 完成 92 例、0 diffs，比较 80 字节诊断与 121 字节业务 CO
 
 COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项均已定义，原程序只验证选项范围。管理员入口权限来自 COSGN00C。25 行共用菜单 codec 和 60 行 GnuCOBOL CICS boundary 单列为迁移 scaffolding。APP review 有 0 个 holes，工具缺少 native descriptor。COMEN01C 的 92 例回归报告与已提交证据逐字节一致。 [规则卡](specs/COADM01C.json) · [差分明细](evidence/COADM01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coadm01c-administration-menu-business-rules)
 
-累计完成 12 项 core batch 与 19 项 CICS，共 2,585 例、0 diffs。四项新转换的 lead-corrected 训练对已保存到 `~/sppj/lora-data/carddemo-pairs/`。合入 master 后再运行 harvest。
+累计完成 12 项 core batch 与 19 项在线流程，共 2,585 例、0 diffs。全量重跑的 31 份报告与各自已提交的 evidence 逐字节一致。四项新转换的 lead-corrected 训练对已保存到 `~/sppj/lora-data/carddemo-pairs/`。合入 master 后再运行 harvest。
 
 COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。 [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
 
