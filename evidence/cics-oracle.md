@@ -110,3 +110,17 @@ The APP review proposed no change to the query hole. The scaffold's repository g
 The public source hit the same six missing MQ copybooks as COACCT01. The cb2j run at `827d71fe125e9b1a389ea355d52dda46f54cb5cc` terminated in source COPY composition on `CMQGMOV` and emitted no executable main Java.
 
 This program has no keyed file effect. The [GnuCOBOL fallback](../tools/prepare_system_date_oracle.py) runs the original response STRING and substitutes one frozen `FUNCTION CURRENT-DATE` reading for CICS ASKTIME and FORMATTIME. The suite compares the full 1000-byte reply with the generated S++ clock projection and APP renderer. It covers midnight, year boundaries, leap day, and the two-digit time fields. CICS time configuration, MQ CCSID negotiation and syncpoint semantics are outside the comparison. [Pinned CODATE01 source](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-vsam-mq/cbl/CODATE01.cbl) · [CODATE01 difftest](CODATE01-difftest.json)
+
+## Remaining Db2 and IMS extensions
+
+The trials below used the private converter at `827d71fe125e9b1a389ea355d52dda46f54cb5cc` with jar SHA-256 `71a6214d24f558d3ddab0443ae0cde84c32ba9c5ffbcefcddae170734236429f`. They preserve the public pinned sources. Native Db2, IMS and cross-resource effects have yet to be compared.
+
+| Program | Converter result |
+| --- | --- |
+| COTRTUPC | Raw COPY failed independently compiling the level-10 `CSUTLDWY.cpy`, through `access_recordDirectMember` with `Missing DATA source declaration`. Inlining that fragment and removing the single-row priming query limit in scratch still failed in `access_recordDirectMember` with the same message. |
+| COPAUA0C | ProLeap rejected `EXEC DLI` at line 293, column 16. |
+| COPAUS0C | ProLeap rejected `EXEC DLI` at line 461, column 16. |
+| COPAUS1C | ProLeap rejected `EXEC DLI` at line 439, column 16. |
+| COPAUS2C | `ProgramTechnicalMembers.analyze` failed with incomplete source SQL operands. The SQL parser rejected `CURRENT DATE` in the INSERT and UPDATE, expecting TIMESTAMP after CURRENT. |
+
+The three DL/I trials returned process exit 0 but each main output was a 260-byte Java placeholder and had no business entry. The COTRTUPC and COPAUS2C trials emitted no runnable main Java. File-based oracle variants already used in this repository cover VSAM primary/alternate keys, whereas these extension programs require Db2 cursor and constraint behavior or IMS parent/child positioning, updates and transaction behavior. The COTRTLIC rule card records the business scope for that boundary. [COTRTLIC SPEC](../specs/COTRTLIC.json) · [Pinned Db2 extension](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2) · [Pinned IMS/Db2 extension](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq)

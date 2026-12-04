@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COTRTLIC/0000-MAIN",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COTRTLIC.cbl"
+  },
+  "purpose": "Browse transaction type reference data, request a change or removal, and confirm one pending operation.",
+  "inputs": [
+    {
+      "name": "Type and description filters",
+      "type_or_field": "Optional two-byte type code and at most fifty bytes of description. Retain the previous pair to detect changes."
+    },
+    {
+      "name": "Browse action and state",
+      "type_or_field": "Open, refresh, next or previous; a single-decimal page, account-independent first/last type anchors and next-page indicator."
+    },
+    {
+      "name": "Proposed action",
+      "type_or_field": "At most one delete or update selection, together with its row key, proposed description and previous row text."
+    },
+    {
+      "name": "Database",
+      "type_or_field": "Transaction types keyed by two-byte code, and related transaction category rows that can prevent deletion."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Response",
+      "type_or_field": "Ordered type and description rows, semantic validation or DB outcome, and pending action when applicable."
+    },
+    {
+      "name": "State",
+      "type_or_field": "Effective filters, selected row, one-digit page, first and last keys, continuation flag, and update/delete phase."
+    },
+    {
+      "name": "Database effects",
+      "type_or_field": "One updated description or deleted transaction type after successful confirmation; reads leave both tables unchanged."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Filter changes",
+      "then": "Reset the stored paging fields. Existing filter-change flags clear row selections at the next row edit; confirmation is treated as a fresh request when current filters or selection changed."
+    },
+    {
+      "when": "Type filter",
+      "then": "Blank, low values or two zero digits disables the type filter. Every other supplied type must be exactly two numeric bytes."
+    },
+    {
+      "when": "Description filter",
+      "then": "Blank and low values disable the description filter. For a supplied value use a SQL LIKE pattern made of percent, trimmed input, and percent. Percent and underscore in the input retain their SQL wildcard meaning."
+    },
+    {
+      "when": "A single action is selected",
+      "then": "Only update and delete are valid. Reject more than one selected action. Update compares the trimmed case-folded incoming and previous descriptions, and rejects a changed description if it is missing or contains characters other than ASCII letters, digits and spaces."
+    },
+    {
+      "when": "Cross-edit succeeds",
+      "then": "A successful count of zero matching rows produces the no-records diagnostic and invalidates both active filters."
+    },
+    {
+      "when": "Forward browse",
+      "then": "Retrieve ascending type codes at or after the start key and keep at most seven matching rows. The next matching row becomes the inclusive continuation key. At short-page EOF the last key comes from the initialized empty fetch buffer."
+    },
+    {
+      "when": "Reverse browse",
+      "then": "Read descending type codes strictly before the start key, filling the seven response positions from the end. Keep the previous first key as the new forward continuation anchor. Short reverse fetches take the original DB error path."
+    },
+    {
+      "when": "Confirmation of a pending update with unchanged selection and filters",
+      "then": "Write the trimmed description for the selected exact key with the legacy host field width. A zero SQL status completes the update. No row, deadlock or other negative SQL status leaves the update requested."
+    },
+    {
+      "when": "Confirmation of a pending delete with unchanged selection and filters",
+      "then": "Delete the exact type. A child reference blocks the deletion and leaves the request pending. On success reset the transaction's working COMMAREA for the next entry."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Transaction type",
+      "key": "Exact type and LIKE description, ordered by type and browse direction",
+      "lock": "none",
+      "when": "Browse, validate filters or refresh after a write"
+    },
+    {
+      "operation": "update",
+      "entity": "Transaction type",
+      "key": "Selected type code",
+      "lock": "Db2 statement",
+      "when": "Confirmed update"
+    },
+    {
+      "operation": "delete",
+      "entity": "Transaction type and category references",
+      "key": "Selected type code",
+      "lock": "Db2 statement",
+      "when": "Confirmed deletion"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "At most one type can be changed or deleted by one accepted request.",
+    "A query result contains at most seven business rows.",
+    "The selected key and pending action are retained across confirmation.",
+    "Terminal routing, layout and attribute handling are excluded."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The oracle route is pending because cb2j fails before DB execution. Fixture collation, VARCHAR padding, SQLCODE translation and the child constraint need verification before this unit can be accepted."
+    }
+  ],
+  "evidence": {
+    "entry": "0000-MAIN",
+    "paragraphs": [
+      {
+        "name": "0000-MAIN",
+        "at": "COTRTLIC.cbl:498",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-RECEIVE-MAP",
+          "2000-SEND-MAP",
+          "8000-READ-FORWARD",
+          "8100-READ-BACKWARDS",
+          "9200-UPDATE-RECORD",
+          "9300-DELETE-RECORD",
+          "9998-PRIMING-QUERY",
+          "SEND-LONG-TEXT",
+          "YYYY-STORE-PFKEY"
+        ],
+        "calls": []
+      },
+      {
+        "name": "COMMON-RETURN",
+        "at": "COTRTLIC.cbl:899",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-MAIN-EXIT",
+        "at": "COTRTLIC.cbl:916",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-RECEIVE-MAP",
+        "at": "COTRTLIC.cbl:919",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1100-RECEIVE-SCREEN",
+          "1200-EDIT-INPUTS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-RECEIVE-MAP-EXIT",
+        "at": "COTRTLIC.cbl:926",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-SCREEN",
+        "at": "COTRTLIC.cbl:930",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1100-RECEIVE-SCREEN-EXIT",
+        "at": "COTRTLIC.cbl:956",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-INPUTS",
+        "at": "COTRTLIC.cbl:960",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1210-EDIT-ARRAY",
+          "1220-EDIT-TYPECD",
+          "1230-EDIT-DESC",
+          "1290-CROSS-EDITS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1200-EDIT-INPUTS-EXIT",
+        "at": "COTRTLIC.cbl:978",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-ARRAY",
+        "at": "COTRTLIC.cbl:982",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "1211-EDIT-ARRAY-DESC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-ARRAY-EXIT",
+        "at": "COTRTLIC.cbl:1055",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1211-EDIT-ARRAY-DESC",
+        "at": "COTRTLIC.cbl:1060",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1240-EDIT-ALPHANUM-REQD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1211-EDIT-ARRAY-DESC-EXIT",
+        "at": "COTRTLIC.cbl:1092",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1220-EDIT-TYPECD",
+        "at": "COTRTLIC.cbl:1096",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1220-EDIT-TYPECD-EXIT",
+        "at": "COTRTLIC.cbl:1125",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-DESC",
+        "at": "COTRTLIC.cbl:1142",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1230-EDIT-DESC-EXIT",
+        "at": "COTRTLIC.cbl:1165",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1240-EDIT-ALPHANUM-REQD",
+        "at": "COTRTLIC.cbl:1181",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1240-EDIT-ALPHANUM-REQD-EXIT",
+        "at": "COTRTLIC.cbl:1235",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1290-CROSS-EDITS",
+        "at": "COTRTLIC.cbl:1239",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9100-CHECK-FILTERS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1290-CROSS-EDITS-EXIT",
+        "at": "COTRTLIC.cbl:1269",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-SEND-MAP",
+        "at": "COTRTLIC.cbl:1274",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "2100-SCREEN-INIT",
+          "2200-SETUP-ARRAY-ATTRIBS",
+          "2300-SCREEN-ARRAY-INIT",
+          "2400-SETUP-SCREEN-ATTRS",
+          "2500-SETUP-MESSAGE",
+          "2600-SEND-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "2000-SEND-MAP-EXIT",
+        "at": "COTRTLIC.cbl:1290",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-SCREEN-INIT",
+        "at": "COTRTLIC.cbl:1293",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2100-SCREEN-INIT-EXIT",
+        "at": "COTRTLIC.cbl:1325",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2200-SETUP-ARRAY-ATTRIBS",
+        "at": "COTRTLIC.cbl:1329",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2200-SETUP-ARRAY-ATTRIBS-EXIT",
+        "at": "COTRTLIC.cbl:1377",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2300-SCREEN-ARRAY-INIT",
+        "at": "COTRTLIC.cbl:1383",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2300-SCREEN-ARRAY-INIT-EXIT",
+        "at": "COTRTLIC.cbl:1433",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2400-SETUP-SCREEN-ATTRS",
+        "at": "COTRTLIC.cbl:1438",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2400-SETUP-SCREEN-ATTRS-EXIT",
+        "at": "COTRTLIC.cbl:1499",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2500-SETUP-MESSAGE",
+        "at": "COTRTLIC.cbl:1504",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2500-SETUP-MESSAGE-EXIT",
+        "at": "COTRTLIC.cbl:1582",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2600-SEND-SCREEN",
+        "at": "COTRTLIC.cbl:1587",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2600-SEND-SCREEN-EXIT",
+        "at": "COTRTLIC.cbl:1597",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8000-READ-FORWARD",
+        "at": "COTRTLIC.cbl:1603",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9400-OPEN-FORWARD-CURSOR",
+          "9450-CLOSE-FORWARD-CURSOR",
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "8000-READ-FORWARD-EXIT",
+        "at": "COTRTLIC.cbl:1724",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8100-READ-BACKWARDS",
+        "at": "COTRTLIC.cbl:1727",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9500-OPEN-BACKWARD-CURSOR",
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "8100-READ-BACKWARDS-EXIT",
+        "at": "COTRTLIC.cbl:1794",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9550-CLOSE-BACK-CURSOR"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-CHECK-FILTERS",
+        "at": "COTRTLIC.cbl:1801",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9100-CHECK-FILTERS-EXIT",
+        "at": "COTRTLIC.cbl:1834",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9200-UPDATE-RECORD",
+        "at": "COTRTLIC.cbl:1837",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-UPDATE-RECORD-EXIT",
+        "at": "COTRTLIC.cbl:1892",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-DELETE-RECORD",
+        "at": "COTRTLIC.cbl:1896",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9300-DELETE-RECORD-EXIT",
+        "at": "COTRTLIC.cbl:1938",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9400-OPEN-FORWARD-CURSOR",
+        "at": "COTRTLIC.cbl:1942",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9400-OPEN-FORWARD-CURSOR-EXIT",
+        "at": "COTRTLIC.cbl:1965",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9450-CLOSE-FORWARD-CURSOR",
+        "at": "COTRTLIC.cbl:1970",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9450-CLOSE-FORWARD-CURSOR-EXIT",
+        "at": "COTRTLIC.cbl:1993",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9500-OPEN-BACKWARD-CURSOR",
+        "at": "COTRTLIC.cbl:1997",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9500-OPEN-BACKWARD-CURSOR-EXIT",
+        "at": "COTRTLIC.cbl:2021",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9550-CLOSE-BACK-CURSOR",
+        "at": "COTRTLIC.cbl:2026",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "9999-FORMAT-DB2-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9550-CLOSE-BACK-CURSOR-EXIT",
+        "at": "COTRTLIC.cbl:2049",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-PLAIN-TEXT",
+        "at": "COTRTLIC.cbl:2066",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-PLAIN-TEXT-EXIT",
+        "at": "COTRTLIC.cbl:2077",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-LONG-TEXT",
+        "at": "COTRTLIC.cbl:2085",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-LONG-TEXT-EXIT",
+        "at": "COTRTLIC.cbl:2096",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

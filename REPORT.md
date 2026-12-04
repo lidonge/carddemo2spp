@@ -153,8 +153,10 @@ CORPT00C 比较 JOBS 队列的全部 80 字节记录、响应诊断与字段重�
 
 COACCT01 比较完整的 1000 字节 MQ reply 或 error payload，以及全部账户行。请求为四字节功能码和十一字节账户键。S++ 使用 APP 生成的主键 repository 查询账户，APP locale 渲染标签及有符号 DISPLAY 字段。53 行请求／格式适配和 91 行 oracle boundary 单列为 scaffolding。APP review 拒绝 1 个 query hole，最终绑定通过 Basic CLI 和 H2 差分。工具缺少 native descriptor，未生成 `.spptest`。 [COACCT01 SPEC](specs/COACCT01.json) · [差分明细](evidence/COACCT01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coacct01-account-inquiry)
 
-CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜、年末、闰日和小时的前导零。APP locale 保留日期时间格式和标签，16 行格式适配、43 行 oracle boundary 单列为 scaffolding。APP review 没有 holes，沿用 shared testing application。工具缺少 native descriptor，未生成 `.spptest`。 [CODATE01 SPEC](specs/CODATE01.json) · [差分明细](evidence/CODATE01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#codate01-system-clock-inquiry)
+CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜、年末、闰日和小时的前导零。APP locale 保留日期时间格式和标签，16 行格式适配、44 行 oracle boundary 单列为 scaffolding。APP review 没有 holes，沿用 shared testing application。工具缺少 native descriptor，未生成 `.spptest`。 [CODATE01 SPEC](specs/CODATE01.json) · [差分明细](evidence/CODATE01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#codate01-system-clock-inquiry)
 
 累计完成 12 项 core batch 与 12 项 CICS，共 2,001 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 
 剩余 16 项 CICS。下一项为 **CORPT00C**（交易报表提交），优先对照日期校验、提交参数和作业请求的业务结果。
+
+剩余 13 项 CICS 程序。COTRTLIC 已建 SPEC 卡。cb2j 尚无法执行两项 Db2 transaction-type 流程或四项 IMS/Db2 authorization 流程，具体 converter 错误见 oracle 记录。下一阶段需要为这两类数据源确定可验收的 oracle；现有 indexed VSAM fixtures 已可覆盖账户与卡片主档。按既定顺序，菜单、sign-on 和用户管理留在这些业务程序之后。 [后续 oracle 记录](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
