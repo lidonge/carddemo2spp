@@ -1,7 +1,8 @@
 """Deterministic synthetic CardDemo job inputs."""
 from random import Random
 
-SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101, "CBACT02C": 29112, "CBACT03C": 29113}
+SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
+         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121}
 GENERATED = 64
 
 
@@ -182,6 +183,24 @@ def generated_cross_reference_listing(rng, idx):
     ])
 
 
+def customer_listing_edges():
+    yield "empty", dict(rows=[])
+    yield "missing_input", dict(rows=[], missing_input=True)
+    yield "duplicate_lines_and_fixed_filler", dict(rows=[
+        dict(customer=24, first="DEMO", last="CARDHOLDER", filler=" " * 167 + "Z"),
+        dict(customer=1, middle="A  B", state="AZ", country="USA", fico=775),
+    ])
+
+
+def generated_customer_listing(rng, idx):
+    numbers = rng.sample(range(1, 50), rng.randrange(1, 9))
+    return f"generated_{idx:03d}", dict(rows=[
+        dict(customer=number, first="DEMO", last=rng.choice(["KIM  J", "", "DOE/L"]),
+             fico=rng.randrange(300, 851), filler=rng.choice(["", "CUSTOMER  PADDING"]))
+        for number in numbers
+    ])
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -189,6 +208,7 @@ def cases(program):
         "CBACT01C": (account_extract_edges, generated_account_extract),
         "CBACT02C": (card_listing_edges, generated_card_listing),
         "CBACT03C": (cross_reference_listing_edges, generated_cross_reference_listing),
+        "CBCUS01C": (customer_listing_edges, generated_customer_listing),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

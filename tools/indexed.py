@@ -11,6 +11,7 @@ SCHEMAS = {
     "xref-interest": (50, 16, (25, 11)),
     "posted": (350, 16, None),
     "card": (150, 16, None),
+    "customer": (500, 9, None),
 }
 
 

@@ -4,6 +4,7 @@ Enum ListingReadStatus { Record, EndOfFile, IoError }
 
 Role ListingRead {
     ListingReadStatus status;
+    int copiesPerRecord;
 }
 
 Role ListingPlan {
@@ -11,16 +12,14 @@ Role ListingPlan {
     boolean finished;
 }
 
-const int CardRecordCopies = 1;
-
-atomic calculate planCardListing(ListingRead, ListingPlan) {
+atomic calculate planIndexedListing(ListingRead, ListingPlan) {
     ListingPlan.finished = ListingRead.status != ListingReadStatus.Record;
     ListingPlan.copies = 0;
     if (!ListingPlan.finished) {
-        ListingPlan.copies = CardRecordCopies;
+        ListingPlan.copies = ListingRead.copiesPerRecord;
     }
 }
 
-readonly Scenario serial listCardRecord(ListingRead, ListingPlan) {
-    planCardListing;
+readonly Scenario serial listIndexedRecord(ListingRead, ListingPlan) {
+    planIndexedListing;
 }

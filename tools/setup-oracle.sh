@@ -42,8 +42,9 @@ dest="$scratch/oracle"
 "${cobc[@]}" -std=ibm -free -m -o "$dest/CEE3ABD.so" oracle/CEE3ABD.cob
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/CBACT01C" "$upstream/app/cbl/CBACT01C.cbl"
 "${cobc[@]}" -std=ibm -free -m -o "$dest/COBDATFT.so" oracle/COBDATFT.cob
-"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/CBACT02C" "$upstream/app/cbl/CBACT02C.cbl"
-"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/CBACT03C" "$upstream/app/cbl/CBACT03C.cbl"
+for program in CBACT02C CBACT03C CBCUS01C; do
+    "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program" "$upstream/app/cbl/$program.cbl"
+done
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

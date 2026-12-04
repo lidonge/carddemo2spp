@@ -12,14 +12,20 @@ class Listing:
     layout: str
     width: int
     key: str
-    scenario: str
+    copies: int
+
+
+CUSTOMER = ("customer:n9 first:25 middle:25 last:25 address1:50 address2:50 address3:50 "
+            "state:2 country:3 zip:10 phone1:15 phone2:15 ssn:n9 governmentId:20 "
+            "birthDate:10 eftAccount:10 primary:1 fico:n3 filler:168")
 
 
 LISTINGS = {
     "CBACT02C": Listing("CARDFILE", "card", "card:16 account:n11 cvv:n3 name:50 expires:10 active:1 filler:59",
-                       150, "card", "listCardRecord"),
+                       150, "card", 1),
     "CBACT03C": Listing("XREFFILE", "xref-post", "card:16 customer:n9 account:11 filler:14",
-                       50, "card", "listCrossReferenceRecord"),
+                       50, "card", 2),
+    "CBCUS01C": Listing("CUSTFILE", "customer", CUSTOMER, 500, "customer", 2),
 }
 
 
@@ -39,7 +45,8 @@ def listing_result(program, case, scenarios):
     listing = LISTINGS[program]
 
     def plan(status):
-        return scenarios.run(listing.scenario, listingRead=dict(status=status), listingPlan={})["listingPlan"]
+        facts = dict(status=status, copiesPerRecord=listing.copies)
+        return scenarios.run("listIndexedRecord", listingRead=facts, listingPlan={})["listingPlan"]
 
     def planned_rows():
         for row in sorted(case["rows"], key=lambda row: row[listing.key]):

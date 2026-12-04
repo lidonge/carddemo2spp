@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBCUS01C/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBCUS01C.cbl"
+  },
+  "purpose": "List indexed Customer records and preserve the number of occurrences of each record in job output.",
+  "inputs": [
+    {
+      "name": "ListingRead",
+      "type_or_field": "A semantic status for one indexed read or the initial open failure. The APP owns the raw record bytes. The APP supplies the configured number of copies per successful read."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ListingPlan",
+      "type_or_field": "Record copy count, zero for end-of-file or I/O failure, and an indication to finish the job for either terminal status."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Indexed open or read reports an error",
+      "then": "Emit zero copies, request termination, and let the APP render the diagnostic and job abend."
+    },
+    {
+      "when": "Indexed read reaches EOF",
+      "then": "Emit zero copies and request normal termination."
+    },
+    {
+      "when": "Indexed read returns a record",
+      "then": "Emit 2 consecutive copies of the same 500-byte group record in primary-key order and continue."
+    }
+  ],
+  "branches": [
+    {
+      "when": "The file opens and is empty",
+      "outcome": "APP emits start and end lines with no records."
+    }
+  ],
+  "errors": [
+    {
+      "code": "Abend999",
+      "when": "The job receives an unexpected file status."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "Customer",
+      "key": "9-digit customer ID",
+      "lock": "read-only batch input",
+      "when": "Input has opened and EOF has not been reached."
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Read-only files have no writes. APP templates own headers, trailers, and diagnostics; record output preserves padding and order."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBCUS01C.cbl:71",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "0000-CUSTFILE-OPEN",
+          "1000-CUSTFILE-GET-NEXT",
+          "9000-CUSTFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1000-CUSTFILE-GET-NEXT",
+        "at": "CBCUS01C.cbl:92",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "0000-CUSTFILE-OPEN",
+        "at": "CBCUS01C.cbl:118",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-CUSTFILE-CLOSE",
+        "at": "CBCUS01C.cbl:136",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "Z-ABEND-PROGRAM",
+          "Z-DISPLAY-IO-STATUS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "Z-ABEND-PROGRAM",
+        "at": "CBCUS01C.cbl:154",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      },
+      {
+        "name": "Z-DISPLAY-IO-STATUS",
+        "at": "CBCUS01C.cbl:161",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CEE3ABD",
+        "at": "CBCUS01C.cbl:158"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBCUS01C.cbl:158"
+      },
+      {
+        "name": "CEE3ABD",
+        "at": "CBCUS01C.cbl:158"
+      }
+    ],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planIndexedListing(ListingRead, ListingPlan)"
+  }
+}
