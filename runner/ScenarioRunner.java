@@ -8,6 +8,7 @@ import com.servpp.service.runtime.GeneratedApplicationDeployment;
 import demo.carddemo.carddemo.model.CalculateCategoryInterestRequest;
 import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
 import demo.carddemo.carddemo.model.CompileDailyReportRowRequest;
+import demo.carddemo.carddemo.model.CompileStatementStepRequest;
 import demo.carddemo.carddemo.model.ExtractAccountRequest;
 import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
@@ -39,6 +40,7 @@ public final class ScenarioRunner {
                     case "listIndexedRecord" -> mapper.treeToValue(facts, ListIndexedRecordRequest.class);
                     case "verifyDailyTransaction" -> mapper.treeToValue(facts, VerifyDailyTransactionRequest.class);
                     case "compileDailyReportRow" -> mapper.treeToValue(facts, CompileDailyReportRowRequest.class);
+                    case "compileStatementStep" -> mapper.treeToValue(facts, CompileStatementStepRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);

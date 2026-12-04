@@ -59,7 +59,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | CBCUS01C | 178 | 25（共用） | 67 | 0 | 两次 DISPLAY 保留，覆盖字段填充 | 采用成功状态和终止条件，lead 合并到共用 scenario |
 | CBTRN01C | 494 | 29 | 74 | 0 | EOF 仍执行一次查找，保留 | 采用 EOF 抑制输出及查找顺序，lead 修正参与者与控制流 |
 | CBTRN03C | 649 | 90 | 77 | 0 | 首条范围外交易结束扫描，EOF 重计最后金额，最后账户无 subtotal | 采用金额宽度及 page/subtotal 概念，lead 重排控制流并修正收尾累计 |
-| CBSTM03A | 924 | — | — | — | GnuCOBOL 扩展 tab 后截断 copybook | — |
+| CBSTM03A | 924 | 56 | 80 | 0 | 首读 EOF abend，HTML footer 省略金额，保留两项行为 | 采用客户优先和总额累计，lead 修正 EOF、类型和总额保留 |
 | CBSTM03B | 230 | — | — | — | 待转换 | — |
 | CBEXPORT | 582 | — | — | — | 索引键需要在 FD 中声明 | — |
 | CBIMPORT | 487 | — | — | — | 索引键需要在 FD 中声明 | — |
@@ -78,18 +78,20 @@ CBTRN01C 比较 350 字节交易打印行、查找输出、六种 DD open 失败
 
 CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查找 abend。77 例覆盖分页、日期边界、同一账户不同卡的 subtotal、signed DISPLAY 溢出、零值抑制和最后一笔重复累计。APP locale 与文件适配器渲染标题、栏位和金额编辑。诊断日志和未注入的物理 I/O 故障留待验证。APP review 有 0 个 holes，native suite 工具报告缺少 binding。 [差分明细](evidence/CBTRN03C-difftest.json) · [规则卡](specs/CBTRN03C.json)
 
+CBSTM03A 逐字节比较 80 字节文本和 100 字节 HTML 对账单，并比较退出码及 abend 类别。覆盖空交易文件、缺失 DD、账户及客户缺失、同账户多卡、有符号金额溢出和 51 × 10 表容量。APP locale 和文件适配器渲染文本及 HTML。APP review 有 0 个 holes，\`leadkit tests\` 缺少该程序的 native descriptor 与 binding。 [差分明细](evidence/CBSTM03A-difftest.json) · [规则卡](specs/CBSTM03A.json)
+
 ### GnuCOBOL oracle 兼容
 
-- **CBSTM03A** 用 `-std=ibm -ftab-width=4` 编译。默认 tab 展开会把 `CUSTREC.cpy` 的 PICTURE 子句推到 fixed-format 第 72 列之外。该选项只用于这份 oracle 的编译。
+- **CBSTM03A** 用 `-std=ibm -ftab-width=4` 编译。默认 tab 展开会把 `CUSTREC.cpy` 的 PICTURE 子句推到 fixed-format 第 72 列之外。该选项只用于这份 oracle 的编译。Oracle patch 省略仅用于诊断的 z/OS PSA/TCB/TIOT 访问。实际运行加载原版 CBSTM03B。CEE3ABD shim 同时支持有参数和无参数调用。 [Statement patch](oracle/patches/CBSTM03A.patch)
 - **CBEXPORT / CBIMPORT** 的 indexed SELECT 需要在关联 FD 记录中声明主键。Oracle 补丁在字节偏移 27 处暴露原有的 4 字节 `PIC 9(9) COMP` 序号，两侧保留 27 和 469 字节，记录仍为 500 字节。编译脚本仅对 scratch 副本打补丁。 [Export patch](oracle/patches/CBEXPORT.patch) · [Import patch](oracle/patches/CBIMPORT.patch)
 
-三个可执行文件已由 GnuCOBOL 3.1.2 生成。它们的作业级运行和 S++ 差分留待各自的转换。
+三个可执行文件已由 GnuCOBOL 3.1.2 生成。CBEXPORT 与 CBIMPORT 的作业级比较留待各自的转换。
 
 ## CICS oracle 路线
 
-首选 **GnuCOBOL + thin CICS stub**，先做 COBIL00C 和 COTRN02C。两者共用 indexed READ、STARTBR / READPREV / ENDBR、WRITE、BMS SEND / RECEIVE 和 COMMAREA RETURN / XCTL。COBIL00C 另需账户 REWRITE 和冻结时钟的 ASKTIME / FORMATTIME。固定版本自带 `COBIL00` / `COTRN02` 的 symbolic BMS copybook，oracle 可复用 batch 的 GnuCOBOL 和 Berkeley DB 文件适配器。替换 EXEC CICS 调用的 oracle 副本可以保留 COBOL 的金额、分支和字段写入，同时对照 indexed 记录前后镜像、终止命令、COMMAREA、map 字节和字段属性。
+在线程序采用 **cb2j（cobol2java）CICS + VSAM** 作 oracle，在 NVMe 上使用转换器的独立副本。cb2j 将 VSAM 操作转为数据库表操作，验收比较操作后 DB rows、响应字段和 COMMAREA 业务字段。逐个程序记录 converter 的失败证据，再决定是否需要 thin CICS stub。
 
-此路线优于只比较业务逻辑，因为两个首选交易的文件和会话输出都进入验收。epyc 的 cobol2java CICS 路线留作需要更完整 runtime 语义时的备选，当前规划没有运行该 converter。批处理完成后先核验 RESP / RESP2、browse 边界、COMMAREA 长度和低值/空格区分。后续含 DB2、IMS 或 MQ 的选件还需要各自的适配器或公开 fixture。CICS stub 与在线差分尚未实现。
+优先验证 **COBIL00C** 和 **COTRN02C**。S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。APP 用普通 request 和 response 字段，BMS、屏幕导航及 SEND/RECEIVE MAP 属于原运行环境。
 
 | Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects | Qwen |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
@@ -121,6 +123,6 @@ CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查�
 
 ## Handoff
 
-Round 2 已完成 6 个 core batch 程序，共 421 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
+Round 2 已完成 7 个 core batch 程序，共 501 例、0 diffs。两项 pilot 累计 152 例、0 diffs。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
 
-下一项是 **CBSTM03A**，然后是 **CBSTM03B → CBEXPORT → CBIMPORT**。CBSTM03A 的入口还读取 z/OS PSA/TCB/TIOT 来打印 DD 诊断。编译验证覆盖 tab 兼容，运行 oracle 前需要隔离此平台依赖并加载真正的 CBSTM03B 模块。四项 batch 完成后，先用 **COBIL00C** 和 **COTRN02C** 验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。
+下一项是 **CBSTM03B**，然后是 **CBEXPORT → CBIMPORT**。四项剩余批处理中的 CBSTM03A 已完成 byte comparison。批处理结束后，先用 **COBIL00C** 和 **COTRN02C** 验证 CICS oracle。剩余在线程序的行数已登记，移植和差分状态待填。

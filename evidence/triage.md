@@ -12,3 +12,7 @@
 ## CBTRN01C
 
 Leadkit marked the five later DD open failures as harness limits. The byte evidence identifies a common cause for all five cases. GnuCOBOL emits implicit CLOSE warnings for previously opened DDs after the CEE3ABD shim runs. The raw oracle log records those warnings and the application transcript comparison filters that diagnostic prefix. The application error text, status, and abend code agree in all six DD open cases.
+
+## CBSTM03A
+
+Leadkit triage reported a missing native descriptor. Manual review classified the sole difference, `long_name`, as an APP rendering defect. The legacy text name is limited to 75 bytes and the HTML name to 50. The APP now applies each field width and preserves the HTML two-space delimiter. The earlier empty-file oracle crash came from the CEE3ABD shim reading an absent argument. After fixing both, all 80 cases match.

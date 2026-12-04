@@ -10,6 +10,7 @@ SCHEMAS = {
     "xref-post": (50, 16, None),
     "xref-interest": (50, 16, (25, 11)),
     "posted": (350, 16, None),
+    "statement-transaction": (350, 32, None),
     "card": (150, 16, None),
     "customer": (500, 9, None),
     "transaction-type": (60, 2, None),

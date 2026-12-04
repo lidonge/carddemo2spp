@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBSTM03A/<PROCEDURE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBSTM03A.CBL"
+  },
+  "purpose": "Choose statement production and accumulate each card’s expenses for the text and HTML outputs.",
+  "inputs": [
+    {
+      "name": "StatementFacts",
+      "type_or_field": "Step, legacy read success or end-of-file, existence of customer and account, and transaction amount in cents."
+    },
+    {
+      "name": "StatementState",
+      "type_or_field": "The running signed statement total in cents."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatementPlan",
+      "type_or_field": "Semantic outcome for APP processing."
+    }
+  ],
+  "rules": [
+    {
+      "when": "At the first transaction read",
+      "then": "Continue on success or accepted partial record. Otherwise report a transaction read error, including for an empty transaction file."
+    },
+    {
+      "when": "At cross-reference EOF",
+      "then": "Finish without opening another statement."
+    },
+    {
+      "when": "At a cross-reference read error",
+      "then": "Report a cross-reference read error."
+    },
+    {
+      "when": "At a cross-reference row",
+      "then": "Check customer first and then account. Stop at the first missing record. Otherwise reset the card total and begin a statement even when no transactions match."
+    },
+    {
+      "when": "At a matching transaction",
+      "then": "Emit the transaction and add its signed cents to the card total, wrapping at 100000000000 cents with truncation toward zero."
+    },
+    {
+      "when": "At end of the current card",
+      "then": "Finish the statement and expose its total. The text layout prints that total and the original HTML footer omits it."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Read statement transaction records in indexed card and transaction ID order, then cross-reference records in indexed card order.",
+    "The file adapter owns open and close status handling and the index cursor. APP templates own layout, text and amount editing.",
+    "Every XREF independently selects a statement even where multiple cards link to one account."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Linux oracle omits z/OS PSA, TCB and TIOT diagnostic output. Transaction fixtures stay within the declared table dimensions of 51 cards by 10 transactions."
+    }
+  ],
+  "evidence": {
+    "entry": "<PROCEDURE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<PROCEDURE-ENTRY>",
+        "at": "CBSTM03A.CBL:266",
+        "roles": [
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "0000-START",
+        "at": "CBSTM03A.CBL:296",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-MAINLINE",
+        "at": "CBSTM03A.CBL:316",
+        "roles": [],
+        "performs": [
+          "1000-XREFFILE-GET-NEXT",
+          "2000-CUSTFILE-GET",
+          "3000-ACCTFILE-GET",
+          "4000-TRNXFILE-GET",
+          "5000-CREATE-STATEMENT",
+          "9100-TRNXFILE-CLOSE",
+          "9200-XREFFILE-CLOSE",
+          "9300-CUSTFILE-CLOSE",
+          "9400-ACCTFILE-CLOSE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9999-GOBACK",
+        "at": "CBSTM03A.CBL:341",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-XREFFILE-GET-NEXT",
+        "at": "CBSTM03A.CBL:345",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "2000-CUSTFILE-GET",
+        "at": "CBSTM03A.CBL:368",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "3000-ACCTFILE-GET",
+        "at": "CBSTM03A.CBL:392",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "4000-TRNXFILE-GET",
+        "at": "CBSTM03A.CBL:416",
+        "roles": [],
+        "performs": [
+          "6000-WRITE-TRANS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5000-CREATE-STATEMENT",
+        "at": "CBSTM03A.CBL:458",
+        "roles": [],
+        "performs": [
+          "5100-WRITE-HTML-HEADER",
+          "5200-WRITE-HTML-NMADBS"
+        ],
+        "calls": []
+      },
+      {
+        "name": "5100-WRITE-HTML-HEADER",
+        "at": "CBSTM03A.CBL:506",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5100-EXIT",
+        "at": "CBSTM03A.CBL:554",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5200-WRITE-HTML-NMADBS",
+        "at": "CBSTM03A.CBL:558",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "5200-EXIT",
+        "at": "CBSTM03A.CBL:671",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "6000-WRITE-TRANS",
+        "at": "CBSTM03A.CBL:675",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8100-FILE-OPEN",
+        "at": "CBSTM03A.CBL:726",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "8100-TRNXFILE-OPEN",
+        "at": "CBSTM03A.CBL:730",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "8200-XREFFILE-OPEN",
+        "at": "CBSTM03A.CBL:765",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "8300-CUSTFILE-OPEN",
+        "at": "CBSTM03A.CBL:783",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "8400-ACCTFILE-OPEN",
+        "at": "CBSTM03A.CBL:801",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "8500-READTRNX-READ",
+        "at": "CBSTM03A.CBL:818",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "8599-EXIT",
+        "at": "CBSTM03A.CBL:849",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9100-TRNXFILE-CLOSE",
+        "at": "CBSTM03A.CBL:856",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "9200-XREFFILE-CLOSE",
+        "at": "CBSTM03A.CBL:873",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "9300-CUSTFILE-CLOSE",
+        "at": "CBSTM03A.CBL:889",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "9400-ACCTFILE-CLOSE",
+        "at": "CBSTM03A.CBL:905",
+        "roles": [],
+        "performs": [
+          "9999-ABEND-PROGRAM"
+        ],
+        "calls": [
+          "CBSTM03B"
+        ]
+      },
+      {
+        "name": "9999-ABEND-PROGRAM",
+        "at": "CBSTM03A.CBL:921",
+        "roles": [],
+        "performs": [],
+        "calls": [
+          "CEE3ABD"
+        ]
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

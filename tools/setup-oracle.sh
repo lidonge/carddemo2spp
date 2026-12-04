@@ -51,7 +51,10 @@ for program in CBEXPORT CBIMPORT; do
     patch --batch --forward --silent --output "$source" "$upstream/app/cbl/$program.cbl" "oracle/patches/$program.patch"
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -x -o "$dest/$program" "$source"
 done
-"${cobc[@]}" -std=ibm -ftab-width=4 -I "$upstream/app/cpy" -x -o "$dest/CBSTM03A" "$upstream/app/cbl/CBSTM03A.CBL"
+source="$dest/patched/CBSTM03A.CBL"
+patch --batch --forward --silent --output "$source" "$upstream/app/cbl/CBSTM03A.CBL" oracle/patches/CBSTM03A.patch
+"${cobc[@]}" -std=ibm -ftab-width=4 -I "$upstream/app/cpy" -x -o "$dest/CBSTM03A" "$source"
+"${cobc[@]}" -std=ibm -m -o "$dest/CBSTM03B.so" "$upstream/app/cbl/CBSTM03B.CBL"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

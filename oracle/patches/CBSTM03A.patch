@@ -1,0 +1,40 @@
+--- CBSTM03A.CBL
++++ CBSTM03A.CBL
+@@ -260,36 +260,7 @@
+              88  END-OF-TIOT      VALUE LOW-VALUES.
+       *****************************************************************
+        PROCEDURE DIVISION.
+-      *****************************************************************
+-      *    Check Unit Control blocks                                  *
+-      *****************************************************************
+-           SET ADDRESS OF PSA-BLOCK   TO PSAPTR.
+-           SET ADDRESS OF TCB-BLOCK   TO TCB-POINT.
+-           SET ADDRESS OF TIOT-BLOCK  TO TIOT-POINT.
+-           SET TIOT-INDEX             TO TIOT-POINT.
+-           DISPLAY 'Running JCL : ' TIOTNJOB ' Step ' TIOTJSTP.
+-
+-           COMPUTE BUMP-TIOT = BUMP-TIOT + LENGTH OF TIOT-BLOCK.
+-           SET ADDRESS OF TIOT-ENTRY  TO TIOT-INDEX.
+-
+-           DISPLAY 'DD Names from TIOT: '.
+-           PERFORM UNTIL END-OF-TIOT
+-                      OR TIO-LEN = LOW-VALUES
+-               IF NOT NULL-UCB
+-                   DISPLAY ': ' TIOCDDNM ' -- valid UCB'
+-               ELSE
+-                   DISPLAY ': ' TIOCDDNM ' --  null UCB'
+-               END-IF
+-               COMPUTE BUMP-TIOT = BUMP-TIOT + LENGTH OF TIOT-SEG
+-               SET ADDRESS OF TIOT-ENTRY TO TIOT-INDEX
+-           END-PERFORM.
+-
+-           IF NOT NULL-UCB
+-               DISPLAY ': ' TIOCDDNM ' -- valid UCB'
+-           ELSE
+-               DISPLAY ': ' TIOCDDNM ' -- null  UCB'
+-           END-IF.
+-
++      * z/OS TIOT diagnostics are unavailable in the Linux oracle.
+            OPEN OUTPUT STMT-FILE HTML-FILE.
+            INITIALIZE WS-TRNX-TABLE WS-TRN-TBL-CNTR.
+ 

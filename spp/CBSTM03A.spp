@@ -1,0 +1,56 @@
+domain carddemo;
+
+Enum StatementStep { FirstTransaction, CrossReference, Transaction, EndCard }
+Enum StatementOutcome { Ready, Done, TransactionReadError, CrossReferenceReadError, MissingCustomer, MissingAccount, Header, Detail, Footer }
+
+Role StatementFacts {
+    StatementStep step;
+    boolean readOk;
+    boolean eof;
+    boolean customerFound;
+    boolean accountFound;
+    long amount;
+}
+
+Role StatementState {
+    long total;
+}
+
+Role StatementPlan {
+    StatementOutcome outcome;
+}
+
+const int StatementTotalWidthFactor = 100;
+
+atomic calculate planStatementStep(StatementFacts, StatementState, StatementPlan) {
+    if (StatementFacts.step == StatementStep.FirstTransaction) {
+        if (StatementFacts.readOk && !StatementFacts.eof) {
+            StatementPlan.outcome = StatementOutcome.Ready;
+        } else {
+            StatementPlan.outcome = StatementOutcome.TransactionReadError;
+        }
+    } else if (StatementFacts.step == StatementStep.CrossReference) {
+        if (StatementFacts.eof) {
+            StatementPlan.outcome = StatementOutcome.Done;
+        } else if (!StatementFacts.readOk) {
+            StatementPlan.outcome = StatementOutcome.CrossReferenceReadError;
+        } else if (!StatementFacts.customerFound) {
+            StatementPlan.outcome = StatementOutcome.MissingCustomer;
+        } else if (!StatementFacts.accountFound) {
+            StatementPlan.outcome = StatementOutcome.MissingAccount;
+        } else {
+            StatementState.total = 0;
+            StatementPlan.outcome = StatementOutcome.Header;
+        }
+    } else if (StatementFacts.step == StatementStep.Transaction) {
+        long amountModulus = DisplayBase * StatementTotalWidthFactor;
+        StatementState.total = (StatementState.total + StatementFacts.amount) % amountModulus;
+        StatementPlan.outcome = StatementOutcome.Detail;
+    } else {
+        StatementPlan.outcome = StatementOutcome.Footer;
+    }
+}
+
+readonly Scenario serial compileStatementStep(StatementFacts, StatementState, StatementPlan) {
+    planStatementStep;
+}

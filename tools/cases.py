@@ -2,7 +2,8 @@
 from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
-         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133}
+         "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
+         "CBSTM03A": 29141}
 GENERATED = 64
 
 
@@ -266,6 +267,55 @@ def generated_daily_report(rng, idx):
     ])
 
 
+def statement_customer(number=1, **values):
+    return dict({"customer": number, "first": "Ada", "middle": "M", "last": "Arden",
+                 "address1": "Synthetic Road", "address2": "Unit 2", "address3": "Metro",
+                 "state": "WA", "country": "USA", "zip": "00123", "fico": 735}, **values)
+
+
+def statement_job(name, transactions=None, accounts=None, xrefs=None, customers=None, **options):
+    return name, dict(transactions=[txn()] if transactions is None else transactions,
+                      accounts=[account()] if accounts is None else accounts,
+                      xrefs=[xref()] if xrefs is None else xrefs,
+                      customers=[statement_customer()] if customers is None else customers, **options)
+
+
+def statement_edges():
+    yield statement_job("empty_transactions", transactions=[])
+    yield statement_job("empty_cross_reference", xrefs=[])
+    yield statement_job("no_transactions_for_card", transactions=[txn(owner=2)])
+    yield statement_job("two_cards_one_account", xrefs=[xref(2, 1), xref()],
+                        customers=[statement_customer(), statement_customer(2)],
+                        transactions=[txn(3, 700, owner=2), txn(2, -550), txn(1, 50)])
+    for missing in ("TRNXFILE", "XREFFILE", "CUSTFILE", "ACCTFILE"):
+        yield statement_job(f"missing_{missing.lower()}", missing_dd=missing)
+    yield statement_job("missing_customer_and_account", customers=[], accounts=[])
+    yield statement_job("missing_account", accounts=[])
+    yield statement_job("emit_before_missing_link", xrefs=[xref(2), xref()])
+    yield statement_job("cobol_text_delimiters", customers=[statement_customer(first="Ada Rose", middle="",
+                        address1="Road  A", address2="", address3="Metro City")],
+                        transactions=[dict(txn(amount=5), description="Debit * details")])
+    yield statement_job("long_name", customers=[statement_customer(first="A" * 25, middle="M" * 25, last="Z" * 25)])
+    yield statement_job("positive_total_wrap", transactions=[txn(1, 99_999_999_999), txn(2, 50)],
+                        accounts=[account(balance=123_456_789_012)])
+    yield statement_job("negative_total_wrap", transactions=[txn(1, -99_999_999_999), txn(2, -50)],
+                        accounts=[account(balance=-123_456_789_012)])
+    yield statement_job("table_capacity", transactions=[txn(i, i, owner=owner)
+                        for owner in range(1, 52) for i in range(1, 11)], xrefs=[xref(51, 1)],
+                        customers=[statement_customer(51)])
+
+
+def generated_statement(rng, index):
+    owners = range(1, rng.randint(2, 5))
+    transactions = [txn(i, rng.randint(-20_000, 20_000), owner=owner)
+                    for owner in owners for i in range(rng.randint(1, 8))]
+    rng.shuffle(transactions)
+    return statement_job(f"generated_{index:02d}", transactions=transactions,
+                         accounts=[account(owner, balance=rng.randint(-10_000, 10_000)) for owner in owners],
+                         customers=[statement_customer(owner, fico=rng.randint(300, 850)) for owner in owners],
+                         xrefs=[xref(owner) for owner in owners if rng.random() < 0.8])
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -276,6 +326,7 @@ def cases(program):
         "CBCUS01C": (customer_listing_edges, generated_customer_listing),
         "CBTRN01C": (daily_verification_edges, generated_daily_verification),
         "CBTRN03C": (daily_report_edges, generated_daily_report),
+        "CBSTM03A": (statement_edges, generated_statement),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

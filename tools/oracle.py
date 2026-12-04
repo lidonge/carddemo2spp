@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from indexed_listing import LISTINGS
+from indexed_listing import CUSTOMER, LISTINGS
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = ROOT / ".pilot-scratch"
@@ -21,6 +21,8 @@ TRAN = "id:16 type:2 category:4 source:10 description:100 amount:s11 merchant:n9
 REJECT = "original:350 reason:n4 description:76"
 TRAN_TYPE = "type:2 description:50 filler:8"
 TRAN_CATEGORY = "type:2 category:n4 description:50 filler:4"
+STATEMENT_TRANSACTION = "card:16 " + " ".join(field for field in TRAN.split() if field != "card:16")
+STATEMENT_OUTPUTS = {"STMTFILE": 80, "HTMLFILE": 100}
 REPORT_SIZE = 133
 REASONS = {
     "InvalidCard": (100, "INVALID CARD NUMBER FOUND"),
@@ -184,6 +186,28 @@ def oracle(program, case, work):
         if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
             raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
         return dict(exit=job.returncode, abend=abend, report=report.read_bytes())
+
+    if program == "CBSTM03A":
+        inputs = (
+            ("statement-transaction", "TRNXFILE", STATEMENT_TRANSACTION, "transactions"),
+            ("xref-post", "XREFFILE", XREF, "xrefs"),
+            ("customer", "CUSTFILE", CUSTOMER, "customers"),
+            ("account", "ACCTFILE", ACCOUNT, "accounts"),
+        )
+        for schema, dd, layout, name in inputs:
+            if case.get("missing_dd") == dd:
+                sequential(dd)
+            else:
+                load(schema, dd, layout, case[name])
+        paths = {dd: sequential(dd) for dd in STATEMENT_OUTPUTS}
+        job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
+        log = job.stdout + job.stderr
+        (work / "job.log").write_bytes(log)
+        abend = next((line.removeprefix(b"ERROR ").decode("ascii") for line in job.stdout.splitlines()
+                      if line.startswith((b"ERROR OPENING ", b"ERROR READING ", b"ERROR CLOSING "))), None)
+        if job.returncode != (99 if abend else 0) or (abend and b"CEE3ABD=" not in job.stderr):
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
+        return dict(exit=job.returncode, abend=abend, **{dd: path.read_bytes() for dd, path in paths.items()})
 
     if not case.get("missing_account_file"):
         load("account", "ACCTFILE", ACCOUNT, case["accounts"])
