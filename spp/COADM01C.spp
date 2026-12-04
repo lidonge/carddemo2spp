@@ -1,0 +1,19 @@
+domain carddemo;
+
+const int AdminMenuOptionCount = 6;
+
+Role AdminMenuOption {
+    int option;
+}
+
+atomic calculate assessAdminMenuOption(AdminMenuOption, MenuOptionResult) {
+    if (AdminMenuOption.option < 1 || AdminMenuOption.option > AdminMenuOptionCount) {
+        MenuOptionResult.outcome = MenuOptionOutcome.Invalid;
+    } else {
+        MenuOptionResult.outcome = MenuOptionOutcome.Accepted;
+    }
+}
+
+readonly Scenario serial validateAdminMenuOption(AdminMenuOption, MenuOptionResult) {
+    assessAdminMenuOption;
+}

@@ -13,9 +13,12 @@ def menu_job(program, case, scenarios):
     option = case["option"].ljust(2).rstrip(" ").rjust(2).replace(" ", "0")
     digits = re.match(r"[-+,\t\v\f\r]?([0-9]+)", option)
     selection = {"option": int(digits[1]) if digits else 0}
-    result = scenarios.run("validateStandardMenuOption", standardMenuOption=selection | {
-        "authorizationInstalled": case["installed"],
-    }, menuOptionResult={})
+    if program == "COADM01C":
+        result = scenarios.run("validateAdminMenuOption", adminMenuOption=selection, menuOptionResult={})
+    else:
+        result = scenarios.run("validateStandardMenuOption", standardMenuOption=selection | {
+            "authorizationInstalled": case["installed"],
+        }, menuOptionResult={})
     outcome = result["menuOptionResult"]["outcome"]
     return dict(exit=0, abend=None,
                 response=f"{templates()['menuOptionMessages'][outcome]:80}".encode("ascii"),

@@ -108,7 +108,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COACCT01 | 620 | 43 | 79 | 0 | 原始 display key 按固定宽度比较，部分非数字键进入查找并返回缺失 | 采用请求 guard，lead 补齐查询绑定、缺失和读取失败 |
 | COACTUPC | 4236 | 353 | 142 | 0 | 客户锁失败返回完成状态及错误消息，成功写入把 group 存入原 ZIP 字段 | 草稿混入 Java、码表和状态转移有误，lead 重写 |
 | COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
-| COADM01C | 288 | — | — | — | — | — |
+| COADM01C | 288 | 19 | 80 | 0 | 只验证 1 至 6，依赖 sign-on 路由，无二次用户类型检查。 | 采用范围检查，lead 修正空格解析和 S++ 语法 |
 | COCRDLIC | 1459 | 173 | 93 | 0 | 续页键取满页后的下一条物理记录，零页码倒查减一后变成 1 | 采用有序行与位置标记的表示，lead 重写筛选、游标与错误处理 |
 | COCRDSLC | 887 | 89（含共享卡主档新增 3 行） | 87 | 0 | 只按卡号读取，保留请求账号与卡所属账号不一致时返回详情的行为 | 采用直接与预选请求的分流，lead 重写校验、结果和 APP 查询绑定 |
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
@@ -169,8 +169,10 @@ COUSR01C 完成 82 例、0 diffs，比较创建结果、字段清空标记、业
 
 COUSR02C 完成 85 例、0 diffs，比较业务响应、COMMAREA 与完整 USRSEC after-images。S++ 在一次事务内按键锁定后比较并 patch 四个字段，保留主键和 filler。APP 渲染诊断和成功消息。32 行 codec、初始 96 行 GnuCOBOL boundary（现与 COUSR03C 共用） 及 5 行 H2 故障 fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无改动的提案，最终锁定和写入绑定通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。 [规则卡](specs/COUSR02C.json) · [差分明细](evidence/COUSR02C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr02c-user-profile-lookup-and-update)
 
-COUSR03C 完成 78 例、0 diffs，比较响应、业务 COMMAREA 和完整 USRSEC after-images。S++ 锁定同一主键后通过 APP 删除；H2 外键约束模拟删除失败。37 行 codec、109 行共用 indexed maintenance boundary 与新增 H2 fault fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无改动提案，最终 binding 通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。 [规则卡](specs/COUSR03C.json) · [差分明细](evidence/COUSR03C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr03c-user-profile-lookup-and-deletion)
+COUSR03C 完成 78 例、0 diffs，比较响应、业务 COMMAREA 和完整 USRSEC after-images。S++ 锁定同一主键后通过 APP 删除；H2 外键约束模拟删除失败。37 行 codec、109 行共用 indexed maintenance boundary 与新增 H2 fault fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无改动提案，最终 binding 通过 Basic CLI 和 H2。工具缺少 native descriptor，未生成 `.spptest`。COUSR02C、COUSR01C、COUSR00C 与 COSGN00C 的 334 例回归报告逐字节复现。 [规则卡](specs/COUSR03C.json) · [差分明细](evidence/COUSR03C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#cousr03c-user-profile-lookup-and-deletion)
 
 COMEN01C 完成 92 例、0 diffs，比较 80 字节诊断与 121 字节业务 COMMAREA。11 个 pinned 菜单项均为 U，无占位。选项 11 检查 pending authorization 服务是否安装。原 COBOL 在给出无效选项诊断后仍按该值查目录。本地 GnuCOBOL 对 U 用户输入 99 触发 SIGSEGV，差分 oracle 的 scratch 程序先保护无效索引，S++ 返回无效选项。20 行迁移 codec 与共用 CICS boundary 单列为 scaffolding。APP review 有 0 个 holes，工具缺少 native descriptor。 [规则卡](specs/COMEN01C.json) · [差分明细](evidence/COMEN01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#comen01c-standard-menu-business-rules)
 
-累计完成 12 项 core batch 与 18 项 CICS，共 2,505 例、0 diffs。剩余 7 项 CICS。下一项 **COADM01C**。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)
+COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项均已定义，原程序只验证选项范围。管理员入口权限来自 COSGN00C。25 行共用菜单 codec 和 60 行 GnuCOBOL CICS boundary 单列为迁移 scaffolding。APP review 有 0 个 holes，工具缺少 native descriptor。COMEN01C 的 92 例回归报告与已提交证据逐字节一致。 [规则卡](specs/COADM01C.json) · [差分明细](evidence/COADM01C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coadm01c-administration-menu-business-rules)
+
+累计完成 12 项 core batch 与 19 项 CICS，共 2,585 例、0 diffs。剩余 6 项 CICS。下一项 **COTRTLIC**。Db2 三项使用 GnuCOBOL embedded SQL 和 PostgreSQL，预编译器配置限时约两小时。IMS 三项只交 SPEC，等待 DL/I oracle。 [Db2/IMS 历史试跑](evidence/cics-oracle.md#remaining-db2-and-ims-extensions)

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COADM01C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COADM01C.cbl"
+  },
+  "purpose": "Validate a requested menu capability against the pinned option catalog.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "A two-character option field. The APP trims trailing spaces, right-justifies and converts remaining spaces to zero before supplying the numeric selection. Under GnuCOBOL the move to unsigned DISPLAY retains a leading digit sequence and accepts an optional sign. For example 2A becomes 02, A2 becomes 00 and -1 becomes 01."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Availability",
+      "type_or_field": "A semantic acceptance or rejection of the requested option."
+    }
+  ],
+  "rules": [
+    {
+      "when": "The normalized option equals zero or exceeds the catalog count",
+      "then": "Reject. The pinned COADM01C catalog accepts numbers 1 through 6."
+    },
+    {
+      "when": "The selected catalog item is a placeholder",
+      "then": "Return the unavailable outcome. The pinned COADM02Y catalog contains no placeholders."
+    },
+    {
+      "when": "The request reaches this transaction",
+      "then": "COADM01C does not independently check caller type. Initial sign-on's administrator routing is a separate rule."
+    },
+    {
+      "when": "A numbered installed option passes the checks",
+      "then": "Accept the business capability."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The rules do not change the authenticated user, user type, customer, account or card fields."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "BMS display, terminal navigation, XCTL execution, and program/transaction routing metadata are outside the service. The APP renders the existing diagnostic messages."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COADM01C.cbl:75",
+        "roles": [],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-MENU-SCREEN",
+          "RETURN-TO-SIGNON-SCREEN",
+          "SEND-MENU-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COADM01C.cbl:119",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-MENU-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-SIGNON-SCREEN",
+        "at": "COADM01C.cbl:163",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-MENU-SCREEN",
+        "at": "COADM01C.cbl:175",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "BUILD-MENU-OPTIONS",
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-MENU-SCREEN",
+        "at": "COADM01C.cbl:192",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COADM01C.cbl:205",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "BUILD-MENU-OPTIONS",
+        "at": "COADM01C.cbl:229",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "PGMIDERR-ERR-PARA",
+        "at": "COADM01C.cbl:270",
+        "roles": [],
+        "performs": [
+          "SEND-MENU-SCREEN"
+        ],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

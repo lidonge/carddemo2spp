@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
 GENERATED = 64
 
 
@@ -1350,6 +1350,26 @@ def generated_standard_menu(rng, index):
                         user_type=rng.choice(("U", "A", "?", "u")))
 
 
+def admin_menu_edges():
+    for option in range(1, 7):
+        yield menu_fixture(f"option_{option:02d}", f"{option:02d}", user_type="A")
+    yield menu_fixture("lower_bound", "00", user_type="A")
+    yield menu_fixture("upper_bound", "07", user_type="A")
+    yield menu_fixture("blank", "", user_type="A")
+    yield menu_fixture("nonnumeric_prefix", "A2", user_type="A")
+    yield menu_fixture("nonnumeric_suffix", "2A", user_type="A")
+    yield menu_fixture("right_justify_single_digit", "4 ", user_type="A")
+    yield menu_fixture("low_values", "\0\0", user_type="A")
+    yield menu_fixture("regular_user_reaching_admin_menu", "04")
+    yield menu_fixture("unknown_role", "05", user_type="?")
+    yield menu_fixture("installation_flag_ignored", "06", installed=False, user_type="A")
+
+
+def generated_admin_menu(rng, index):
+    return menu_fixture(f"generated_{index:03d}", rng.choice(("00", " 1", "1 ", "06", "07", "22", "3X")),
+                        user_type=rng.choice(("A", "U", "?", "a")))
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1382,6 +1402,7 @@ def cases(program):
         "COUSR02C": (user_update_edges, generated_user_update),
         "COUSR03C": (user_delete_edges, generated_user_delete),
         "COMEN01C": (standard_menu_edges, generated_standard_menu),
+        "COADM01C": (admin_menu_edges, generated_admin_menu),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

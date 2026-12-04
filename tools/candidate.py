@@ -189,7 +189,7 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
-    if program == "COMEN01C":
+    if program in ("COMEN01C", "COADM01C"):
         return menu_job(program, case, scenarios)
     if program == "COUSR03C":
         return user_delete_job(case, scenarios)

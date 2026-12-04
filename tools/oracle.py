@@ -244,7 +244,7 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
-    if program == "COMEN01C":
+    if program in ("COMEN01C", "COADM01C"):
         from menu import REQUEST as MENU_REQUEST
 
         sequential("REQUEST").write_bytes(pack(MENU_REQUEST, {
