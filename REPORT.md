@@ -224,3 +224,7 @@ Round 10 新增 108 例、354 次程序调用，0 diffs。累计完成 12 个 co
 ## Round 11 · Basic functional suites
 
 34 个程序的 2,693 个归档 difftest case 均在 S++ 侧重放并核对指纹。115 份 `.spptest` 共运行 3,481 个 Basic functional test，全部通过，0 失败，0 跳过。按原始 case ID 统计，2,652 例导出所有可测场景步骤，13 例只导出部分步骤，28 例无 native projection。后两类逐例记录了原因。 [逐程序结果及表达范围](evidence/spptest.md)
+
+## Round 11 · Qwen Round K
+
+34 个已转换程序共导出 43 个段落或业务区段的 SPEC → S++ pairs，保存在本地 training 数据目录。每项提供公开源码范围、最终 S++ 片段、通过的 difftest／Basic 用例及 review 标签。43 项均沿用整程序 pair 的 `lead-corrected` 标签，SPEC 全部通过 Leadkit render。三个 IMS 程序仍为 SPEC-only。 [映射、覆盖与导出记录](evidence/paragraph-pairs.md)
