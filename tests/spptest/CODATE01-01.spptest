@@ -1,0 +1,458 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "midnight" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20270101;
+            localTime = 0;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20270101;
+    expect reply.systemClockReply.clock.localTime == 0;
+}
+
+test "last_second_of_year" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20261231;
+            localTime = 235959;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20261231;
+    expect reply.systemClockReply.clock.localTime == 235959;
+}
+
+test "leap_day" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20240229;
+            localTime = 80706;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20240229;
+    expect reply.systemClockReply.clock.localTime == 80706;
+}
+
+test "single_digits" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20260102;
+            localTime = 30405;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20260102;
+    expect reply.systemClockReply.clock.localTime == 30405;
+}
+
+test "last_second_of_leap_day" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20240229;
+            localTime = 235959;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20240229;
+    expect reply.systemClockReply.clock.localTime == 235959;
+}
+
+test "arbitrary_request" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20260102;
+            localTime = 30405;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20260102;
+    expect reply.systemClockReply.clock.localTime == 30405;
+}
+
+test "generated_000" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20291002;
+            localTime = 43453;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20291002;
+    expect reply.systemClockReply.clock.localTime == 43453;
+}
+
+test "generated_001" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20240921;
+            localTime = 191736;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20240921;
+    expect reply.systemClockReply.clock.localTime == 191736;
+}
+
+test "generated_002" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20910723;
+            localTime = 164830;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20910723;
+    expect reply.systemClockReply.clock.localTime == 164830;
+}
+
+test "generated_003" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20030819;
+            localTime = 40111;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20030819;
+    expect reply.systemClockReply.clock.localTime == 40111;
+}
+
+test "generated_004" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19990602;
+            localTime = 11304;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19990602;
+    expect reply.systemClockReply.clock.localTime == 11304;
+}
+
+test "generated_005" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20451221;
+            localTime = 54711;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20451221;
+    expect reply.systemClockReply.clock.localTime == 54711;
+}
+
+test "generated_006" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20570209;
+            localTime = 182850;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20570209;
+    expect reply.systemClockReply.clock.localTime == 182850;
+}
+
+test "generated_007" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20160113;
+            localTime = 5005;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20160113;
+    expect reply.systemClockReply.clock.localTime == 5005;
+}
+
+test "generated_008" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19921025;
+            localTime = 223727;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19921025;
+    expect reply.systemClockReply.clock.localTime == 223727;
+}
+
+test "generated_009" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20081108;
+            localTime = 230056;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20081108;
+    expect reply.systemClockReply.clock.localTime == 230056;
+}
+
+test "generated_010" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20620516;
+            localTime = 24320;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20620516;
+    expect reply.systemClockReply.clock.localTime == 24320;
+}
+
+test "generated_011" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20060707;
+            localTime = 183320;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20060707;
+    expect reply.systemClockReply.clock.localTime == 183320;
+}
+
+test "generated_012" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19740210;
+            localTime = 90848;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19740210;
+    expect reply.systemClockReply.clock.localTime == 90848;
+}
+
+test "generated_013" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20021214;
+            localTime = 112143;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20021214;
+    expect reply.systemClockReply.clock.localTime == 112143;
+}
+
+test "generated_014" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20771018;
+            localTime = 44316;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20771018;
+    expect reply.systemClockReply.clock.localTime == 44316;
+}
+
+test "generated_015" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19930216;
+            localTime = 125801;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19930216;
+    expect reply.systemClockReply.clock.localTime == 125801;
+}
+
+test "generated_016" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20861018;
+            localTime = 222112;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20861018;
+    expect reply.systemClockReply.clock.localTime == 222112;
+}
+
+test "generated_017" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20620105;
+            localTime = 201355;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20620105;
+    expect reply.systemClockReply.clock.localTime == 201355;
+}
+
+test "generated_018" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20940306;
+            localTime = 134802;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20940306;
+    expect reply.systemClockReply.clock.localTime == 134802;
+}
+
+test "generated_019" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20140801;
+            localTime = 221820;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20140801;
+    expect reply.systemClockReply.clock.localTime == 221820;
+}
+
+test "generated_020" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19721024;
+            localTime = 201715;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19721024;
+    expect reply.systemClockReply.clock.localTime == 201715;
+}
+
+test "generated_021" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20091024;
+            localTime = 144843;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20091024;
+    expect reply.systemClockReply.clock.localTime == 144843;
+}
+
+test "generated_022" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20680728;
+            localTime = 93819;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20680728;
+    expect reply.systemClockReply.clock.localTime == 93819;
+}
+
+test "generated_023" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20050617;
+            localTime = 70100;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20050617;
+    expect reply.systemClockReply.clock.localTime == 70100;
+}
+
+test "generated_024" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20880510;
+            localTime = 145032;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20880510;
+    expect reply.systemClockReply.clock.localTime == 145032;
+}
+
+test "generated_025" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 19811101;
+            localTime = 112157;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 19811101;
+    expect reply.systemClockReply.clock.localTime == 112157;
+}
+
+test "generated_026" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20770915;
+            localTime = 235930;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20770915;
+    expect reply.systemClockReply.clock.localTime == 235930;
+}
+
+test "generated_027" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20360307;
+            localTime = 36;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20360307;
+    expect reply.systemClockReply.clock.localTime == 36;
+}
+
+test "generated_028" scenario inquireSystemClock {
+    request {
+        systemClockSample = {
+            localDate = 20480916;
+            localTime = 113714;
+        };
+        systemClockReply = {};
+    };
+    expect accepted;
+    expect reply.systemClockReply.clock.localDate == 20480916;
+    expect reply.systemClockReply.clock.localTime == 113714;
+}

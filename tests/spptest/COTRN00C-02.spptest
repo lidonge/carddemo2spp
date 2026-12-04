@@ -1,0 +1,773 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_08" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 0;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_09" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 3;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 3;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_10" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_11" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 1;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 1;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_12" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 4;
+            priorHasNext = true;
+            availableRows = 3;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 3;
+    expect reply.transactionBrowsePlan.page == 4;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_13" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_14" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 1;
+            priorHasNext = false;
+            availableRows = 3;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "InvalidId";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_15" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 1;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_16" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 3;
+            priorHasNext = false;
+            availableRows = 4;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 3;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_17" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Missing";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 1;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BrowseNotFound";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_18" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 3;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 4;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_19" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Missing";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 3;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BrowseNotFound";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_20" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 3;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_21" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Missing";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 4;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BrowseNotFound";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_22" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 3;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_23" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 3;
+            priorHasNext = false;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 3;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_24" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_25" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = false;
+            availableRows = 5;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_26" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_27" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 5;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 1;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_28" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Missing";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 2;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BrowseNotFound";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_29" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 5;
+            priorHasNext = true;
+            availableRows = 3;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 3;
+    expect reply.transactionBrowsePlan.page == 5;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_30" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 0;
+            priorHasNext = true;
+            availableRows = 5;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedBottom";
+    expect reply.transactionBrowsePlan.rowCount == 5;
+    expect reply.transactionBrowsePlan.page == 1;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_31" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 3;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "InvalidId";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_32" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 5;
+            priorHasNext = false;
+            availableRows = 7;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 5;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_33" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 0;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_34" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = false;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "InvalidId";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_35" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 2;
+            priorHasNext = true;
+            availableRows = 11;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "Listed";
+    expect reply.transactionBrowsePlan.rowCount == 10;
+    expect reply.transactionBrowsePlan.page == 3;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_36" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Search";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 1;
+            priorHasNext = true;
+            availableRows = 7;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedBottom";
+    expect reply.transactionBrowsePlan.rowCount == 7;
+    expect reply.transactionBrowsePlan.page == 1;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_37" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 1;
+            priorHasNext = true;
+            availableRows = 2;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedBottom";
+    expect reply.transactionBrowsePlan.rowCount == 2;
+    expect reply.transactionBrowsePlan.page == 2;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_38" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = false;
+            priorPage = 3;
+            priorHasNext = true;
+            availableRows = 1;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 1;
+    expect reply.transactionBrowsePlan.page == 3;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}
+
+test "generated_39" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 4;
+            priorHasNext = true;
+            availableRows = 0;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 4;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_40" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = false;
+            referenceNumeric = false;
+            priorPage = 0;
+            priorHasNext = false;
+            availableRows = 5;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "BoundaryBottom";
+    expect reply.transactionBrowsePlan.rowCount == 0;
+    expect reply.transactionBrowsePlan.page == 0;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_41" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Next";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 4;
+            priorHasNext = true;
+            availableRows = 3;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedBottom";
+    expect reply.transactionBrowsePlan.rowCount == 3;
+    expect reply.transactionBrowsePlan.page == 5;
+    expect reply.transactionBrowsePlan.hasNext == false;
+    expect reply.transactionBrowsePlan.saveFirst == true;
+    expect reply.transactionBrowsePlan.saveLast == false;
+}
+
+test "generated_42" scenario browseCardTransactions {
+    request {
+        transactionBrowseFacts = {
+            direction = "Previous";
+            startResult = "Ready";
+            referencePresent = true;
+            referenceNumeric = true;
+            priorPage = 4;
+            priorHasNext = true;
+            availableRows = 3;
+        };
+        transactionBrowsePlan = {};
+    };
+    expect accepted;
+    expect reply.transactionBrowsePlan.outcome == "ReachedTop";
+    expect reply.transactionBrowsePlan.rowCount == 3;
+    expect reply.transactionBrowsePlan.page == 4;
+    expect reply.transactionBrowsePlan.hasNext == true;
+    expect reply.transactionBrowsePlan.saveFirst == false;
+    expect reply.transactionBrowsePlan.saveLast == true;
+}

@@ -1,0 +1,473 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_053" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 53             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u851708 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 53         ";
+            password = "MixPass ";
+            userType = "A";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u851708 ".userId == "u851708 ";
+    expect UserSecurityRow "u851708 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u851708 ".lastName == "Personal 53         ";
+    expect UserSecurityRow "u851708 ".password == "MixPass ";
+    expect UserSecurityRow "u851708 ".userType == "A";
+    expect UserSecurityRow "u851708 ".filler == "                       ";
+}
+
+test "generated_054" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 54             ";
+    };
+    given UserSecurityRow "u758182 " {
+        userId = "u758182 ";
+        firstName = "                    ";
+        lastName = "Second              ";
+        password = "STARTING";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u758182 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 54         ";
+            password = "MixPass ";
+            userType = "A";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u758182 ";
+    expect reply.userSecurityRows[0].firstName == "                    ";
+    expect reply.userSecurityRows[0].lastName == "Second              ";
+    expect reply.userSecurityRows[0].password == "STARTING";
+    expect reply.userSecurityRows[0].userType == " ";
+    expect reply.userSecurityRows[0].filler == "                       ";
+    expect reply.userAddResult.outcome == "DuplicateUser";
+    expect reply.userAddResult.cleared == false;
+}
+
+test "generated_055" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 55             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = true;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u542776 ";
+            firstName = "Case Sensitive      ";
+            lastName = "                    ";
+            password = "MixPass ";
+            userType = "X";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "MissingLastName";
+    expect reply.userAddResult.cleared == false;
+}
+
+test "generated_056" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 56             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u210567 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 56         ";
+            password = "MixPass ";
+            userType = "U";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u210567 ".userId == "u210567 ";
+    expect UserSecurityRow "u210567 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u210567 ".lastName == "Personal 56         ";
+    expect UserSecurityRow "u210567 ".password == "MixPass ";
+    expect UserSecurityRow "u210567 ".userType == "U";
+    expect UserSecurityRow "u210567 ".filler == "                       ";
+}
+
+test "generated_057" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 57             ";
+    };
+    given UserSecurityRow "u124424 " {
+        userId = "u124424 ";
+        firstName = "                    ";
+        lastName = "Second              ";
+        password = "STARTING";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u124424 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 57         ";
+            password = "MixPass ";
+            userType = "X";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u124424 ";
+    expect reply.userSecurityRows[0].firstName == "                    ";
+    expect reply.userSecurityRows[0].lastName == "Second              ";
+    expect reply.userSecurityRows[0].password == "STARTING";
+    expect reply.userSecurityRows[0].userType == " ";
+    expect reply.userSecurityRows[0].filler == "                       ";
+    expect reply.userAddResult.outcome == "DuplicateUser";
+    expect reply.userAddResult.cleared == false;
+}
+
+test "generated_058" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 58             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u470973 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 58         ";
+            password = "MixPass ";
+            userType = "X";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u470973 ".userId == "u470973 ";
+    expect UserSecurityRow "u470973 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u470973 ".lastName == "Personal 58         ";
+    expect UserSecurityRow "u470973 ".password == "MixPass ";
+    expect UserSecurityRow "u470973 ".userType == "X";
+    expect UserSecurityRow "u470973 ".filler == "                       ";
+}
+
+test "generated_059" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 59             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u232555 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 59         ";
+            password = "MixPass ";
+            userType = "A";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u232555 ".userId == "u232555 ";
+    expect UserSecurityRow "u232555 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u232555 ".lastName == "Personal 59         ";
+    expect UserSecurityRow "u232555 ".password == "MixPass ";
+    expect UserSecurityRow "u232555 ".userType == "A";
+    expect UserSecurityRow "u232555 ".filler == "                       ";
+}
+
+test "generated_060" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 60             ";
+    };
+    given UserSecurityRow "u359516 " {
+        userId = "u359516 ";
+        firstName = "                    ";
+        lastName = "Second              ";
+        password = "STARTING";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u359516 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 60         ";
+            password = "MixPass ";
+            userType = "A";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u359516 ";
+    expect reply.userSecurityRows[0].firstName == "                    ";
+    expect reply.userSecurityRows[0].lastName == "Second              ";
+    expect reply.userSecurityRows[0].password == "STARTING";
+    expect reply.userSecurityRows[0].userType == " ";
+    expect reply.userSecurityRows[0].filler == "                       ";
+    expect reply.userAddResult.outcome == "DuplicateUser";
+    expect reply.userAddResult.cleared == false;
+}
+
+test "generated_061" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 61             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u895982 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 61         ";
+            password = "MixPass ";
+            userType = "A";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u895982 ".userId == "u895982 ";
+    expect UserSecurityRow "u895982 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u895982 ".lastName == "Personal 61         ";
+    expect UserSecurityRow "u895982 ".password == "MixPass ";
+    expect UserSecurityRow "u895982 ".userType == "A";
+    expect UserSecurityRow "u895982 ".filler == "                       ";
+}
+
+test "generated_062" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 62             ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u205635 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 62         ";
+            password = "MixPass ";
+            userType = "U";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userAddResult.outcome == "Created";
+    expect reply.userAddResult.cleared == true;
+    expect UserSecurityRow "u205635 ".userId == "u205635 ";
+    expect UserSecurityRow "u205635 ".firstName == "Case Sensitive      ";
+    expect UserSecurityRow "u205635 ".lastName == "Personal 62         ";
+    expect UserSecurityRow "u205635 ".password == "MixPass ";
+    expect UserSecurityRow "u205635 ".userType == "U";
+    expect UserSecurityRow "u205635 ".filler == "                       ";
+}
+
+test "generated_063" scenario addSecurityUser {
+    given UserSecurityRow "EXISTING" {
+        userId = "EXISTING";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "UNCHANGD";
+        userType = "A";
+        filler = "fixture 63             ";
+    };
+    given UserSecurityRow "u356610 " {
+        userId = "u356610 ";
+        firstName = "                    ";
+        lastName = "Second              ";
+        password = "STARTING";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userAddFacts = {
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {
+            userId = "u356610 ";
+            firstName = "Case Sensitive      ";
+            lastName = "Personal 63         ";
+            password = "MixPass ";
+            userType = "X";
+            filler = "                       ";
+        };
+        userSecurityRows = [];
+        userAddResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u356610 ";
+    expect reply.userSecurityRows[0].firstName == "                    ";
+    expect reply.userSecurityRows[0].lastName == "Second              ";
+    expect reply.userSecurityRows[0].password == "STARTING";
+    expect reply.userSecurityRows[0].userType == " ";
+    expect reply.userSecurityRows[0].filler == "                       ";
+    expect reply.userAddResult.outcome == "DuplicateUser";
+    expect reply.userAddResult.cleared == false;
+}

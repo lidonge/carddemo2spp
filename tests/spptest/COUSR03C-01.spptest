@@ -1,0 +1,1073 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "lookup_existing" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "NewUser ";
+    expect reply.userSecurityRows[0].firstName == "Case Sensitive      ";
+    expect reply.userSecurityRows[0].lastName == "Sample              ";
+    expect reply.userSecurityRows[0].password == "MixPass ";
+    expect reply.userSecurityRows[0].userType == "U";
+    expect reply.userSecurityRows[0].filler == "retain this filler     ";
+    expect reply.userDeleteResult.outcome == "Found";
+    expect reply.userDeleteResult.firstName == "Case Sensitive      ";
+    expect reply.userDeleteResult.lastName == "Sample              ";
+    expect reply.userDeleteResult.userType == "U";
+}
+
+test "lookup_missing" scenario deleteSecurityUser {
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userDeleteResult.outcome == "UserNotFound";
+}
+
+test "lookup_unavailable" scenario deleteSecurityUser {
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = false;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userDeleteResult.outcome == "LookupFailed";
+}
+
+test "lookup_blank_key" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "        ";
+            userIdMissing = true;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "        ";
+    expect reply.userDeleteResult.outcome == "MissingUserId";
+}
+
+test "lookup_low_key" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+            userIdMissing = true;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+    expect reply.userDeleteResult.outcome == "MissingUserId";
+}
+
+test "delete_existing" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userSecurityRow.firstName == "Case Sensitive      ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "retain this filler     ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "delete_exact_case" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "NEWUSER ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NEWUSER ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "delete_missing" scenario deleteSecurityUser {
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "delete_unavailable" scenario deleteSecurityUser {
+    request {
+        userDeleteRequest = {
+            userId = "NewUser ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = false;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "NewUser ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "delete_blank_key" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "        ";
+            userIdMissing = true;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "        ";
+    expect reply.userDeleteResult.outcome == "MissingUserId";
+}
+
+test "delete_low_key" scenario deleteSecurityUser {
+    given UserSecurityRow "NewUser " {
+        userId = "NewUser ";
+        firstName = "Case Sensitive      ";
+        lastName = "Sample              ";
+        password = "MixPass ";
+        userType = "U";
+        filler = "retain this filler     ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+            userIdMissing = true;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+    expect reply.userDeleteResult.outcome == "MissingUserId";
+}
+
+test "delete_embedded_key_space" scenario deleteSecurityUser {
+    given UserSecurityRow "A USER  " {
+        userId = "A USER  ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "A USER  ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "A USER  ";
+    expect reply.userSecurityRow.firstName == "                    ";
+    expect reply.userSecurityRow.lastName == "                    ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == " ";
+    expect reply.userSecurityRow.filler == "                       ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "delete_leading_key_space" scenario deleteSecurityUser {
+    given UserSecurityRow " USER   " {
+        userId = " USER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "                       ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = " USER   ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == " USER   ";
+    expect reply.userSecurityRow.firstName == "                    ";
+    expect reply.userSecurityRow.lastName == "                    ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == " ";
+    expect reply.userSecurityRow.filler == "                       ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_000" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u582650 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u582650 ";
+    expect reply.userDeleteResult.outcome == "UserNotFound";
+}
+
+test "generated_001" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u570512 " {
+        userId = "u570512 ";
+        firstName = "Old                 ";
+        lastName = "Profile 1           ";
+        password = "        ";
+        userType = "U";
+        filler = "fixture 1              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u570512 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u570512 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 1           ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "fixture 1              ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_002" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u403729 " {
+        userId = "u403729 ";
+        firstName = "Old                 ";
+        lastName = "Profile 2           ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 2              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u403729 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u403729 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 2           ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 2              ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_003" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u507821 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u507821 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "generated_004" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u724244 " {
+        userId = "u724244 ";
+        firstName = "Old                 ";
+        lastName = "Profile 4           ";
+        password = "        ";
+        userType = "U";
+        filler = "fixture 4              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u724244 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u724244 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u724244 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Profile 4           ";
+    expect reply.userSecurityRows[0].password == "        ";
+    expect reply.userSecurityRows[0].userType == "U";
+    expect reply.userSecurityRows[0].filler == "fixture 4              ";
+    expect reply.userDeleteResult.outcome == "Found";
+    expect reply.userDeleteResult.firstName == "Old                 ";
+    expect reply.userDeleteResult.lastName == "Profile 4           ";
+    expect reply.userDeleteResult.userType == "U";
+}
+
+test "generated_005" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u723509 " {
+        userId = "u723509 ";
+        firstName = "Old                 ";
+        lastName = "Profile 5           ";
+        password = "        ";
+        userType = "U";
+        filler = "fixture 5              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u723509 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u723509 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 5           ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "fixture 5              ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_006" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u165604 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u165604 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "generated_007" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u009021 " {
+        userId = "u009021 ";
+        firstName = "Old                 ";
+        lastName = "Profile 7           ";
+        password = "        ";
+        userType = "U";
+        filler = "fixture 7              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u009021 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u009021 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 7           ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "fixture 7              ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_008" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u895998 " {
+        userId = "u895998 ";
+        firstName = "Old                 ";
+        lastName = "Profile 8           ";
+        password = "        ";
+        userType = "x";
+        filler = "fixture 8              ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u895998 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u895998 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u895998 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Profile 8           ";
+    expect reply.userSecurityRows[0].password == "        ";
+    expect reply.userSecurityRows[0].userType == "x";
+    expect reply.userSecurityRows[0].filler == "fixture 8              ";
+    expect reply.userDeleteResult.outcome == "Found";
+    expect reply.userDeleteResult.firstName == "Old                 ";
+    expect reply.userDeleteResult.lastName == "Profile 8           ";
+    expect reply.userDeleteResult.userType == "x";
+}
+
+test "generated_009" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u296295 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u296295 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "generated_010" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u640654 " {
+        userId = "u640654 ";
+        firstName = "Old                 ";
+        lastName = "Profile 10          ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 10             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u640654 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u640654 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 10          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 10             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_011" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u866107 " {
+        userId = "u866107 ";
+        firstName = "Old                 ";
+        lastName = "Profile 11          ";
+        password = "        ";
+        userType = "x";
+        filler = "fixture 11             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u866107 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u866107 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 11          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "x";
+    expect reply.userSecurityRow.filler == "fixture 11             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_012" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u793131 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u793131 ";
+    expect reply.userDeleteResult.outcome == "UserNotFound";
+}
+
+test "generated_013" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u240861 " {
+        userId = "u240861 ";
+        firstName = "Old                 ";
+        lastName = "Profile 13          ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 13             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u240861 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u240861 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 13          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 13             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_014" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u531509 " {
+        userId = "u531509 ";
+        firstName = "Old                 ";
+        lastName = "Profile 14          ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 14             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u531509 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u531509 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 14          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 14             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_015" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u562564 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u562564 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "generated_016" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u153374 " {
+        userId = "u153374 ";
+        firstName = "Old                 ";
+        lastName = "Profile 16          ";
+        password = "        ";
+        userType = "x";
+        filler = "fixture 16             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u153374 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u153374 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u153374 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Profile 16          ";
+    expect reply.userSecurityRows[0].password == "        ";
+    expect reply.userSecurityRows[0].userType == "x";
+    expect reply.userSecurityRows[0].filler == "fixture 16             ";
+    expect reply.userDeleteResult.outcome == "Found";
+    expect reply.userDeleteResult.firstName == "Old                 ";
+    expect reply.userDeleteResult.lastName == "Profile 16          ";
+    expect reply.userDeleteResult.userType == "x";
+}
+
+test "generated_017" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u600192 " {
+        userId = "u600192 ";
+        firstName = "Old                 ";
+        lastName = "Profile 17          ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 17             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u600192 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u600192 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 17          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 17             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_018" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u101646 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u101646 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}
+
+test "generated_019" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u126860 " {
+        userId = "u126860 ";
+        firstName = "Old                 ";
+        lastName = "Profile 19          ";
+        password = "        ";
+        userType = "A";
+        filler = "fixture 19             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u126860 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u126860 ";
+    expect reply.userSecurityRow.firstName == "Old                 ";
+    expect reply.userSecurityRow.lastName == "Profile 19          ";
+    expect reply.userSecurityRow.password == "        ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 19             ";
+    expect reply.userDeleteResult.outcome == "Deleted";
+}
+
+test "generated_020" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u378728 " {
+        userId = "u378728 ";
+        firstName = "Old                 ";
+        lastName = "Profile 20          ";
+        password = "        ";
+        userType = "x";
+        filler = "fixture 20             ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u378728 ";
+            userIdMissing = false;
+            deleteRequested = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u378728 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u378728 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Profile 20          ";
+    expect reply.userSecurityRows[0].password == "        ";
+    expect reply.userSecurityRows[0].userType == "x";
+    expect reply.userSecurityRows[0].filler == "fixture 20             ";
+    expect reply.userDeleteResult.outcome == "Found";
+    expect reply.userDeleteResult.firstName == "Old                 ";
+    expect reply.userDeleteResult.lastName == "Profile 20          ";
+    expect reply.userDeleteResult.userType == "x";
+}
+
+test "generated_021" scenario deleteSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userDeleteRequest = {
+            userId = "u121489 ";
+            userIdMissing = false;
+            deleteRequested = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userDeleteResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u121489 ";
+    expect reply.userDeleteResult.outcome == "WriteFailed";
+}

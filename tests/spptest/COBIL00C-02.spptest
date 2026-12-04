@@ -1,0 +1,931 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_19" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/36" {
+        positionId = "00000000001/36";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/36";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_20" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/37" {
+        positionId = "00000000003/37";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 119;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/37";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_21" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/38" {
+        positionId = "00000000003/38";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/38";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_22" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/39" {
+        positionId = "00000000001/39";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 121;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/39";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_23" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/40" {
+        positionId = "00000000003/40";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 114;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/40";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_24" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/41" {
+        positionId = "00000000003/41";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 121;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/41";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_25" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/42" {
+        positionId = "00000000001/42";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 115;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/42";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_26" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/43" {
+        positionId = "00000000003/43";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 103;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/43";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_27" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/44" {
+        positionId = "00000000002/44";
+        balance = 1444038;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Unspecified";
+            lookup = "Found";
+            previousTransactionId = 121;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/44";
+            balance = 1444038;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "ConfirmationRequired";
+    expect reply.billPaymentPlan.amount == 1444038;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_28" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/45" {
+        positionId = "00000000003/45";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 82;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/45";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_29" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/46" {
+        positionId = "00000000003/46";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 129;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/46";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_30" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/47" {
+        positionId = "00000000001/47";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Unspecified";
+            lookup = "Found";
+            previousTransactionId = 60;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/47";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_31" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/48" {
+        positionId = "00000000001/48";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/48";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_32" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/49" {
+        positionId = "00000000003/49";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 136;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/49";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_33" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/50" {
+        positionId = "00000000003/50";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/50";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_34" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/51" {
+        positionId = "00000000003/51";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 149;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/51";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_35" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/52" {
+        positionId = "00000000002/52";
+        balance = 2643947;
+    };
+    given BillPaymentLeg "00000000002/52" {
+        positionId = "00000000002/52";
+        clearing = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 111;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/52";
+            balance = 2643947;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "AttemptPayment";
+    expect reply.billPaymentPlan.amount == 2643947;
+    expect reply.billPaymentPlan.transactionId == 112;
+    request settleBillPayment {
+        billPaymentAccount = {
+            positionId = "00000000002/52";
+            balance = 2643947;
+        };
+        billPaymentPlan = {
+            outcome = "AttemptPayment";
+            amount = 2643947;
+            transactionId = 112;
+        };
+        billPaymentLeg = {
+            positionId = "00000000002/52";
+            clearing = 0;
+        };
+    };
+    expect accepted;
+    expect reply.billPaymentAccount.balance == 0;
+    expect reply.billPaymentLeg.clearing == 2643947;
+}
+
+test "generated_36" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/53" {
+        positionId = "00000000003/53";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Unspecified";
+            lookup = "NotFound";
+            previousTransactionId = 29;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/53";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_37" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/54" {
+        positionId = "00000000003/54";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 60;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/54";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_38" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/55" {
+        positionId = "00000000001/55";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/55";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_39" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/56" {
+        positionId = "00000000002/56";
+        balance = 5429375;
+    };
+    given BillPaymentLeg "00000000002/56" {
+        positionId = "00000000002/56";
+        clearing = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 106;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/56";
+            balance = 5429375;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "AttemptPayment";
+    expect reply.billPaymentPlan.amount == 5429375;
+    expect reply.billPaymentPlan.transactionId == 107;
+    request settleBillPayment {
+        billPaymentAccount = {
+            positionId = "00000000002/56";
+            balance = 5429375;
+        };
+        billPaymentPlan = {
+            outcome = "AttemptPayment";
+            amount = 5429375;
+            transactionId = 107;
+        };
+        billPaymentLeg = {
+            positionId = "00000000002/56";
+            clearing = 0;
+        };
+    };
+    expect accepted;
+    expect reply.billPaymentAccount.balance == 0;
+    expect reply.billPaymentLeg.clearing == 5429375;
+}
+
+test "generated_40" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/57" {
+        positionId = "00000000001/57";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 104;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/57";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_41" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/58" {
+        positionId = "00000000001/58";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 133;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/58";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_42" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/59" {
+        positionId = "00000000002/59";
+        balance = 2205346;
+    };
+    given BillPaymentLeg "00000000002/59" {
+        positionId = "00000000002/59";
+        clearing = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 143;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/59";
+            balance = 2205346;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "AttemptPayment";
+    expect reply.billPaymentPlan.amount == 2205346;
+    expect reply.billPaymentPlan.transactionId == 144;
+    request settleBillPayment {
+        billPaymentAccount = {
+            positionId = "00000000002/59";
+            balance = 2205346;
+        };
+        billPaymentPlan = {
+            outcome = "AttemptPayment";
+            amount = 2205346;
+            transactionId = 144;
+        };
+        billPaymentLeg = {
+            positionId = "00000000002/59";
+            clearing = 0;
+        };
+    };
+    expect accepted;
+    expect reply.billPaymentAccount.balance == 0;
+    expect reply.billPaymentLeg.clearing == 2205346;
+}
+
+test "generated_43" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/60" {
+        positionId = "00000000003/60";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "NotFound";
+            previousTransactionId = 139;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/60";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "MissingAccount";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_44" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/61" {
+        positionId = "00000000002/61";
+        balance = 2097825;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Unspecified";
+            lookup = "Found";
+            previousTransactionId = 116;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/61";
+            balance = 2097825;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "ConfirmationRequired";
+    expect reply.billPaymentPlan.amount == 2097825;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_45" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/62" {
+        positionId = "00000000001/62";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 149;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/62";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_46" scenario assessBillPayment {
+    given BillPaymentAccount "00000000002/63" {
+        positionId = "00000000002/63";
+        balance = 4553524;
+    };
+    given BillPaymentLeg "00000000002/63" {
+        positionId = "00000000002/63";
+        clearing = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 126;
+        };
+        billPaymentAccount = {
+            positionId = "00000000002/63";
+            balance = 4553524;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "AttemptPayment";
+    expect reply.billPaymentPlan.amount == 4553524;
+    expect reply.billPaymentPlan.transactionId == 127;
+    request settleBillPayment {
+        billPaymentAccount = {
+            positionId = "00000000002/63";
+            balance = 4553524;
+        };
+        billPaymentPlan = {
+            outcome = "AttemptPayment";
+            amount = 4553524;
+            transactionId = 127;
+        };
+        billPaymentLeg = {
+            positionId = "00000000002/63";
+            clearing = 0;
+        };
+    };
+    expect accepted;
+    expect reply.billPaymentAccount.balance == 0;
+    expect reply.billPaymentLeg.clearing == 4553524;
+}
+
+test "generated_47" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/64" {
+        positionId = "00000000001/64";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Invalid";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/64";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "InvalidConfirmation";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_48" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/65" {
+        positionId = "00000000001/65";
+        balance = 734362182757;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Unspecified";
+            lookup = "Found";
+            previousTransactionId = 145;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/65";
+            balance = 734362182757;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "ConfirmationRequired";
+    expect reply.billPaymentPlan.amount == 734362182757;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_49" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/66" {
+        positionId = "00000000001/66";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 148;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/66";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_50" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/67" {
+        positionId = "00000000001/67";
+        balance = -50260743;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 147;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/67";
+            balance = -50260743;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_51" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/68" {
+        positionId = "00000000001/68";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 140;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/68";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_52" scenario assessBillPayment {
+    given BillPaymentAccount "00000000001/69" {
+        positionId = "00000000001/69";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "Yes";
+            lookup = "Found";
+            previousTransactionId = 103;
+        };
+        billPaymentAccount = {
+            positionId = "00000000001/69";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "NothingDue";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}
+
+test "generated_53" scenario assessBillPayment {
+    given BillPaymentAccount "00000000003/70" {
+        positionId = "00000000003/70";
+        balance = 0;
+    };
+    request {
+        billPaymentFacts = {
+            accountIdPresent = true;
+            confirmation = "No";
+            lookup = "NotFound";
+            previousTransactionId = 0;
+        };
+        billPaymentAccount = {
+            positionId = "00000000003/70";
+            balance = 0;
+        };
+        billPaymentPlan = {};
+    };
+    expect accepted;
+    expect reply.billPaymentPlan.outcome == "Cancelled";
+    expect reply.billPaymentPlan.amount == 0;
+    expect reply.billPaymentPlan.transactionId == 0;
+}

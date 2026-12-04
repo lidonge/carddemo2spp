@@ -1,0 +1,618 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_050" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u406836 " {
+        userId = "u406836 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 50             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u406836 ";
+            firstName = "Profile 50          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "U";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u406836 ";
+    expect reply.userSecurityRow.firstName == "Profile 50          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "fixture 50             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u406836 ".firstName == "Profile 50          ";
+    expect UserSecurityRow "u406836 ".lastName == "Sample              ";
+    expect UserSecurityRow "u406836 ".password == "MixPass ";
+    expect UserSecurityRow "u406836 ".userType == "U";
+}
+
+test "generated_051" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u717116 ";
+            firstName = "Profile 51          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "x";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u717116 ";
+    expect reply.userUpdateResult.outcome == "WriteFailed";
+}
+
+test "generated_052" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u276938 " {
+        userId = "u276938 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 52             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u276938 ";
+            firstName = "Profile 52          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "x";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u276938 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u276938 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Old name            ";
+    expect reply.userSecurityRows[0].password == "OLDPASS ";
+    expect reply.userSecurityRows[0].userType == "A";
+    expect reply.userSecurityRows[0].filler == "fixture 52             ";
+    expect reply.userUpdateResult.outcome == "Found";
+    expect reply.userUpdateResult.firstName == "Old                 ";
+    expect reply.userUpdateResult.lastName == "Old name            ";
+    expect reply.userUpdateResult.password == "OLDPASS ";
+    expect reply.userUpdateResult.userType == "A";
+}
+
+test "generated_053" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u556715 " {
+        userId = "u556715 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 53             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u556715 ";
+            firstName = "Profile 53          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "U";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u556715 ";
+    expect reply.userSecurityRow.firstName == "Profile 53          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "U";
+    expect reply.userSecurityRow.filler == "fixture 53             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u556715 ".firstName == "Profile 53          ";
+    expect UserSecurityRow "u556715 ".lastName == "Sample              ";
+    expect UserSecurityRow "u556715 ".password == "MixPass ";
+    expect UserSecurityRow "u556715 ".userType == "U";
+}
+
+test "generated_054" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u301085 ";
+            firstName = "Profile 54          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "U";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u301085 ";
+    expect reply.userUpdateResult.outcome == "WriteFailed";
+}
+
+test "generated_055" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u638171 " {
+        userId = "u638171 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 55             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u638171 ";
+            firstName = "Profile 55          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u638171 ";
+    expect reply.userSecurityRow.firstName == "Profile 55          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 55             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u638171 ".firstName == "Profile 55          ";
+    expect UserSecurityRow "u638171 ".lastName == "Sample              ";
+    expect UserSecurityRow "u638171 ".password == "MixPass ";
+}
+
+test "generated_056" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u139642 " {
+        userId = "u139642 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 56             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u139642 ";
+            firstName = "Profile 56          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "x";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u139642 ";
+    expect reply.userSecurityRows.size == 1;
+    expect reply.userSecurityRows[0].userId == "u139642 ";
+    expect reply.userSecurityRows[0].firstName == "Old                 ";
+    expect reply.userSecurityRows[0].lastName == "Old name            ";
+    expect reply.userSecurityRows[0].password == "OLDPASS ";
+    expect reply.userSecurityRows[0].userType == "A";
+    expect reply.userSecurityRows[0].filler == "fixture 56             ";
+    expect reply.userUpdateResult.outcome == "Found";
+    expect reply.userUpdateResult.firstName == "Old                 ";
+    expect reply.userUpdateResult.lastName == "Old name            ";
+    expect reply.userUpdateResult.password == "OLDPASS ";
+    expect reply.userUpdateResult.userType == "A";
+}
+
+test "generated_057" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u707526 ";
+            firstName = "Profile 57          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u707526 ";
+    expect reply.userUpdateResult.outcome == "WriteFailed";
+}
+
+test "generated_058" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u444752 " {
+        userId = "u444752 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 58             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u444752 ";
+            firstName = "Profile 58          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u444752 ";
+    expect reply.userSecurityRow.firstName == "Profile 58          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 58             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u444752 ".firstName == "Profile 58          ";
+    expect UserSecurityRow "u444752 ".lastName == "Sample              ";
+    expect UserSecurityRow "u444752 ".password == "MixPass ";
+}
+
+test "generated_059" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u833936 " {
+        userId = "u833936 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 59             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u833936 ";
+            firstName = "Profile 59          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "x";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u833936 ";
+    expect reply.userSecurityRow.firstName == "Profile 59          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "x";
+    expect reply.userSecurityRow.filler == "fixture 59             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u833936 ".firstName == "Profile 59          ";
+    expect UserSecurityRow "u833936 ".lastName == "Sample              ";
+    expect UserSecurityRow "u833936 ".password == "MixPass ";
+    expect UserSecurityRow "u833936 ".userType == "x";
+}
+
+test "generated_060" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u299688 ";
+            firstName = "Profile 60          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u299688 ";
+    expect reply.userUpdateResult.outcome == "UserNotFound";
+}
+
+test "generated_061" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u510648 " {
+        userId = "u510648 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 61             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u510648 ";
+            firstName = "Profile 61          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u510648 ";
+    expect reply.userSecurityRow.firstName == "Profile 61          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 61             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u510648 ".firstName == "Profile 61          ";
+    expect UserSecurityRow "u510648 ".lastName == "Sample              ";
+    expect UserSecurityRow "u510648 ".password == "MixPass ";
+}
+
+test "generated_062" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    given UserSecurityRow "u566644 " {
+        userId = "u566644 ";
+        firstName = "Old                 ";
+        lastName = "Old name            ";
+        password = "OLDPASS ";
+        userType = "A";
+        filler = "fixture 62             ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u566644 ";
+            firstName = "Profile 62          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "A";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u566644 ";
+    expect reply.userSecurityRow.firstName == "Profile 62          ";
+    expect reply.userSecurityRow.lastName == "Sample              ";
+    expect reply.userSecurityRow.password == "MixPass ";
+    expect reply.userSecurityRow.userType == "A";
+    expect reply.userSecurityRow.filler == "fixture 62             ";
+    expect reply.userUpdateResult.outcome == "Updated";
+    expect UserSecurityRow "u566644 ".firstName == "Profile 62          ";
+    expect UserSecurityRow "u566644 ".lastName == "Sample              ";
+    expect UserSecurityRow "u566644 ".password == "MixPass ";
+}
+
+test "generated_063" scenario updateSecurityUser {
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "        ";
+        userType = " ";
+        filler = "independent row        ";
+    };
+    request {
+        userUpdateRequest = {
+            userId = "u708228 ";
+            firstName = "Profile 63          ";
+            lastName = "Sample              ";
+            password = "MixPass ";
+            userType = "x";
+            userIdMissing = false;
+            firstNameMissing = false;
+            lastNameMissing = false;
+            passwordMissing = false;
+            userTypeMissing = false;
+            save = true;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        userUpdateResult = {};
+    };
+    expect accepted;
+    expect reply.userSecurityRow.userId == "u708228 ";
+    expect reply.userUpdateResult.outcome == "WriteFailed";
+}

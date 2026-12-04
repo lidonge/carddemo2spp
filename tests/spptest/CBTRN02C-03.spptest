@@ -1,0 +1,2081 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_059" scenario postCardTransaction {
+    given PostingFacts "txn0000000005900/505" {
+        positionId = "txn0000000005900/505";
+        cardFound = true;
+        accountFound = true;
+        amount = -633;
+        expired = false;
+        creditLimit = 6457;
+        balance = -172768;
+        cycleCredit = 27613;
+        cycleDebit = -1582;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005900/505" {
+        positionId = "txn0000000005900/505";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005901/506" {
+        positionId = "txn0000000005901/506";
+        cardFound = true;
+        accountFound = true;
+        amount = 25423;
+        expired = false;
+        creditLimit = 6457;
+        balance = -172768;
+        cycleCredit = 27613;
+        cycleDebit = -1582;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005901/506" {
+        positionId = "txn0000000005901/506";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005902/507" {
+        positionId = "txn0000000005902/507";
+        cardFound = true;
+        accountFound = true;
+        amount = -27691;
+        expired = false;
+        creditLimit = 6457;
+        balance = -172768;
+        cycleCredit = 27613;
+        cycleDebit = -1582;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005902/507" {
+        positionId = "txn0000000005902/507";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005903/508" {
+        positionId = "txn0000000005903/508";
+        cardFound = true;
+        accountFound = true;
+        amount = 22690;
+        expired = false;
+        creditLimit = 6457;
+        balance = -200459;
+        cycleCredit = 27613;
+        cycleDebit = -29273;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005903/508" {
+        positionId = "txn0000000005903/508";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005904/509" {
+        positionId = "txn0000000005904/509";
+        cardFound = true;
+        accountFound = true;
+        amount = 32833;
+        expired = false;
+        creditLimit = 7478;
+        balance = -143917;
+        cycleCredit = 3393;
+        cycleDebit = -1605;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005904/509" {
+        positionId = "txn0000000005904/509";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005905/510" {
+        positionId = "txn0000000005905/510";
+        cardFound = true;
+        accountFound = true;
+        amount = 358;
+        expired = false;
+        creditLimit = 7478;
+        balance = -143917;
+        cycleCredit = 3393;
+        cycleDebit = -1605;
+        categoryBalance = 801;
+    };
+    given PostingLegs "txn0000000005905/510" {
+        positionId = "txn0000000005905/510";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000005906/511" {
+        positionId = "txn0000000005906/511";
+        cardFound = false;
+        accountFound = false;
+        amount = 15848;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000005906/511" {
+        positionId = "txn0000000005906/511";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    request {
+        postingFacts = {
+            positionId = "txn0000000005900/505";
+            cardFound = true;
+            accountFound = true;
+            amount = -633;
+            expired = false;
+            creditLimit = 6457;
+            balance = -172768;
+            cycleCredit = 27613;
+            cycleDebit = -1582;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005900/505";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005901/506";
+            cardFound = true;
+            accountFound = true;
+            amount = 25423;
+            expired = false;
+            creditLimit = 6457;
+            balance = -172768;
+            cycleCredit = 27613;
+            cycleDebit = -1582;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005901/506";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005902/507";
+            cardFound = true;
+            accountFound = true;
+            amount = -27691;
+            expired = false;
+            creditLimit = 6457;
+            balance = -172768;
+            cycleCredit = 27613;
+            cycleDebit = -1582;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005902/507";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == -200459;
+    expect reply.postingFacts.cycleDebit == -29273;
+    expect reply.postingFacts.categoryBalance == -27691;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -27691;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -27691;
+    expect reply.postingPlan.categoryDelta == -27691;
+    expect reply.postingLegs.clearing == 27691;
+    expect reply.postingLegs.debitTracking == 27691;
+    expect reply.postingLegs.categoryTracking == 27691;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005903/508";
+            cardFound = true;
+            accountFound = true;
+            amount = 22690;
+            expired = false;
+            creditLimit = 6457;
+            balance = -200459;
+            cycleCredit = 27613;
+            cycleDebit = -29273;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005903/508";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005904/509";
+            cardFound = true;
+            accountFound = true;
+            amount = 32833;
+            expired = false;
+            creditLimit = 7478;
+            balance = -143917;
+            cycleCredit = 3393;
+            cycleDebit = -1605;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005904/509";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005905/510";
+            cardFound = true;
+            accountFound = true;
+            amount = 358;
+            expired = false;
+            creditLimit = 7478;
+            balance = -143917;
+            cycleCredit = 3393;
+            cycleDebit = -1605;
+            categoryBalance = 801;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005905/510";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == -143559;
+    expect reply.postingFacts.cycleCredit == 3751;
+    expect reply.postingFacts.categoryBalance == 1159;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == 358;
+    expect reply.postingPlan.creditDelta == 358;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 358;
+    expect reply.postingLegs.clearing == -358;
+    expect reply.postingLegs.creditTracking == -358;
+    expect reply.postingLegs.categoryTracking == -358;
+    request {
+        postingFacts = {
+            positionId = "txn0000000005906/511";
+            cardFound = false;
+            accountFound = false;
+            amount = 15848;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000005906/511";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+}
+
+test "generated_060" scenario postCardTransaction {
+    given PostingFacts "txn0000000006000/512" {
+        positionId = "txn0000000006000/512";
+        cardFound = false;
+        accountFound = false;
+        amount = -23727;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006000/512" {
+        positionId = "txn0000000006000/512";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006001/513" {
+        positionId = "txn0000000006001/513";
+        cardFound = false;
+        accountFound = false;
+        amount = 3305;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006001/513" {
+        positionId = "txn0000000006001/513";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006002/514" {
+        positionId = "txn0000000006002/514";
+        cardFound = false;
+        accountFound = false;
+        amount = 18342;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006002/514" {
+        positionId = "txn0000000006002/514";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006003/515" {
+        positionId = "txn0000000006003/515";
+        cardFound = true;
+        accountFound = true;
+        amount = 25547;
+        expired = false;
+        creditLimit = 33744;
+        balance = -125620;
+        cycleCredit = 23585;
+        cycleDebit = -335;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006003/515" {
+        positionId = "txn0000000006003/515";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006004/516" {
+        positionId = "txn0000000006004/516";
+        cardFound = true;
+        accountFound = true;
+        amount = -2315;
+        expired = false;
+        creditLimit = 33744;
+        balance = -125620;
+        cycleCredit = 23585;
+        cycleDebit = -335;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006004/516" {
+        positionId = "txn0000000006004/516";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006005/517" {
+        positionId = "txn0000000006005/517";
+        cardFound = false;
+        accountFound = false;
+        amount = -19794;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006005/517" {
+        positionId = "txn0000000006005/517";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    request {
+        postingFacts = {
+            positionId = "txn0000000006000/512";
+            cardFound = false;
+            accountFound = false;
+            amount = -23727;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006000/512";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006001/513";
+            cardFound = false;
+            accountFound = false;
+            amount = 3305;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006001/513";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006002/514";
+            cardFound = false;
+            accountFound = false;
+            amount = 18342;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006002/514";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006003/515";
+            cardFound = true;
+            accountFound = true;
+            amount = 25547;
+            expired = false;
+            creditLimit = 33744;
+            balance = -125620;
+            cycleCredit = 23585;
+            cycleDebit = -335;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006003/515";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006004/516";
+            cardFound = true;
+            accountFound = true;
+            amount = -2315;
+            expired = false;
+            creditLimit = 33744;
+            balance = -125620;
+            cycleCredit = 23585;
+            cycleDebit = -335;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006004/516";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == -127935;
+    expect reply.postingFacts.cycleDebit == -2650;
+    expect reply.postingFacts.categoryBalance == -2315;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -2315;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -2315;
+    expect reply.postingPlan.categoryDelta == -2315;
+    expect reply.postingLegs.clearing == 2315;
+    expect reply.postingLegs.debitTracking == 2315;
+    expect reply.postingLegs.categoryTracking == 2315;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006005/517";
+            cardFound = false;
+            accountFound = false;
+            amount = -19794;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006005/517";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+}
+
+test "generated_061" scenario postCardTransaction {
+    given PostingFacts "txn0000000006100/518" {
+        positionId = "txn0000000006100/518";
+        cardFound = true;
+        accountFound = true;
+        amount = -21478;
+        expired = false;
+        creditLimit = 45669;
+        balance = 132535;
+        cycleCredit = 31603;
+        cycleDebit = -9579;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006100/518" {
+        positionId = "txn0000000006100/518";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006101/519" {
+        positionId = "txn0000000006101/519";
+        cardFound = true;
+        accountFound = true;
+        amount = -24611;
+        expired = true;
+        creditLimit = 11546;
+        balance = -13562;
+        cycleCredit = 30410;
+        cycleDebit = -3080;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006101/519" {
+        positionId = "txn0000000006101/519";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006102/520" {
+        positionId = "txn0000000006102/520";
+        cardFound = true;
+        accountFound = true;
+        amount = 530;
+        expired = false;
+        creditLimit = 11546;
+        balance = -13562;
+        cycleCredit = 30410;
+        cycleDebit = -3080;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006102/520" {
+        positionId = "txn0000000006102/520";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006103/521" {
+        positionId = "txn0000000006103/521";
+        cardFound = false;
+        accountFound = false;
+        amount = -34263;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006103/521" {
+        positionId = "txn0000000006103/521";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006104/522" {
+        positionId = "txn0000000006104/522";
+        cardFound = true;
+        accountFound = true;
+        amount = -31033;
+        expired = false;
+        creditLimit = 45669;
+        balance = 111057;
+        cycleCredit = 31603;
+        cycleDebit = -31057;
+        categoryBalance = -21478;
+    };
+    given PostingLegs "txn0000000006104/522" {
+        positionId = "txn0000000006104/522";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006105/523" {
+        positionId = "txn0000000006105/523";
+        cardFound = true;
+        accountFound = true;
+        amount = -16109;
+        expired = false;
+        creditLimit = 11546;
+        balance = -13562;
+        cycleCredit = 30410;
+        cycleDebit = -3080;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006105/523" {
+        positionId = "txn0000000006105/523";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006106/524" {
+        positionId = "txn0000000006106/524";
+        cardFound = true;
+        accountFound = true;
+        amount = -17233;
+        expired = false;
+        creditLimit = 2937;
+        balance = 140308;
+        cycleCredit = 16244;
+        cycleDebit = -4234;
+        categoryBalance = -21359;
+    };
+    given PostingLegs "txn0000000006106/524" {
+        positionId = "txn0000000006106/524";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006107/525" {
+        positionId = "txn0000000006107/525";
+        cardFound = true;
+        accountFound = true;
+        amount = 4694;
+        expired = false;
+        creditLimit = 45669;
+        balance = 80024;
+        cycleCredit = 31603;
+        cycleDebit = -62090;
+        categoryBalance = 21386;
+    };
+    given PostingLegs "txn0000000006107/525" {
+        positionId = "txn0000000006107/525";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006108/526" {
+        positionId = "txn0000000006108/526";
+        cardFound = true;
+        accountFound = false;
+        amount = -34285;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006108/526" {
+        positionId = "txn0000000006108/526";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006109/527" {
+        positionId = "txn0000000006109/527";
+        cardFound = true;
+        accountFound = true;
+        amount = -38284;
+        expired = false;
+        creditLimit = 11546;
+        balance = -13562;
+        cycleCredit = 30410;
+        cycleDebit = -3080;
+        categoryBalance = 3278;
+    };
+    given PostingLegs "txn0000000006109/527" {
+        positionId = "txn0000000006109/527";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006110/528" {
+        positionId = "txn0000000006110/528";
+        cardFound = false;
+        accountFound = false;
+        amount = 38492;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006110/528" {
+        positionId = "txn0000000006110/528";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006111/529" {
+        positionId = "txn0000000006111/529";
+        cardFound = true;
+        accountFound = false;
+        amount = 2697;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006111/529" {
+        positionId = "txn0000000006111/529";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    request {
+        postingFacts = {
+            positionId = "txn0000000006100/518";
+            cardFound = true;
+            accountFound = true;
+            amount = -21478;
+            expired = false;
+            creditLimit = 45669;
+            balance = 132535;
+            cycleCredit = 31603;
+            cycleDebit = -9579;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006100/518";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == 111057;
+    expect reply.postingFacts.cycleDebit == -31057;
+    expect reply.postingFacts.categoryBalance == -21478;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -21478;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -21478;
+    expect reply.postingPlan.categoryDelta == -21478;
+    expect reply.postingLegs.clearing == 21478;
+    expect reply.postingLegs.debitTracking == 21478;
+    expect reply.postingLegs.categoryTracking == 21478;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006101/519";
+            cardFound = true;
+            accountFound = true;
+            amount = -24611;
+            expired = true;
+            creditLimit = 11546;
+            balance = -13562;
+            cycleCredit = 30410;
+            cycleDebit = -3080;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006101/519";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "Expired";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006102/520";
+            cardFound = true;
+            accountFound = true;
+            amount = 530;
+            expired = false;
+            creditLimit = 11546;
+            balance = -13562;
+            cycleCredit = 30410;
+            cycleDebit = -3080;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006102/520";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006103/521";
+            cardFound = false;
+            accountFound = false;
+            amount = -34263;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006103/521";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006104/522";
+            cardFound = true;
+            accountFound = true;
+            amount = -31033;
+            expired = false;
+            creditLimit = 45669;
+            balance = 111057;
+            cycleCredit = 31603;
+            cycleDebit = -31057;
+            categoryBalance = -21478;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006104/522";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == 80024;
+    expect reply.postingFacts.cycleDebit == -62090;
+    expect reply.postingFacts.categoryBalance == -52511;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -31033;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -31033;
+    expect reply.postingPlan.categoryDelta == -31033;
+    expect reply.postingLegs.clearing == 31033;
+    expect reply.postingLegs.debitTracking == 31033;
+    expect reply.postingLegs.categoryTracking == 31033;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006105/523";
+            cardFound = true;
+            accountFound = true;
+            amount = -16109;
+            expired = false;
+            creditLimit = 11546;
+            balance = -13562;
+            cycleCredit = 30410;
+            cycleDebit = -3080;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006105/523";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006106/524";
+            cardFound = true;
+            accountFound = true;
+            amount = -17233;
+            expired = false;
+            creditLimit = 2937;
+            balance = 140308;
+            cycleCredit = 16244;
+            cycleDebit = -4234;
+            categoryBalance = -21359;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006106/524";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006107/525";
+            cardFound = true;
+            accountFound = true;
+            amount = 4694;
+            expired = false;
+            creditLimit = 45669;
+            balance = 80024;
+            cycleCredit = 31603;
+            cycleDebit = -62090;
+            categoryBalance = 21386;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006107/525";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006108/526";
+            cardFound = true;
+            accountFound = false;
+            amount = -34285;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006108/526";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006109/527";
+            cardFound = true;
+            accountFound = true;
+            amount = -38284;
+            expired = false;
+            creditLimit = 11546;
+            balance = -13562;
+            cycleCredit = 30410;
+            cycleDebit = -3080;
+            categoryBalance = 3278;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006109/527";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == -51846;
+    expect reply.postingFacts.cycleDebit == -41364;
+    expect reply.postingFacts.categoryBalance == -35006;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -38284;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -38284;
+    expect reply.postingPlan.categoryDelta == -38284;
+    expect reply.postingLegs.clearing == 38284;
+    expect reply.postingLegs.debitTracking == 38284;
+    expect reply.postingLegs.categoryTracking == 38284;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006110/528";
+            cardFound = false;
+            accountFound = false;
+            amount = 38492;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006110/528";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006111/529";
+            cardFound = true;
+            accountFound = false;
+            amount = 2697;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006111/529";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+}
+
+test "generated_062" scenario postCardTransaction {
+    given PostingFacts "txn0000000006200/530" {
+        positionId = "txn0000000006200/530";
+        cardFound = false;
+        accountFound = false;
+        amount = 20822;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006200/530" {
+        positionId = "txn0000000006200/530";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006201/531" {
+        positionId = "txn0000000006201/531";
+        cardFound = true;
+        accountFound = false;
+        amount = -21208;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006201/531" {
+        positionId = "txn0000000006201/531";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006202/532" {
+        positionId = "txn0000000006202/532";
+        cardFound = true;
+        accountFound = true;
+        amount = -31201;
+        expired = false;
+        creditLimit = 15031;
+        balance = 120966;
+        cycleCredit = 39250;
+        cycleDebit = -7506;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006202/532" {
+        positionId = "txn0000000006202/532";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006203/533" {
+        positionId = "txn0000000006203/533";
+        cardFound = true;
+        accountFound = true;
+        amount = 30978;
+        expired = false;
+        creditLimit = 15031;
+        balance = 120966;
+        cycleCredit = 39250;
+        cycleDebit = -7506;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006203/533" {
+        positionId = "txn0000000006203/533";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006204/534" {
+        positionId = "txn0000000006204/534";
+        cardFound = true;
+        accountFound = true;
+        amount = 4880;
+        expired = false;
+        creditLimit = 15031;
+        balance = 120966;
+        cycleCredit = 39250;
+        cycleDebit = -7506;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006204/534" {
+        positionId = "txn0000000006204/534";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006205/535" {
+        positionId = "txn0000000006205/535";
+        cardFound = true;
+        accountFound = false;
+        amount = 12631;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006205/535" {
+        positionId = "txn0000000006205/535";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    request {
+        postingFacts = {
+            positionId = "txn0000000006200/530";
+            cardFound = false;
+            accountFound = false;
+            amount = 20822;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006200/530";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006201/531";
+            cardFound = true;
+            accountFound = false;
+            amount = -21208;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006201/531";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006202/532";
+            cardFound = true;
+            accountFound = true;
+            amount = -31201;
+            expired = false;
+            creditLimit = 15031;
+            balance = 120966;
+            cycleCredit = 39250;
+            cycleDebit = -7506;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006202/532";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006203/533";
+            cardFound = true;
+            accountFound = true;
+            amount = 30978;
+            expired = false;
+            creditLimit = 15031;
+            balance = 120966;
+            cycleCredit = 39250;
+            cycleDebit = -7506;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006203/533";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006204/534";
+            cardFound = true;
+            accountFound = true;
+            amount = 4880;
+            expired = false;
+            creditLimit = 15031;
+            balance = 120966;
+            cycleCredit = 39250;
+            cycleDebit = -7506;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006204/534";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006205/535";
+            cardFound = true;
+            accountFound = false;
+            amount = 12631;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006205/535";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+}
+
+test "generated_063" scenario postCardTransaction {
+    given PostingFacts "txn0000000006300/536" {
+        positionId = "txn0000000006300/536";
+        cardFound = true;
+        accountFound = true;
+        amount = 32743;
+        expired = false;
+        creditLimit = 16883;
+        balance = -27276;
+        cycleCredit = 40785;
+        cycleDebit = -4001;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006300/536" {
+        positionId = "txn0000000006300/536";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006301/537" {
+        positionId = "txn0000000006301/537";
+        cardFound = true;
+        accountFound = true;
+        amount = -31228;
+        expired = false;
+        creditLimit = 16883;
+        balance = -27276;
+        cycleCredit = 40785;
+        cycleDebit = -4001;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006301/537" {
+        positionId = "txn0000000006301/537";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006302/538" {
+        positionId = "txn0000000006302/538";
+        cardFound = true;
+        accountFound = true;
+        amount = -10904;
+        expired = false;
+        creditLimit = 16883;
+        balance = -58504;
+        cycleCredit = 40785;
+        cycleDebit = -35229;
+        categoryBalance = -31228;
+    };
+    given PostingLegs "txn0000000006302/538" {
+        positionId = "txn0000000006302/538";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006303/539" {
+        positionId = "txn0000000006303/539";
+        cardFound = true;
+        accountFound = true;
+        amount = -21425;
+        expired = false;
+        creditLimit = 30109;
+        balance = -71049;
+        cycleCredit = 58974;
+        cycleDebit = -2860;
+        categoryBalance = 66638;
+    };
+    given PostingLegs "txn0000000006303/539" {
+        positionId = "txn0000000006303/539";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006304/540" {
+        positionId = "txn0000000006304/540";
+        cardFound = true;
+        accountFound = true;
+        amount = 36286;
+        expired = false;
+        creditLimit = 16883;
+        balance = -58504;
+        cycleCredit = 40785;
+        cycleDebit = -35229;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006304/540" {
+        positionId = "txn0000000006304/540";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006305/541" {
+        positionId = "txn0000000006305/541";
+        cardFound = true;
+        accountFound = true;
+        amount = 23294;
+        expired = false;
+        creditLimit = 16883;
+        balance = -58504;
+        cycleCredit = 40785;
+        cycleDebit = -35229;
+        categoryBalance = -31228;
+    };
+    given PostingLegs "txn0000000006305/541" {
+        positionId = "txn0000000006305/541";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006306/542" {
+        positionId = "txn0000000006306/542";
+        cardFound = true;
+        accountFound = false;
+        amount = -26429;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006306/542" {
+        positionId = "txn0000000006306/542";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006307/543" {
+        positionId = "txn0000000006307/543";
+        cardFound = true;
+        accountFound = false;
+        amount = 36460;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006307/543" {
+        positionId = "txn0000000006307/543";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006308/544" {
+        positionId = "txn0000000006308/544";
+        cardFound = true;
+        accountFound = true;
+        amount = -3969;
+        expired = false;
+        creditLimit = 30109;
+        balance = -71049;
+        cycleCredit = 58974;
+        cycleDebit = -2860;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006308/544" {
+        positionId = "txn0000000006308/544";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006309/545" {
+        positionId = "txn0000000006309/545";
+        cardFound = true;
+        accountFound = true;
+        amount = 22783;
+        expired = false;
+        creditLimit = 30109;
+        balance = -71049;
+        cycleCredit = 58974;
+        cycleDebit = -2860;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006309/545" {
+        positionId = "txn0000000006309/545";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006310/546" {
+        positionId = "txn0000000006310/546";
+        cardFound = true;
+        accountFound = true;
+        amount = 31853;
+        expired = false;
+        creditLimit = 16883;
+        balance = -58504;
+        cycleCredit = 40785;
+        cycleDebit = -35229;
+        categoryBalance = -31228;
+    };
+    given PostingLegs "txn0000000006310/546" {
+        positionId = "txn0000000006310/546";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    given PostingFacts "txn0000000006311/547" {
+        positionId = "txn0000000006311/547";
+        cardFound = false;
+        accountFound = false;
+        amount = -39230;
+        expired = false;
+        creditLimit = 0;
+        balance = 0;
+        cycleCredit = 0;
+        cycleDebit = 0;
+        categoryBalance = 0;
+    };
+    given PostingLegs "txn0000000006311/547" {
+        positionId = "txn0000000006311/547";
+        clearing = 0;
+        creditTracking = 0;
+        debitTracking = 0;
+        categoryTracking = 0;
+    };
+    request {
+        postingFacts = {
+            positionId = "txn0000000006300/536";
+            cardFound = true;
+            accountFound = true;
+            amount = 32743;
+            expired = false;
+            creditLimit = 16883;
+            balance = -27276;
+            cycleCredit = 40785;
+            cycleDebit = -4001;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006300/536";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006301/537";
+            cardFound = true;
+            accountFound = true;
+            amount = -31228;
+            expired = false;
+            creditLimit = 16883;
+            balance = -27276;
+            cycleCredit = 40785;
+            cycleDebit = -4001;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006301/537";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingFacts.balance == -58504;
+    expect reply.postingFacts.cycleDebit == -35229;
+    expect reply.postingFacts.categoryBalance == -31228;
+    expect reply.postingPlan.outcome == "Posted";
+    expect reply.postingPlan.balanceDelta == -31228;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == -31228;
+    expect reply.postingPlan.categoryDelta == -31228;
+    expect reply.postingLegs.clearing == 31228;
+    expect reply.postingLegs.debitTracking == 31228;
+    expect reply.postingLegs.categoryTracking == 31228;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006302/538";
+            cardFound = true;
+            accountFound = true;
+            amount = -10904;
+            expired = false;
+            creditLimit = 16883;
+            balance = -58504;
+            cycleCredit = 40785;
+            cycleDebit = -35229;
+            categoryBalance = -31228;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006302/538";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006303/539";
+            cardFound = true;
+            accountFound = true;
+            amount = -21425;
+            expired = false;
+            creditLimit = 30109;
+            balance = -71049;
+            cycleCredit = 58974;
+            cycleDebit = -2860;
+            categoryBalance = 66638;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006303/539";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006304/540";
+            cardFound = true;
+            accountFound = true;
+            amount = 36286;
+            expired = false;
+            creditLimit = 16883;
+            balance = -58504;
+            cycleCredit = 40785;
+            cycleDebit = -35229;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006304/540";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006305/541";
+            cardFound = true;
+            accountFound = true;
+            amount = 23294;
+            expired = false;
+            creditLimit = 16883;
+            balance = -58504;
+            cycleCredit = 40785;
+            cycleDebit = -35229;
+            categoryBalance = -31228;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006305/541";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006306/542";
+            cardFound = true;
+            accountFound = false;
+            amount = -26429;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006306/542";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006307/543";
+            cardFound = true;
+            accountFound = false;
+            amount = 36460;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006307/543";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "MissingAccount";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006308/544";
+            cardFound = true;
+            accountFound = true;
+            amount = -3969;
+            expired = false;
+            creditLimit = 30109;
+            balance = -71049;
+            cycleCredit = 58974;
+            cycleDebit = -2860;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006308/544";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006309/545";
+            cardFound = true;
+            accountFound = true;
+            amount = 22783;
+            expired = false;
+            creditLimit = 30109;
+            balance = -71049;
+            cycleCredit = 58974;
+            cycleDebit = -2860;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006309/545";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006310/546";
+            cardFound = true;
+            accountFound = true;
+            amount = 31853;
+            expired = false;
+            creditLimit = 16883;
+            balance = -58504;
+            cycleCredit = 40785;
+            cycleDebit = -35229;
+            categoryBalance = -31228;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006310/546";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "OverLimit";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+    request {
+        postingFacts = {
+            positionId = "txn0000000006311/547";
+            cardFound = false;
+            accountFound = false;
+            amount = -39230;
+            expired = false;
+            creditLimit = 0;
+            balance = 0;
+            cycleCredit = 0;
+            cycleDebit = 0;
+            categoryBalance = 0;
+        };
+        postingPlan = {};
+        postingLegs = {
+            positionId = "txn0000000006311/547";
+            clearing = 0;
+            creditTracking = 0;
+            debitTracking = 0;
+            categoryTracking = 0;
+        };
+    };
+    expect accepted;
+    expect reply.postingPlan.outcome == "InvalidCard";
+    expect reply.postingPlan.balanceDelta == 0;
+    expect reply.postingPlan.creditDelta == 0;
+    expect reply.postingPlan.debitDelta == 0;
+    expect reply.postingPlan.categoryDelta == 0;
+}

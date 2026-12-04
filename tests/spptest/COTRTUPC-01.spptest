@@ -1,0 +1,5370 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "lookup-empty" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "";
+    expect reply.typeMaintenanceResult.diagnostic == "MissingKey";
+}
+
+test "lookup-00" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Zero";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "00";
+            normalizedCode = "00";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.draftCode == "00";
+    expect reply.transactionTypeRow.code == "00";
+    expect reply.typeMaintenanceResult.diagnostic == "ZeroKey";
+}
+
+test "lookup-A1" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Invalid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "A1";
+            normalizedCode = "A1";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.draftCode == "A1";
+    expect reply.transactionTypeRow.code == "A1";
+    expect reply.typeMaintenanceResult.diagnostic == "InvalidKey";
+}
+
+test "lookup-*" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "";
+    expect reply.typeMaintenanceResult.diagnostic == "MissingKey";
+}
+
+test "lookup-3" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "3";
+            normalizedCode = "03";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "03";
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+}
+
+test "lookup--1" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "-1";
+            normalizedCode = "01";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "01";
+    expect reply.transactionTypeRow.code == "01";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+}
+
+test "lookup-11" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+}
+
+test "lookup-22" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "22";
+            normalizedCode = "22";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "22";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 22";
+    expect reply.transactionTypeRow.code == "22";
+    expect reply.transactionTypeRow.description == "Synthetic 22";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+}
+
+test "lookup-99" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "99";
+            normalizedCode = "99";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "99";
+    expect reply.transactionTypeRow.code == "99";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+}
+
+test "update" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "Changed name                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "11";
+    expect reply.typeMaintenanceState.draftDescription == "Changed name                                      ";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "11";
+            draftDescription = "Changed name                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Changed name                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "11".description == "Changed name                                      ";
+}
+
+test "same-value" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "synthetic 11                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "NoChanges";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "InvalidAction";
+}
+
+test "missing-description" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "InvalidChanges";
+    expect reply.typeMaintenanceState.draftCode == "11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "MissingDescription";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "InvalidChanges";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "11";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "InvalidAction";
+}
+
+test "invalid-description" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Invalid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "Bad value!                                        ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "InvalidChanges";
+    expect reply.typeMaintenanceState.draftCode == "11";
+    expect reply.typeMaintenanceState.draftDescription == "Bad value!                                        ";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "InvalidDescription";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "InvalidChanges";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "11";
+            draftDescription = "Bad value!                                        ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "InvalidAction";
+}
+
+test "delete" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Delete";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "ConfirmDelete";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmDelete";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "ConfirmDelete";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Deleted";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+}
+
+test "blocked-delete" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeCategory "spp-composite:MTE.MDAxMA" {
+        typeCode = "11";
+        categoryCode = "0010";
+        description = "Dependent fixture";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Delete";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "ConfirmDelete";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmDelete";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "ConfirmDelete";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Deleting";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.transactionTypeCategorys.size == 1;
+    expect reply.transactionTypeCategorys[0].typeCode == "11";
+    expect reply.transactionTypeCategorys[0].categoryCode == "0010";
+    expect reply.transactionTypeCategorys[0].description == "Dependent fixture";
+    expect reply.typeMaintenanceResult.diagnostic == "DependentRows";
+}
+
+test "create" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "05";
+            normalizedCode = "05";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "05";
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+    request {
+        typeMaintenanceRequest = {
+            action = "Create";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Missing";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Creating";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "05";
+            normalizedCode = "05";
+            description = "Created type                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Creating";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftDescription == "Created type                                      ";
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "Created type                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.transactionTypeRow.description == "Created type                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "05".code == "05";
+    expect TransactionTypeRow "05".description == "Created type                                      ";
+}
+
+test "retry-missing" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "05";
+            normalizedCode = "05";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "05";
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "05";
+            normalizedCode = "05";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Missing";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+    request {
+        typeMaintenanceRequest = {
+            action = "Cancel";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Missing";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Search";
+    expect reply.typeMaintenanceState.draftCode == "";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+}
+
+test "cancel-update" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "Changed                                           ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "11";
+    expect reply.typeMaintenanceState.draftDescription == "Changed                                           ";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Cancel";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "11";
+            draftDescription = "Changed                                           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Canceled";
+    expect reply.typeMaintenanceState.draftCode == "";
+    expect reply.typeMaintenanceState.draftDescription == "";
+    expect reply.typeMaintenanceResult.diagnostic == "UpdateCanceled";
+}
+
+test "cancel-delete" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Delete";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "ConfirmDelete";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Cancel";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "ConfirmDelete";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Search";
+    expect reply.typeMaintenanceResult.diagnostic == "DeleteCanceled";
+}
+
+test "cancel-create" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "05";
+            normalizedCode = "05";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Missing";
+    expect reply.typeMaintenanceState.draftCode == "05";
+    expect reply.transactionTypeRow.code == "05";
+    expect reply.typeMaintenanceResult.diagnostic == "NotFound";
+    request {
+        typeMaintenanceRequest = {
+            action = "Create";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Missing";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Creating";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Cancel";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Creating";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "05";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Search";
+    expect reply.typeMaintenanceState.draftCode == "";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+}
+
+test "new-target-key" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "12";
+            normalizedCode = "12";
+            description = "Changed                                           ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "12";
+    expect reply.typeMaintenanceState.draftDescription == "Changed                                           ";
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "12";
+            draftDescription = "Changed                                           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.transactionTypeRow.description == "Changed                                           ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "12".description == "Changed                                           ";
+}
+
+test "update-11" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "11";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 11";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Synthetic 11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "11";
+            normalizedCode = "11";
+            description = "Generated 00                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "11";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 00                                      ";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "11";
+            originalDescription = "Synthetic 11";
+            draftCode = "11";
+            draftDescription = "Generated 00                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "Generated 00                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "11".description == "Generated 00                                      ";
+}
+
+test "update-12" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "12";
+            normalizedCode = "12";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "12";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 12";
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.transactionTypeRow.description == "Synthetic 12";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "12";
+            normalizedCode = "12";
+            description = "Generated 01                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "12";
+            originalDescription = "Synthetic 12";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "12";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 01                                      ";
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "12";
+            originalDescription = "Synthetic 12";
+            draftCode = "12";
+            draftDescription = "Generated 01                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.transactionTypeRow.description == "Generated 01                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "12".description == "Generated 01                                      ";
+}
+
+test "update-13" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "13";
+            normalizedCode = "13";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "13";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 13";
+    expect reply.transactionTypeRow.code == "13";
+    expect reply.transactionTypeRow.description == "Synthetic 13";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "13";
+            normalizedCode = "13";
+            description = "Generated 02                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "13";
+            originalDescription = "Synthetic 13";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "13";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 02                                      ";
+    expect reply.transactionTypeRow.code == "13";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "13";
+            originalDescription = "Synthetic 13";
+            draftCode = "13";
+            draftDescription = "Generated 02                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "13";
+    expect reply.transactionTypeRow.description == "Generated 02                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "13".description == "Generated 02                                      ";
+}
+
+test "update-14" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "14";
+            normalizedCode = "14";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "14";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 14";
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.transactionTypeRow.description == "Synthetic 14";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "14";
+            normalizedCode = "14";
+            description = "Generated 03                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "14";
+            originalDescription = "Synthetic 14";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "14";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 03                                      ";
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "14";
+            originalDescription = "Synthetic 14";
+            draftCode = "14";
+            draftDescription = "Generated 03                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.transactionTypeRow.description == "Generated 03                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "14".description == "Generated 03                                      ";
+}
+
+test "update-15" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "15";
+            normalizedCode = "15";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "15";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 15";
+    expect reply.transactionTypeRow.code == "15";
+    expect reply.transactionTypeRow.description == "Synthetic 15";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "15";
+            normalizedCode = "15";
+            description = "Generated 04                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "15";
+            originalDescription = "Synthetic 15";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "15";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 04                                      ";
+    expect reply.transactionTypeRow.code == "15";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "15";
+            originalDescription = "Synthetic 15";
+            draftCode = "15";
+            draftDescription = "Generated 04                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "15";
+    expect reply.transactionTypeRow.description == "Generated 04                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "15".description == "Generated 04                                      ";
+}
+
+test "update-16" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "16";
+            normalizedCode = "16";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "16";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 16";
+    expect reply.transactionTypeRow.code == "16";
+    expect reply.transactionTypeRow.description == "Synthetic 16";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "16";
+            normalizedCode = "16";
+            description = "Generated 05                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "16";
+            originalDescription = "Synthetic 16";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "16";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 05                                      ";
+    expect reply.transactionTypeRow.code == "16";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "16";
+            originalDescription = "Synthetic 16";
+            draftCode = "16";
+            draftDescription = "Generated 05                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "16";
+    expect reply.transactionTypeRow.description == "Generated 05                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "16".description == "Generated 05                                      ";
+}
+
+test "update-17" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "17";
+            normalizedCode = "17";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "17";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 17";
+    expect reply.transactionTypeRow.code == "17";
+    expect reply.transactionTypeRow.description == "Synthetic 17";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "17";
+            normalizedCode = "17";
+            description = "Generated 06                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "17";
+            originalDescription = "Synthetic 17";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "17";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 06                                      ";
+    expect reply.transactionTypeRow.code == "17";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "17";
+            originalDescription = "Synthetic 17";
+            draftCode = "17";
+            draftDescription = "Generated 06                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "17";
+    expect reply.transactionTypeRow.description == "Generated 06                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "17".description == "Generated 06                                      ";
+}
+
+test "update-18" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "18";
+            normalizedCode = "18";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "18";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 18";
+    expect reply.transactionTypeRow.code == "18";
+    expect reply.transactionTypeRow.description == "Synthetic 18";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "18";
+            normalizedCode = "18";
+            description = "Generated 07                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "18";
+            originalDescription = "Synthetic 18";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "18";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 07                                      ";
+    expect reply.transactionTypeRow.code == "18";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "18";
+            originalDescription = "Synthetic 18";
+            draftCode = "18";
+            draftDescription = "Generated 07                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "18";
+    expect reply.transactionTypeRow.description == "Generated 07                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "18".description == "Generated 07                                      ";
+}
+
+test "update-19" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "19";
+            normalizedCode = "19";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "19";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 19";
+    expect reply.transactionTypeRow.code == "19";
+    expect reply.transactionTypeRow.description == "Synthetic 19";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "19";
+            normalizedCode = "19";
+            description = "Generated 08                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "19";
+            originalDescription = "Synthetic 19";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "19";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 08                                      ";
+    expect reply.transactionTypeRow.code == "19";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "19";
+            originalDescription = "Synthetic 19";
+            draftCode = "19";
+            draftDescription = "Generated 08                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "19";
+    expect reply.transactionTypeRow.description == "Generated 08                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "19".description == "Generated 08                                      ";
+}
+
+test "update-20" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "20";
+            normalizedCode = "20";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "20";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 20";
+    expect reply.transactionTypeRow.code == "20";
+    expect reply.transactionTypeRow.description == "Synthetic 20";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "20";
+            normalizedCode = "20";
+            description = "Generated 09                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "20";
+            originalDescription = "Synthetic 20";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "20";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 09                                      ";
+    expect reply.transactionTypeRow.code == "20";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "20";
+            originalDescription = "Synthetic 20";
+            draftCode = "20";
+            draftDescription = "Generated 09                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "20";
+    expect reply.transactionTypeRow.description == "Generated 09                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "20".description == "Generated 09                                      ";
+}
+
+test "update-21" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "21";
+            normalizedCode = "21";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "21";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 21";
+    expect reply.transactionTypeRow.code == "21";
+    expect reply.transactionTypeRow.description == "Synthetic 21";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "21";
+            normalizedCode = "21";
+            description = "Generated 10                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "21";
+            originalDescription = "Synthetic 21";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "21";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 10                                      ";
+    expect reply.transactionTypeRow.code == "21";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "21";
+            originalDescription = "Synthetic 21";
+            draftCode = "21";
+            draftDescription = "Generated 10                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "21";
+    expect reply.transactionTypeRow.description == "Generated 10                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "21".description == "Generated 10                                      ";
+}
+
+test "update-22" scenario maintainTransactionType {
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Synthetic 11";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Synthetic 12";
+    };
+    given TransactionTypeRow "13" {
+        code = "13";
+        description = "Synthetic 13";
+    };
+    given TransactionTypeRow "14" {
+        code = "14";
+        description = "Synthetic 14";
+    };
+    given TransactionTypeRow "15" {
+        code = "15";
+        description = "Synthetic 15";
+    };
+    given TransactionTypeRow "16" {
+        code = "16";
+        description = "Synthetic 16";
+    };
+    given TransactionTypeRow "17" {
+        code = "17";
+        description = "Synthetic 17";
+    };
+    given TransactionTypeRow "18" {
+        code = "18";
+        description = "Synthetic 18";
+    };
+    given TransactionTypeRow "19" {
+        code = "19";
+        description = "Synthetic 19";
+    };
+    given TransactionTypeRow "20" {
+        code = "20";
+        description = "Synthetic 20";
+    };
+    given TransactionTypeRow "21" {
+        code = "21";
+        description = "Synthetic 21";
+    };
+    given TransactionTypeRow "22" {
+        code = "22";
+        description = "Synthetic 22";
+    };
+    given TransactionTypeRow "23" {
+        code = "23";
+        description = "Synthetic 23";
+    };
+    given TransactionTypeRow "24" {
+        code = "24";
+        description = "Synthetic 24";
+    };
+    given TransactionTypeRow "25" {
+        code = "25";
+        description = "Synthetic 25";
+    };
+    given TransactionTypeRow "26" {
+        code = "26";
+        description = "Synthetic 26";
+    };
+    given TransactionTypeRow "27" {
+        code = "27";
+        description = "Synthetic 27";
+    };
+    given TransactionTypeRow "28" {
+        code = "28";
+        description = "Synthetic 28";
+    };
+    given TransactionTypeRow "29" {
+        code = "29";
+        description = "Synthetic 29";
+    };
+    given TransactionTypeRow "30" {
+        code = "30";
+        description = "Synthetic 30";
+    };
+    given TransactionTypeRow "31" {
+        code = "31";
+        description = "Synthetic 31";
+    };
+    given TransactionTypeRow "32" {
+        code = "32";
+        description = "Synthetic 32";
+    };
+    given TransactionTypeRow "33" {
+        code = "33";
+        description = "Synthetic 33";
+    };
+    given TransactionTypeRow "34" {
+        code = "34";
+        description = "Synthetic 34";
+    };
+    request {
+        typeMaintenanceRequest = {
+            action = "Open";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = true;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Missing";
+            sameAsOriginal = true;
+            sameAsDraftKey = false;
+            submittedCode = "22";
+            normalizedCode = "22";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Search";
+            originalCode = "";
+            originalDescription = "";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Details";
+    expect reply.typeMaintenanceState.originalCode == "22";
+    expect reply.typeMaintenanceState.originalDescription == "Synthetic 22";
+    expect reply.transactionTypeRow.code == "22";
+    expect reply.transactionTypeRow.description == "Synthetic 22";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "Submit";
+            keyEdit = "Valid";
+            descriptionEdit = "Valid";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "22";
+            normalizedCode = "22";
+            description = "Generated 11                                      ";
+        };
+        typeMaintenanceState = {
+            phase = "Details";
+            originalCode = "22";
+            originalDescription = "Synthetic 22";
+            draftCode = "";
+            draftDescription = "";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Reviewing";
+    expect reply.typeMaintenanceState.draftCode == "22";
+    expect reply.typeMaintenanceState.draftDescription == "Generated 11                                      ";
+    expect reply.transactionTypeRow.code == "22";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    request {
+        typeMaintenanceRequest = {
+            action = "ConfirmSave";
+            keyEdit = "Missing";
+            descriptionEdit = "Missing";
+            sameAsOriginal = false;
+            sameAsDraftKey = false;
+            submittedCode = "";
+            normalizedCode = "";
+            description = "";
+        };
+        typeMaintenanceState = {
+            phase = "Reviewing";
+            originalCode = "22";
+            originalDescription = "Synthetic 22";
+            draftCode = "22";
+            draftDescription = "Generated 11                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeMaintenanceResult = {};
+    };
+    expect accepted;
+    expect reply.typeMaintenanceState.phase == "Saved";
+    expect reply.transactionTypeRow.code == "22";
+    expect reply.transactionTypeRow.description == "Generated 11                                      ";
+    expect reply.typeMaintenanceResult.diagnostic == "Clear";
+    expect TransactionTypeRow "22".description == "Generated 11                                      ";
+}

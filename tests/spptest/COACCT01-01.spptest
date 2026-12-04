@@ -1,0 +1,1822 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "found" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000001";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == 10000;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 500;
+    expect reply.cardAccountUpdateRows[0].debit == -200;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "GOLD      ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000001";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == 10000;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 500;
+    expect reply.accountInquiryResult.account.debit == -200;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "GOLD      ";
+}
+
+test "no_record" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000009";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "file_empty" scenario inquireCardAccount {
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "file_missing" scenario inquireCardAccount {
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = false;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "ReadFailed";
+}
+
+test "invalid_request_overrides_missing_file" scenario inquireCardAccount {
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = true;
+            fileAvailable = false;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "function_exact_case" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "function_blank" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "zero_key" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000000";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "blank_key" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "           ";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "low_key" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "high_nonnumeric_key_reaches_lookup" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "0000000000X";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "low_nonnumeric_key_rejected" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "000000000/9";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "largest_key" scenario inquireCardAccount {
+    given CardAccountUpdateRow "99999999999" {
+        id = "99999999999";
+        active = "N";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "99999999999";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "99999999999";
+    expect reply.cardAccountUpdateRows[0].active == "N";
+    expect reply.cardAccountUpdateRows[0].balance == 10000;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 500;
+    expect reply.cardAccountUpdateRows[0].debit == -200;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "GOLD      ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "99999999999";
+    expect reply.accountInquiryResult.account.active == "N";
+    expect reply.accountInquiryResult.account.balance == 10000;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 500;
+    expect reply.accountInquiryResult.account.debit == -200;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "GOLD      ";
+}
+
+test "signed_display_limits" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -999999999999;
+        creditLimit = -808;
+        cashLimit = 990;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -1;
+        debit = 999999999999;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000001";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -999999999999;
+    expect reply.cardAccountUpdateRows[0].creditLimit == -808;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 990;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == -1;
+    expect reply.cardAccountUpdateRows[0].debit == 999999999999;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "GOLD      ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000001";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -999999999999;
+    expect reply.accountInquiryResult.account.creditLimit == -808;
+    expect reply.accountInquiryResult.account.cashLimit == 990;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == -1;
+    expect reply.accountInquiryResult.account.debit == 999999999999;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "GOLD      ";
+}
+
+test "empty_dates_and_group" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = " ";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "          ";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "          ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000001";
+    expect reply.cardAccountUpdateRows[0].active == " ";
+    expect reply.cardAccountUpdateRows[0].balance == 10000;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "          ";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 500;
+    expect reply.cardAccountUpdateRows[0].debit == -200;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "          ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000001";
+    expect reply.accountInquiryResult.account.active == " ";
+    expect reply.accountInquiryResult.account.balance == 10000;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "          ";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 500;
+    expect reply.accountInquiryResult.account.debit == -200;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "          ";
+}
+
+test "generated_000" scenario inquireCardAccount {
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000002";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = true;
+            fileAvailable = false;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "generated_001" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 780233662644;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 55658;
+        debit = 12372;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -621478363103;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 2483;
+        debit = 36260;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 958629388730;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 57262;
+        debit = 83306;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000003";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000003";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -621478363103;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 2483;
+    expect reply.cardAccountUpdateRows[0].debit == 36260;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G3        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000003";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -621478363103;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 2483;
+    expect reply.accountInquiryResult.account.debit == 36260;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G3        ";
+}
+
+test "generated_002" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 796249230132;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -53343;
+        debit = 15558;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -647195504189;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -63873;
+        debit = 55716;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -214082996076;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 87738;
+        debit = 40450;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000003";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000003";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -647195504189;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == -63873;
+    expect reply.cardAccountUpdateRows[0].debit == 55716;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G3        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000003";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -647195504189;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == -63873;
+    expect reply.accountInquiryResult.account.debit == 55716;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G3        ";
+}
+
+test "generated_003" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -59369353454;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 76205;
+        debit = 41332;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 444714906732;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 39654;
+        debit = 53451;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 454171242747;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -14313;
+        debit = -59299;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000002";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_004" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 435640532095;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 51119;
+        debit = -1947;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -182763389422;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 50953;
+        debit = 8058;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -35753820406;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 7678;
+        debit = 35027;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000002";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_005" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 831885749663;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -19530;
+        debit = 60894;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -980023052161;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 3766;
+        debit = 34285;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -455994253825;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 65697;
+        debit = 92387;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000004";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000004";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -455994253825;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 65697;
+    expect reply.cardAccountUpdateRows[0].debit == 92387;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G4        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000004";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -455994253825;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 65697;
+    expect reply.accountInquiryResult.account.debit == 92387;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G4        ";
+}
+
+test "generated_006" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -689244005599;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -23162;
+        debit = -74021;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -271779098107;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 90183;
+        debit = -9048;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 864371838889;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 38601;
+        debit = -39605;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000000";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "generated_007" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -24689706064;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -75164;
+        debit = 44495;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -754336493614;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -21526;
+        debit = -37030;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 101399723916;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -29470;
+        debit = -38296;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000000";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = false;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "generated_008" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -704949836618;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -88567;
+        debit = 22304;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -912741526801;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -46765;
+        debit = -68529;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -766430382077;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -79038;
+        debit = 12065;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000004";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000004";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -766430382077;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == -79038;
+    expect reply.cardAccountUpdateRows[0].debit == 12065;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G4        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000004";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -766430382077;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == -79038;
+    expect reply.accountInquiryResult.account.debit == 12065;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G4        ";
+}
+
+test "generated_009" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -782245564840;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 43350;
+        debit = 28891;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -669523479128;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -87692;
+        debit = 97159;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -609016459915;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -4520;
+        debit = -24978;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000004";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000004";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -609016459915;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == -4520;
+    expect reply.cardAccountUpdateRows[0].debit == -24978;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G4        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000004";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -609016459915;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == -4520;
+    expect reply.accountInquiryResult.account.debit == -24978;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G4        ";
+}
+
+test "generated_010" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 633953989819;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -63595;
+        debit = 2266;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -468403209566;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -76230;
+        debit = -72041;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -239532683207;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 13579;
+        debit = -88961;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000004";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000004";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -239532683207;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 13579;
+    expect reply.cardAccountUpdateRows[0].debit == -88961;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G4        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000004";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -239532683207;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 13579;
+    expect reply.accountInquiryResult.account.debit == -88961;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G4        ";
+}
+
+test "generated_011" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -667830394510;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -89830;
+        debit = -28135;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -117455643467;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 32688;
+        debit = 61254;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -331924401701;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -17478;
+        debit = 84046;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000003";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000003";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -117455643467;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == 32688;
+    expect reply.cardAccountUpdateRows[0].debit == 61254;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G3        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000003";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -117455643467;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == 32688;
+    expect reply.accountInquiryResult.account.debit == 61254;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G3        ";
+}
+
+test "generated_012" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 584357126617;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 55022;
+        debit = -28459;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 737035168393;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 71073;
+        debit = -93451;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -359441924565;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -63725;
+        debit = 20173;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000002";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_013" scenario inquireCardAccount {
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000000";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = false;
+            fileAvailable = false;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "generated_014" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 581848801376;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -38838;
+        debit = -43995;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 830431186202;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 34237;
+        debit = 14150;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 272369955705;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -36292;
+        debit = 29363;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000003";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = false;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "InvalidRequest";
+}
+
+test "generated_015" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -738847611807;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 31696;
+        debit = 47684;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 911201225583;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -3158;
+        debit = -31;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 879580159183;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 67968;
+        debit = 60730;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000005";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_016" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 429845849728;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 83267;
+        debit = -15645;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 18060817359;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -35246;
+        debit = 55423;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -321033124609;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 4281;
+        debit = -77268;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000005";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_017" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -44226534515;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -2314;
+        debit = -78570;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 573476153416;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -57906;
+        debit = 13537;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = 920616295648;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -79487;
+        debit = -65052;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000005";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}
+
+test "generated_018" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 44571296993;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -59789;
+        debit = -72091;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = -967337191261;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -64775;
+        debit = -90070;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -111783068130;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -79612;
+        debit = -94474;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000004";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.cardAccountUpdateRows.size == 1;
+    expect reply.cardAccountUpdateRows[0].id == "00000000004";
+    expect reply.cardAccountUpdateRows[0].active == "Y";
+    expect reply.cardAccountUpdateRows[0].balance == -111783068130;
+    expect reply.cardAccountUpdateRows[0].creditLimit == 40000;
+    expect reply.cardAccountUpdateRows[0].cashLimit == 0;
+    expect reply.cardAccountUpdateRows[0].opened == "          ";
+    expect reply.cardAccountUpdateRows[0].expires == "2030-01-01";
+    expect reply.cardAccountUpdateRows[0].reissued == "          ";
+    expect reply.cardAccountUpdateRows[0].credit == -79612;
+    expect reply.cardAccountUpdateRows[0].debit == -94474;
+    expect reply.cardAccountUpdateRows[0].zip == "          ";
+    expect reply.cardAccountUpdateRows[0].accountGroup == "G4        ";
+    expect reply.accountInquiryResult.outcome == "Found";
+    expect reply.accountInquiryResult.account.id == "00000000004";
+    expect reply.accountInquiryResult.account.active == "Y";
+    expect reply.accountInquiryResult.account.balance == -111783068130;
+    expect reply.accountInquiryResult.account.creditLimit == 40000;
+    expect reply.accountInquiryResult.account.cashLimit == 0;
+    expect reply.accountInquiryResult.account.opened == "          ";
+    expect reply.accountInquiryResult.account.expires == "2030-01-01";
+    expect reply.accountInquiryResult.account.reissued == "          ";
+    expect reply.accountInquiryResult.account.credit == -79612;
+    expect reply.accountInquiryResult.account.debit == -94474;
+    expect reply.accountInquiryResult.account.zip == "          ";
+    expect reply.accountInquiryResult.account.accountGroup == "G4        ";
+}
+
+test "generated_019" scenario inquireCardAccount {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = -795768652838;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 74597;
+        debit = -86177;
+        zip = "          ";
+        accountGroup = "G1        ";
+    };
+    given CardAccountUpdateRow "00000000003" {
+        id = "00000000003";
+        active = "Y";
+        balance = 284136436708;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = -88990;
+        debit = 21880;
+        zip = "          ";
+        accountGroup = "G3        ";
+    };
+    given CardAccountUpdateRow "00000000004" {
+        id = "00000000004";
+        active = "Y";
+        balance = -721011458663;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 85716;
+        debit = -52136;
+        zip = "          ";
+        accountGroup = "G4        ";
+    };
+    request {
+        cardAccountUpdateRow = {
+            id = "00000000002";
+        };
+        cardAccountUpdateRows = [];
+        accountInquiryFacts = {
+            inquiry = true;
+            keyAboveZero = true;
+            fileAvailable = true;
+        };
+        accountInquiryResult = {};
+    };
+    expect accepted;
+    expect reply.accountInquiryResult.outcome == "MissingAccount";
+}

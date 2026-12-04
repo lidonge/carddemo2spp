@@ -1,0 +1,423 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "option_01" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 1;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_02" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 2;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_03" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 3;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_04" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_05" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 5;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_06" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 6;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_07" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 7;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_08" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 8;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_09" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 9;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_10" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 10;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "option_11" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 11;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "missing_authorization_program" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 11;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Unavailable";
+}
+
+test "other_program_ignores_authorization" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 10;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "right_justify_single_digit" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "leading_space" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "zero" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "blank" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "above_range" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 12;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "far_above_range" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 99;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "non_numeric" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "non_numeric_suffix" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 2;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "signed_option" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 1;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "comma_prefix" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 1;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "tab_prefix" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 1;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "decimal_prefix" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "low_value" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "admin_uses_standard_menu" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 11;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "unknown_role" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 6;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "generated_000" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "generated_001" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "generated_002" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "generated_003" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 4;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Accepted";
+}
+
+test "generated_004" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "generated_005" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = true;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}
+
+test "generated_006" scenario validateStandardMenuOption {
+    request {
+        standardMenuOption = {
+            option = 0;
+            authorizationInstalled = false;
+        };
+        menuOptionResult = {};
+    };
+    expect accepted;
+    expect reply.menuOptionResult.outcome == "Invalid";
+}

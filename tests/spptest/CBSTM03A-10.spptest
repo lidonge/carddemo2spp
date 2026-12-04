@@ -1,0 +1,1946 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_59/part-4" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = -14559;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 0;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 2595;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 2595;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 3950;
+        };
+        statementState = {
+            total = 2595;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 6545;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 6545;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = false;
+            eof = true;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 6545;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Done";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_59/part-5" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_60" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "FirstTransaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Ready";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+}
+
+test "generated_60/part-2" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+}
+
+test "generated_60/part-3" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -1167;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -1167;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 14218;
+        };
+        statementState = {
+            total = -1167;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 13051;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 17387;
+        };
+        statementState = {
+            total = 13051;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 30438;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -12935;
+        };
+        statementState = {
+            total = 30438;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 17503;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -11613;
+        };
+        statementState = {
+            total = 17503;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 5890;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -19307;
+        };
+        statementState = {
+            total = 5890;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -13417;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 356;
+        };
+        statementState = {
+            total = -13417;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -13061;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -13061;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+}
+
+test "generated_60/part-4" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = -13061;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 0;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -9371;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -9371;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 10296;
+        };
+        statementState = {
+            total = -9371;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 925;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 797;
+        };
+        statementState = {
+            total = 925;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 1722;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -15010;
+        };
+        statementState = {
+            total = 1722;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -13288;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 2157;
+        };
+        statementState = {
+            total = -13288;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -11131;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -3478;
+        };
+        statementState = {
+            total = -11131;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -14609;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -14609;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = false;
+            eof = true;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -14609;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Done";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_60/part-5" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_61" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "FirstTransaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Ready";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+}
+
+test "generated_61/part-2" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -18293;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -18293;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -8383;
+        };
+        statementState = {
+            total = -18293;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -26676;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -16784;
+        };
+        statementState = {
+            total = -26676;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -43460;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 6887;
+        };
+        statementState = {
+            total = -43460;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -36573;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 7394;
+        };
+        statementState = {
+            total = -36573;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -29179;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -29179;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = false;
+            eof = true;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -29179;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Done";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_61/part-3" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_62" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "FirstTransaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Ready";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+}
+
+test "generated_62/part-2" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -11376;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -11376;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -18147;
+        };
+        statementState = {
+            total = -11376;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -29523;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -7937;
+        };
+        statementState = {
+            total = -29523;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -37460;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -37460;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+}
+
+test "generated_62/part-3" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = -37460;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 0;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 18834;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 18834;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -17165;
+        };
+        statementState = {
+            total = 18834;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 1669;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -15175;
+        };
+        statementState = {
+            total = 1669;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -13506;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -9783;
+        };
+        statementState = {
+            total = -13506;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -23289;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -23289;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = -23289;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 0;
+    expect reply.statementPlan.outcome == "Header";
+}
+
+test "generated_62/part-4" scenario compileStatementStep {
+    request {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -15890;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -15890;
+    expect reply.statementPlan.outcome == "Detail";
+    request {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -6661;
+        };
+        statementState = {
+            total = -15890;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -22551;
+    expect reply.statementPlan.outcome == "Detail";
+    request {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -22551;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request dispatchStatementFile {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = false;
+            eof = true;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = -22551;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Done";
+    request dispatchStatementFile {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request dispatchStatementFile {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request dispatchStatementFile {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request dispatchStatementFile {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_63" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "FirstTransaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Ready";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Open";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "OpenInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+}
+
+test "generated_63/part-2" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "ReadKey";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadKey";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = true;
+            eof = false;
+            customerFound = true;
+            accountFound = true;
+            amount = 0;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Header";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -1301;
+        };
+        statementState = {
+            total = 0;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == -1301;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 12102;
+        };
+        statementState = {
+            total = -1301;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 10801;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = -7962;
+        };
+        statementState = {
+            total = 10801;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 2839;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "Transaction";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 5813;
+        };
+        statementState = {
+            total = 2839;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementState.total == 8652;
+    expect reply.statementPlan.outcome == "Detail";
+    request compileStatementStep {
+        statementFacts = {
+            step = "EndCard";
+            readOk = true;
+            eof = false;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 8652;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Footer";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "ReadNext";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "ReadNext";
+    request compileStatementStep {
+        statementFacts = {
+            step = "CrossReference";
+            readOk = false;
+            eof = true;
+            customerFound = false;
+            accountFound = false;
+            amount = 0;
+        };
+        statementState = {
+            total = 8652;
+        };
+        statementPlan = {};
+    };
+    expect accepted;
+    expect reply.statementPlan.outcome == "Done";
+    request {
+        statementFileRequest = {
+            file = "Transaction";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "CrossReference";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+    request {
+        statementFileRequest = {
+            file = "Customer";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}
+
+test "generated_63/part-3" scenario dispatchStatementFile {
+    request {
+        statementFileRequest = {
+            file = "Account";
+            operation = "Close";
+        };
+        statementFilePlan = {};
+    };
+    expect accepted;
+    expect reply.statementFilePlan.action == "CloseInput";
+}

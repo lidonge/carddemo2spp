@@ -1,0 +1,2187 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "empty_still_looks_up_blank" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "verified_record_rechecked_at_eof" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "last_xref_missing" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "last_account_missing" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_000" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_001" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "generated_002" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_003" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_004" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_005" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_006" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_007" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_008" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_009" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_010" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_011" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_012" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_013" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_014" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_015" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_016" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_017" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_018" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_019" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_020" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_021" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "generated_022" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "generated_023" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_024" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "generated_025" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+}
+
+test "generated_026" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_027" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_028" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+}
+
+test "generated_029" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}
+
+test "generated_030" scenario verifyDailyTransaction {
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = true;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "Verified";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = false;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingCrossReference";
+    request {
+        transactionCheckFacts = {
+            atEof = false;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == true;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+    request {
+        transactionCheckFacts = {
+            atEof = true;
+            crossReferenceFound = true;
+            accountFound = false;
+        };
+        transactionCheckPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionCheckPlan.emitRecord == false;
+    expect reply.transactionCheckPlan.outcome == "MissingAccount";
+}

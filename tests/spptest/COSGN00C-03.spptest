@@ -1,0 +1,317 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_055" scenario signOn {
+    given UserSecurityRow "U529    " {
+        userId = "U529    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA0017  ";
+        userType = "U";
+        filler = "fixture 55             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U529    ";
+            password = "PA0017  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "Authenticated";
+    expect reply.signOnResult.destination == "CardServices";
+    expect reply.signOnResult.userId == "U529    ";
+    expect reply.signOnResult.userType == "U";
+    expect reply.signOnResult.sourceTransaction == "CC00";
+    expect reply.signOnResult.sourceProgram == "COSGN00C";
+}
+
+test "generated_056" scenario signOn {
+    given UserSecurityRow "U957    " {
+        userId = "U957    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA8368  ";
+        userType = "A";
+        filler = "fixture 56             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "ABSENT  ";
+            password = "PA8368  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "UserNotFound";
+    expect reply.signOnResult.destination == "Pending";
+    expect reply.signOnResult.userId == "ABSENT  ";
+}
+
+test "generated_057" scenario signOn {
+    request {
+        signOnCredentials = {
+            userId = "U077    ";
+            password = "OTHER   ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = false;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "VerificationUnavailable";
+    expect reply.signOnResult.destination == "Pending";
+    expect reply.signOnResult.userId == "U077    ";
+}
+
+test "generated_058" scenario signOn {
+    given UserSecurityRow "U882    " {
+        userId = "U882    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA7270  ";
+        userType = "?";
+        filler = "fixture 58             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U882    ";
+            password = "PA7270  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "Authenticated";
+    expect reply.signOnResult.destination == "CardServices";
+    expect reply.signOnResult.userId == "U882    ";
+    expect reply.signOnResult.userType == "?";
+    expect reply.signOnResult.sourceTransaction == "CC00";
+    expect reply.signOnResult.sourceProgram == "COSGN00C";
+}
+
+test "generated_059" scenario signOn {
+    given UserSecurityRow "U314    " {
+        userId = "U314    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA2320  ";
+        userType = "A";
+        filler = "fixture 59             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U314    ";
+            password = "PA2320  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "Authenticated";
+    expect reply.signOnResult.destination == "Administration";
+    expect reply.signOnResult.userId == "U314    ";
+    expect reply.signOnResult.userType == "A";
+    expect reply.signOnResult.sourceTransaction == "CC00";
+    expect reply.signOnResult.sourceProgram == "COSGN00C";
+}
+
+test "generated_060" scenario signOn {
+    given UserSecurityRow "U209    " {
+        userId = "U209    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA3730  ";
+        userType = "A";
+        filler = "fixture 60             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U209    ";
+            password = "OTHER   ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "WrongPassword";
+    expect reply.signOnResult.destination == "Pending";
+    expect reply.signOnResult.userId == "U209    ";
+}
+
+test "generated_061" scenario signOn {
+    given UserSecurityRow "U604    " {
+        userId = "U604    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA5700  ";
+        userType = "U";
+        filler = "fixture 61             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U604    ";
+            password = "PA5700  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "Authenticated";
+    expect reply.signOnResult.destination == "CardServices";
+    expect reply.signOnResult.userId == "U604    ";
+    expect reply.signOnResult.userType == "U";
+    expect reply.signOnResult.sourceTransaction == "CC00";
+    expect reply.signOnResult.sourceProgram == "COSGN00C";
+}
+
+test "generated_062" scenario signOn {
+    given UserSecurityRow "U969    " {
+        userId = "U969    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA2196  ";
+        userType = "A";
+        filler = "fixture 62             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "U969    ";
+            password = "PA2196  ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "Authenticated";
+    expect reply.signOnResult.destination == "Administration";
+    expect reply.signOnResult.userId == "U969    ";
+    expect reply.signOnResult.userType == "A";
+    expect reply.signOnResult.sourceTransaction == "CC00";
+    expect reply.signOnResult.sourceProgram == "COSGN00C";
+}
+
+test "generated_063" scenario signOn {
+    given UserSecurityRow "U739    " {
+        userId = "U739    ";
+        firstName = "                    ";
+        lastName = "                    ";
+        password = "PA9931  ";
+        userType = "?";
+        filler = "fixture 63             ";
+    };
+    given UserSecurityRow "OTHER   " {
+        userId = "OTHER   ";
+        firstName = "                    ";
+        lastName = "Other               ";
+        password = "UNUSED  ";
+        userType = "A";
+        filler = "                       ";
+    };
+    request {
+        signOnCredentials = {
+            userId = "ABSENT  ";
+            password = "OTHER   ";
+            userIdMissing = false;
+            passwordMissing = false;
+            securityAvailable = true;
+        };
+        userSecurityRow = {};
+        userSecurityRows = [];
+        signOnResult = {};
+    };
+    expect accepted;
+    expect reply.signOnResult.outcome == "UserNotFound";
+    expect reply.signOnResult.destination == "Pending";
+    expect reply.signOnResult.userId == "ABSENT  ";
+}

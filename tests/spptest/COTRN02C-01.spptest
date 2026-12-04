@@ -1,0 +1,1745 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "confirmed_empty_browse" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Insert";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 1;
+    request reportTransactionAdd {
+        transactionAddWriteResult = {
+            status = "Written";
+        };
+        transactionAddPlan = {
+            outcome = "Insert";
+            normalizeAmount = true;
+            amount = 12345;
+            transactionId = 1;
+        };
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Added";
+}
+
+test "card_route" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = false;
+            accountNumeric = false;
+            cardPresent = true;
+            cardNumeric = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindCard";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindCard";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Insert";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 1;
+    request reportTransactionAdd {
+        transactionAddWriteResult = {
+            status = "Written";
+        };
+        transactionAddPlan = {
+            outcome = "Insert";
+            normalizeAmount = true;
+            amount = 12345;
+            transactionId = 1;
+        };
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Added";
+}
+
+test "account_priority" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = true;
+            cardNumeric = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Insert";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 1;
+    request reportTransactionAdd {
+        transactionAddWriteResult = {
+            status = "Written";
+        };
+        transactionAddPlan = {
+            outcome = "Insert";
+            normalizeAmount = true;
+            amount = 12345;
+            transactionId = 1;
+        };
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Added";
+}
+
+test "invalid_account_masks_card" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = false;
+            cardPresent = true;
+            cardNumeric = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+}
+
+test "short_card" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = false;
+            accountNumeric = false;
+            cardPresent = true;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidCard";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+}
+
+test "missing_account_lookup" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Missing";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_card_lookup" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = false;
+            accountNumeric = false;
+            cardPresent = true;
+            cardNumeric = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindCard";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindCard";
+            lookup = "Missing";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingCard";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_both_keys" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = false;
+            accountNumeric = false;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingKey";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+}
+
+test "blank_confirmation" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Unspecified";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ConfirmationRequired";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "negative_confirmation" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "No";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ConfirmationRequired";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_confirmation" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Invalid";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidConfirmation";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_type" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = false;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = false;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingType";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_category" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = false;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = false;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingCategory";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_source" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = false;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingSource";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_description" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = false;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingDescription";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_amount" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = false;
+            amount = 0;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = false;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingAmount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_original" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = false;
+            originalDate = "Invalid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = false;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingOriginalDate";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_processed" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = false;
+            processedDate = "Invalid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = false;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingProcessedDate";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_merchant" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = false;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = false;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingMerchant";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_name" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = false;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingName";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_city" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = false;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingCity";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "missing_zip" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingZip";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_type" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = false;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidType";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_category" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = false;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidCategory";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_amount" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = false;
+            amount = 0;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidAmount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_original" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = false;
+            originalDate = "Invalid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "OriginalDateFormat";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_processed" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = false;
+            processedDate = "Invalid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ProcessedDateFormat";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_merchant" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = false;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "InvalidMerchant";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "signed_zero_normalizes" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 0;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Unspecified";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ConfirmationRequired";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "negative_max" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = -9999999999;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Insert";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == -9999999999;
+    expect reply.transactionAddPlan.transactionId == 1;
+    request reportTransactionAdd {
+        transactionAddWriteResult = {
+            status = "Written";
+        };
+        transactionAddPlan = {
+            outcome = "Insert";
+            normalizeAmount = true;
+            amount = -9999999999;
+            transactionId = 1;
+        };
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Added";
+}
+
+test "positive_max" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 9999999999;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Insert";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 9999999999;
+    expect reply.transactionAddPlan.transactionId == 1;
+    request reportTransactionAdd {
+        transactionAddWriteResult = {
+            status = "Written";
+        };
+        transactionAddPlan = {
+            outcome = "Insert";
+            normalizeAmount = true;
+            amount = 9999999999;
+            transactionId = 1;
+        };
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "Added";
+}
+
+test "missing_before_numeric" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = false;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "MissingZip";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_processed_shape_masks_invalid_original" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Invalid";
+            processedDateFormat = false;
+            processedDate = "Invalid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ProcessedDateFormat";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    expect reply.transactionAddPlan.amount == 0;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_original_calendar" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Invalid";
+            processedDateFormat = true;
+            processedDate = "Valid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "OriginalDateInvalid";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}
+
+test "invalid_processed_calendar" scenario routeTransactionAdd {
+    request {
+        transactionAddKey = {
+            accountPresent = true;
+            accountNumeric = true;
+            cardPresent = false;
+            cardNumeric = false;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "FindAccount";
+    expect reply.transactionAddPlan.normalizeAmount == false;
+    request assessTransactionAdd {
+        transactionAddFacts = {
+            route = "FindAccount";
+            lookup = "Found";
+            browse = "Found";
+            copyLast = false;
+            typeNumeric = true;
+            categoryNumeric = true;
+            merchantNumeric = true;
+            amountFormat = true;
+            amount = 12345;
+            originalDateFormat = true;
+            originalDate = "Valid";
+            processedDateFormat = true;
+            processedDate = "Invalid";
+            confirmation = "Yes";
+            previousId = 0;
+            typePresent = true;
+            categoryPresent = true;
+            sourcePresent = true;
+            descriptionPresent = true;
+            amountPresent = true;
+            originalDatePresent = true;
+            processedDatePresent = true;
+            merchantPresent = true;
+            namePresent = true;
+            cityPresent = true;
+            zipPresent = true;
+        };
+        transactionAddPlan = {};
+    };
+    expect accepted;
+    expect reply.transactionAddPlan.outcome == "ProcessedDateInvalid";
+    expect reply.transactionAddPlan.normalizeAmount == true;
+    expect reply.transactionAddPlan.amount == 12345;
+    expect reply.transactionAddPlan.transactionId == 0;
+}

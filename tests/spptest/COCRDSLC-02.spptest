@@ -1,0 +1,2582 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_012" scenario viewCardDetail {
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-04-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-12-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2043-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2035-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2051-10-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-07-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000008";
+            card = "0000000000000012";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000012";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000008";
+    expect reply.cardDetailResult.card == "0000000000000012";
+}
+
+test "generated_013" scenario viewCardDetail {
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2054-11-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-12-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-05-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-10-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2057-10-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-06-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-03-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000008";
+            card = "0000000000000009";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000009";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000009";
+    expect reply.cardMasterRows[0].account == 6;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2055-04-02";
+    expect reply.cardMasterRows[0].active == "N";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000008";
+    expect reply.cardDetailResult.card == "0000000000000009";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2055-04-02";
+    expect reply.cardDetailResult.status == "N";
+}
+
+test "generated_014" scenario viewCardDetail {
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2054-03-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-10-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "X          ";
+            card = "X               ";
+            accountFilter = "Invalid";
+            cardFilter = "Invalid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "InvalidAccount";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_015" scenario viewCardDetail {
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2027-10-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000001";
+            card = "0000000000000007";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000007";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000001";
+    expect reply.cardDetailResult.card == "0000000000000007";
+}
+
+test "generated_016" scenario viewCardDetail {
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-01-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2052-10-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2034-06-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-07-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2054-11-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2040-12-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000006";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000006";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000006";
+}
+
+test "generated_017" scenario viewCardDetail {
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000003";
+            card = "0000000000000009";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000009";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000003";
+    expect reply.cardDetailResult.card == "0000000000000009";
+}
+
+test "generated_018" scenario viewCardDetail {
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2054-04-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-06-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-07-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2049-06-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2049-03-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000002";
+            card = "0000000000000011";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000011";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000011";
+    expect reply.cardMasterRows[0].account == 4;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2050-12-02";
+    expect reply.cardMasterRows[0].active == "Y";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000002";
+    expect reply.cardDetailResult.card == "0000000000000011";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2050-12-02";
+    expect reply.cardDetailResult.status == "Y";
+}
+
+test "generated_019" scenario viewCardDetail {
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000005";
+            card = "0000000000000006";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = false;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000006";
+    expect reply.cardDetailResult.outcome == "ReadError";
+    expect reply.cardDetailResult.account == "00000000005";
+    expect reply.cardDetailResult.card == "0000000000000006";
+}
+
+test "generated_020" scenario viewCardDetail {
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2035-05-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-01-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2053-07-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-01-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-09-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-10-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2059-11-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2039-12-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000009";
+            card = "0000000000000009";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000009";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000009";
+    expect reply.cardDetailResult.card == "0000000000000009";
+}
+
+test "generated_021" scenario viewCardDetail {
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2028-09-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "                ";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "NoInput";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_022" scenario viewCardDetail {
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000005";
+            card = "0000000000000006";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000006";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000005";
+    expect reply.cardDetailResult.card == "0000000000000006";
+}
+
+test "generated_023" scenario viewCardDetail {
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-05-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2029-02-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-06-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-06-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-01-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-01-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2036-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2036-08-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "                ";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "NoInput";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_024" scenario viewCardDetail {
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-10-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2039-08-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2049-11-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-03-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-02-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-07-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "X          ";
+            card = "                ";
+            accountFilter = "Invalid";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "InvalidAccount";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_025" scenario viewCardDetail {
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2057-01-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-10-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-02-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "X          ";
+            card = "0000000000000001";
+            accountFilter = "Invalid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000001";
+    expect reply.cardDetailResult.outcome == "InvalidAccount";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000001";
+}
+
+test "generated_026" scenario viewCardDetail {
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-11-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2034-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-10-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2049-04-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2043-09-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "X               ";
+            accountFilter = "Absent";
+            cardFilter = "Invalid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_027" scenario viewCardDetail {
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-07-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2052-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-06-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2043-01-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-01-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "00000000003";
+            card = "0000000000000001";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000001";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000001";
+    expect reply.cardMasterRows[0].account == 5;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2056-04-02";
+    expect reply.cardMasterRows[0].active == "Y";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000003";
+    expect reply.cardDetailResult.card == "0000000000000001";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2056-04-02";
+    expect reply.cardDetailResult.status == "Y";
+}
+
+test "generated_028" scenario viewCardDetail {
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-01-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-10-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "                ";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "NoInput";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_029" scenario viewCardDetail {
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-06-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2028-07-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-06-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2039-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2039-09-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2059-12-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2043-05-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-02-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000005";
+            card = "0000000000000006";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000006";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000006";
+    expect reply.cardMasterRows[0].account == 9;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2059-12-02";
+    expect reply.cardMasterRows[0].active == " ";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000005";
+    expect reply.cardDetailResult.card == "0000000000000006";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2059-12-02";
+    expect reply.cardDetailResult.status == " ";
+}
+
+test "generated_030" scenario viewCardDetail {
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-03-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2036-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2027-10-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2027-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-05-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2034-03-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-08-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-05-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "X          ";
+            card = "0000000000000002";
+            accountFilter = "Invalid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000002";
+    expect reply.cardDetailResult.outcome == "InvalidAccount";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000002";
+}
+
+test "generated_031" scenario viewCardDetail {
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-08-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-09-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2035-04-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2052-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-03-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-08-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000001";
+            card = "0000000000000004";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000004";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000004";
+    expect reply.cardMasterRows[0].account == 1;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2058-03-02";
+    expect reply.cardMasterRows[0].active == "N";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000001";
+    expect reply.cardDetailResult.card == "0000000000000004";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2058-03-02";
+    expect reply.cardDetailResult.status == "N";
+}
+
+test "generated_032" scenario viewCardDetail {
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-09-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2037-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-11-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2059-07-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2051-03-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2034-09-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2035-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-04-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "                ";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "NoInput";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_033" scenario viewCardDetail {
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2047-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-08-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000004";
+            card = "0000000000000004";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000004";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000004";
+    expect reply.cardDetailResult.card == "0000000000000004";
+}
+
+test "generated_034" scenario viewCardDetail {
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2036-02-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-06-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-09-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-03-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000002";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000002";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000002";
+}
+
+test "generated_035" scenario viewCardDetail {
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2043-01-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2052-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-05-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-05-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-08-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2059-10-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000003";
+            card = "0000000000000009";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000009";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000009";
+    expect reply.cardMasterRows[0].account == 4;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2050-05-02";
+    expect reply.cardMasterRows[0].active == " ";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000003";
+    expect reply.cardDetailResult.card == "0000000000000009";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2050-05-02";
+    expect reply.cardDetailResult.status == " ";
+}
+
+test "generated_036" scenario viewCardDetail {
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2050-07-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2033-11-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-04-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2045-07-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2038-05-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2039-03-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000004";
+            card = "0000000000000005";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000005";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000004";
+    expect reply.cardDetailResult.card == "0000000000000005";
+}
+
+test "generated_037" scenario viewCardDetail {
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-09-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-10-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 4;
+        name = "DEMO CARDHOLDER";
+        expires = "2056-06-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-05-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-08-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-10-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2045-12-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000002";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000002";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000002";
+}
+
+test "generated_038" scenario viewCardDetail {
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000005";
+            card = "0000000000000003";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = false;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000003";
+    expect reply.cardDetailResult.outcome == "ReadError";
+    expect reply.cardDetailResult.account == "00000000005";
+    expect reply.cardDetailResult.card == "0000000000000003";
+}
+
+test "generated_039" scenario viewCardDetail {
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "00000000002";
+            card = "0000000000000001";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000001";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000002";
+    expect reply.cardDetailResult.card == "0000000000000001";
+}
+
+test "generated_040" scenario viewCardDetail {
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-08-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000002" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000002";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2044-02-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-07-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-09-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2040-07-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-11-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2042-11-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2051-02-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000010";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000010";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000010";
+}
+
+test "generated_041" scenario viewCardDetail {
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-03-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-01-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "                ";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000000";
+    expect reply.cardDetailResult.outcome == "NoInput";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000000";
+}
+
+test "generated_042" scenario viewCardDetail {
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-11-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2055-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000009" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000009";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-07-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2040-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000005" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000005";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2034-10-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 3;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-09-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000011";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000011";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000011";
+}
+
+test "generated_043" scenario viewCardDetail {
+    given CardMasterRow "0000000000000007" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000007";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-09-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 1;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-12-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-11-02";
+        active = "Y";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Direct";
+            account = "           ";
+            card = "0000000000000001";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000001";
+    expect reply.cardDetailResult.outcome == "AccountRequired";
+    expect reply.cardDetailResult.account == "00000000000";
+    expect reply.cardDetailResult.card == "0000000000000001";
+}
+
+test "generated_044" scenario viewCardDetail {
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2029-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2058-02-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2026-07-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000011" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000011";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2032-11-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2041-12-02";
+        active = "Y";
+    };
+    given CardMasterRow "0000000000000001" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000001";
+        account = 9;
+        name = "DEMO CARDHOLDER";
+        expires = "2048-03-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000007";
+            card = "0000000000000012";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000012";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000007";
+    expect reply.cardDetailResult.card == "0000000000000012";
+}
+
+test "generated_045" scenario viewCardDetail {
+    given CardMasterRow "0000000000000004" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000004";
+        account = 8;
+        name = "DEMO CARDHOLDER";
+        expires = "2027-08-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000006" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000006";
+        account = 2;
+        name = "DEMO CARDHOLDER";
+        expires = "2046-04-02";
+        active = "N";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000004";
+            card = "0000000000000009";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000009";
+    expect reply.cardDetailResult.outcome == "Missing";
+    expect reply.cardDetailResult.account == "00000000004";
+    expect reply.cardDetailResult.card == "0000000000000009";
+}
+
+test "generated_046" scenario viewCardDetail {
+    given CardMasterRow "0000000000000010" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000010";
+        account = 6;
+        name = "DEMO CARDHOLDER";
+        expires = "2031-05-02";
+        active = " ";
+    };
+    given CardMasterRow "0000000000000003" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000003";
+        account = 7;
+        name = "DEMO CARDHOLDER";
+        expires = "2051-02-02";
+        active = "N";
+    };
+    given CardMasterRow "0000000000000008" {
+        cvv = "000";
+        foldedName = "";
+        expiryKey = "";
+        card = "0000000000000008";
+        account = 5;
+        name = "DEMO CARDHOLDER";
+        expires = "2054-08-02";
+        active = " ";
+    };
+    request {
+        cardDetailRequest = {
+            input = "Selected";
+            account = "00000000004";
+            card = "0000000000000010";
+            accountFilter = "Valid";
+            cardFilter = "Valid";
+            masterAvailable = true;
+        };
+        cardDetailResult = {};
+        cardMasterRow = {};
+        cardMasterRows = [];
+    };
+    expect accepted;
+    expect reply.cardMasterRow.card == "0000000000000010";
+    expect reply.cardMasterRows.size == 1;
+    expect reply.cardMasterRows[0].card == "0000000000000010";
+    expect reply.cardMasterRows[0].account == 6;
+    expect reply.cardMasterRows[0].name == "DEMO CARDHOLDER";
+    expect reply.cardMasterRows[0].expires == "2031-05-02";
+    expect reply.cardMasterRows[0].active == " ";
+    expect reply.cardMasterRows[0].cvv == "000";
+    expect reply.cardMasterRows[0].foldedName == "";
+    expect reply.cardMasterRows[0].expiryKey == "";
+    expect reply.cardDetailResult.outcome == "Found";
+    expect reply.cardDetailResult.account == "00000000004";
+    expect reply.cardDetailResult.card == "0000000000000010";
+    expect reply.cardDetailResult.holder == "DEMO CARDHOLDER";
+    expect reply.cardDetailResult.expiry == "2031-05-02";
+    expect reply.cardDetailResult.status == " ";
+}

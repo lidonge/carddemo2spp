@@ -1,0 +1,134 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_060" scenario planReportSubmission {
+    request {
+        reportSubmissionFacts = {
+            monthly = false;
+            yearly = false;
+            custom = true;
+            currentYear = 1899;
+            currentMonth = 12;
+            confirmation = "Accept";
+            startMonth = 6;
+            startDay = 15;
+            startYear = 1899;
+            endMonth = 4;
+            endDay = 27;
+            endYear = 1899;
+        };
+        reportSubmissionPlan = {};
+    };
+    expect accepted;
+    expect reply.reportSubmissionPlan.period == "Custom";
+    expect reply.reportSubmissionPlan.outcome == "Ready";
+    expect reply.reportSubmissionPlan.startDate == 18990615;
+    expect reply.reportSubmissionPlan.endDate == 18990427;
+    expect reply.reportSubmissionPlan.reset == false;
+    request completeReportSubmission {
+        reportDeliveryFacts = {
+            accepted = false;
+        };
+        reportDeliveryResult = {};
+    };
+    expect accepted;
+    expect reply.reportDeliveryResult.outcome == "QueueFailed";
+    expect reply.reportDeliveryResult.reset == false;
+}
+
+test "generated_061" scenario planReportSubmission {
+    request {
+        reportSubmissionFacts = {
+            monthly = false;
+            yearly = false;
+            custom = true;
+            currentYear = 1900;
+            currentMonth = 11;
+            confirmation = "Accept";
+            startMonth = 3;
+            startDay = 16;
+            startYear = 1900;
+            endMonth = 9;
+            endDay = 27;
+            endYear = 1900;
+        };
+        reportSubmissionPlan = {};
+    };
+    expect accepted;
+    expect reply.reportSubmissionPlan.period == "Custom";
+    expect reply.reportSubmissionPlan.outcome == "Ready";
+    expect reply.reportSubmissionPlan.startDate == 19000316;
+    expect reply.reportSubmissionPlan.endDate == 19000927;
+    expect reply.reportSubmissionPlan.reset == false;
+    request completeReportSubmission {
+        reportDeliveryFacts = {
+            accepted = true;
+        };
+        reportDeliveryResult = {};
+    };
+    expect accepted;
+    expect reply.reportDeliveryResult.outcome == "Submitted";
+    expect reply.reportDeliveryResult.reset == true;
+}
+
+test "generated_062" scenario planReportSubmission {
+    request {
+        reportSubmissionFacts = {
+            monthly = false;
+            yearly = false;
+            custom = true;
+            currentYear = 2100;
+            currentMonth = 9;
+            confirmation = "Cancel";
+            startMonth = 9;
+            startDay = 13;
+            startYear = 2100;
+            endMonth = 1;
+            endDay = 14;
+            endYear = 2100;
+        };
+        reportSubmissionPlan = {};
+    };
+    expect accepted;
+    expect reply.reportSubmissionPlan.period == "Custom";
+    expect reply.reportSubmissionPlan.outcome == "Cancelled";
+    expect reply.reportSubmissionPlan.startDate == 21000913;
+    expect reply.reportSubmissionPlan.endDate == 21000114;
+    expect reply.reportSubmissionPlan.reset == true;
+}
+
+test "generated_063" scenario planReportSubmission {
+    request {
+        reportSubmissionFacts = {
+            monthly = true;
+            yearly = true;
+            custom = true;
+            currentYear = 1899;
+            currentMonth = 12;
+            confirmation = "Accept";
+            startMonth = 9;
+            startDay = 29;
+            startYear = 1899;
+            endMonth = 8;
+            endDay = 10;
+            endYear = 1899;
+        };
+        reportSubmissionPlan = {};
+    };
+    expect accepted;
+    expect reply.reportSubmissionPlan.period == "Monthly";
+    expect reply.reportSubmissionPlan.outcome == "Ready";
+    expect reply.reportSubmissionPlan.startDate == 18991201;
+    expect reply.reportSubmissionPlan.endDate == 18991231;
+    expect reply.reportSubmissionPlan.reset == false;
+    request completeReportSubmission {
+        reportDeliveryFacts = {
+            accepted = true;
+        };
+        reportDeliveryResult = {};
+    };
+    expect accepted;
+    expect reply.reportDeliveryResult.outcome == "Submitted";
+    expect reply.reportDeliveryResult.reset == true;
+}

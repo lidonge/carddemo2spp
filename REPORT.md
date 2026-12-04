@@ -220,3 +220,7 @@ COPAUS2C 完成 30 例、61 次调用、0 diffs。比较完整的 272 字节 LIN
 Round 10 新增 108 例、354 次程序调用，0 diffs。累计完成 12 个 core batch 和 22 个在线流程，共 2,693 例、0 diffs。三个 IMS 程序的交付范围为已验证的 SPEC，停在本轮验收点，等待独立收尾任务。训练样本在本地 `~/sppj/lora-data/carddemo-pairs/`，harvest 待合入 master。 [新版 cb2j 失败记录](evidence/cics-oracle.md#round-10-db2-converter-attempts) · [Triage](evidence/triage.md#round-10-db2-program-level-difftest)
 
 最终复跑的三份 Db2 报告与提交证据逐字节一致。COTRN01C、COUSR01C、COUSR02C 和 CBTRN02C 的 319 例回归也逐字节复现。原始 Db2 SQL probe 再次通过，含原 COTRTLIC 满页和短页探针。
+
+## Round 11 · Basic functional suites
+
+34 个程序的 2,693 个归档 difftest case 均在 S++ 侧重放并核对指纹。115 份 `.spptest` 共运行 3,481 个 Basic functional test，全部通过，0 失败，0 跳过。按原始 case ID 统计，2,652 例导出所有可测场景步骤，13 例只导出部分步骤，28 例无 native projection。后两类逐例记录了原因。 [逐程序结果及表达范围](evidence/spptest.md)

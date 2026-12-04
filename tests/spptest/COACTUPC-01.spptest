@@ -1,0 +1,5039 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "load" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "Loaded";
+    expect reply.accountUpdatePlan.state == "Reviewing";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "load/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "Loaded";
+            state = "Reviewing";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "Loaded";
+}
+
+test "blank" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = false;
+            accountNumeric = false;
+            accountNonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccountId";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "blank/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingAccountId";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccountId";
+}
+
+test "wildcard" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = false;
+            accountNumeric = false;
+            accountNonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccountId";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "wildcard/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingAccountId";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccountId";
+}
+
+test "zero" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "zero/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "InvalidAccountId";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+}
+
+test "nondigits" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = false;
+            accountNonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "nondigits/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "InvalidAccountId";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+}
+
+test "short_id" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = false;
+            accountNonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "short_id/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "InvalidAccountId";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "InvalidAccountId";
+}
+
+test "xref_missing" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCrossReference";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "xref_missing/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingCrossReference";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCrossReference";
+}
+
+test "accounts_missing" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccount";
+    expect reply.accountUpdatePlan.state == "Reviewing";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "accounts_missing/part-2" scenario saveCardAccountUpdate {
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingAccount";
+            state = "Reviewing";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingAccount";
+}
+
+test "customers_missing" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCustomer";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "customers_missing/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingCustomer";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCustomer";
+}
+
+test "xrefs_missing" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Missing";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCrossReference";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "xrefs_missing/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "MissingCrossReference";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = null;
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "MissingCrossReference";
+}
+
+test "ACCTFILE_failed" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Failed";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "AccountReadError";
+    expect reply.accountUpdatePlan.state == "Reviewing";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "ACCTFILE_failed/part-2" scenario saveCardAccountUpdate {
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "AccountReadError";
+            state = "Reviewing";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "AccountReadError";
+}
+
+test "CUSTFILE_failed" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Failed";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CustomerReadError";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "CUSTFILE_failed/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "CustomerReadError";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CustomerReadError";
+}
+
+test "XREFFILE_failed" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Failed";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CrossReferenceError";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "XREFFILE_failed/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "CrossReferenceError";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CrossReferenceError";
+}
+
+test "account_miss_and_customer_io_error" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Load";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Failed";
+        };
+        accountUpdateComparisons = [];
+        accountUpdateEdits = [];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CustomerReadError";
+    expect reply.accountUpdatePlan.state == "Unloaded";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == true;
+    expect reply.accountUpdatePlan.projectMasters == true;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "account_miss_and_customer_io_error/part-2" scenario saveCardAccountUpdate {
+    request {
+        accountUpdatePlan = {
+            outcome = "CustomerReadError";
+            state = "Unloaded";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = true;
+            projectMasters = true;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = null;
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "CustomerReadError";
+}
+
+test "unchanged" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Review";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [{
+            previous = "00000000001";
+            proposed = "00000000001";
+            original = "00000000001";
+            current = "00000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "100000";
+            proposed = "100000";
+            original = "100000";
+            current = "100000";
+        }, {
+            previous = "20000";
+            proposed = "20000";
+            original = "20000";
+            current = "20000";
+        }, {
+            previous = "1200";
+            proposed = "1200";
+            original = "1200";
+            current = "1200";
+        }, {
+            previous = "300";
+            proposed = "300";
+            original = "300";
+            current = "300";
+        }, {
+            previous = "200";
+            proposed = "200";
+            original = "200";
+            current = "200";
+        }, {
+            previous = "2020";
+            proposed = "2020";
+            original = "2020";
+            current = "2020";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2028";
+            proposed = "2028";
+            original = "2028";
+            current = "2028";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2022";
+            proposed = "2022";
+            original = "2022";
+            current = "2022";
+        }, {
+            previous = "01";
+            proposed = "01";
+            original = "01";
+            current = "01";
+        }, {
+            previous = "20";
+            proposed = "20";
+            original = "20";
+            current = "20";
+        }, {
+            previous = "STANDARD";
+            proposed = "STANDARD";
+            original = "STANDARD  ";
+            current = "STANDARD  ";
+        }, {
+            previous = "000000007";
+            proposed = "000000007";
+            original = "000000007";
+            current = "000000007";
+        }, {
+            previous = "123";
+            proposed = "123";
+            original = "123";
+            current = "123";
+        }, {
+            previous = "45";
+            proposed = "45";
+            original = "45";
+            current = "45";
+        }, {
+            previous = "6789";
+            proposed = "6789";
+            original = "6789";
+            current = "6789";
+        }, {
+            previous = "1980";
+            proposed = "1980";
+            original = "1980";
+            current = "1980";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "650";
+            proposed = "650";
+            original = "650";
+            current = "650";
+        }, {
+            previous = "JANE";
+            proposed = "JANE";
+            original = "JANE                     ";
+            current = "JANE                     ";
+        }, {
+            previous = "ALICE";
+            proposed = "ALICE";
+            original = "ALICE                    ";
+            current = "ALICE                    ";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                     ";
+            current = "DEMO                     ";
+        }, {
+            previous = "25 MAIN ST";
+            proposed = "25 MAIN ST";
+            original = "25 MAIN ST                                        ";
+            current = "25 MAIN ST                                        ";
+        }, {
+            previous = "UNIT 2";
+            proposed = "UNIT 2";
+            original = "UNIT 2                                            ";
+            current = "UNIT 2                                            ";
+        }, {
+            previous = "NEW YORK";
+            proposed = "NEW YORK";
+            original = "NEW YORK                                          ";
+            current = "NEW YORK                                          ";
+        }, {
+            previous = "NY";
+            proposed = "NY";
+            original = "NY";
+            current = "NY";
+        }, {
+            previous = "USA";
+            proposed = "USA";
+            original = "USA";
+            current = "USA";
+        }, {
+            previous = "10001";
+            proposed = "10001";
+            original = "10001     ";
+            current = "10001     ";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0100";
+            proposed = "0100";
+            original = "0100";
+            current = "0100";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0101";
+            proposed = "0101";
+            original = "0101";
+            current = "0101";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                ";
+            current = "DEMO                ";
+        }, {
+            previous = "0000000001";
+            proposed = "0000000001";
+            original = "0000000001";
+            current = "0000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0100  ";
+            current = "(212)555-0100  ";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0101  ";
+            current = "(212)555-0101  ";
+        }];
+        accountUpdateEdits = [{
+            field = "Status";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "OpenDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2020;
+        }, {
+            field = "OpenDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "OpenDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "OpenDate";
+            rule = "DateCalendar";
+            year = 2020;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CreditLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2028;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateCalendar";
+            year = 2028;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CashLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ReissueDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2022;
+        }, {
+            field = "ReissueDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "ReissueDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 20;
+        }, {
+            field = "ReissueDate";
+            rule = "DateCalendar";
+            year = 2022;
+            month = 1;
+            day = 20;
+        }, {
+            field = "Balance";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleCredit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleDebit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "SsnArea";
+            rule = "SsnArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 123;
+        }, {
+            field = "SsnGroup";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 45;
+        }, {
+            field = "SsnSerial";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 6789;
+        }, {
+            field = "BirthDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1980;
+        }, {
+            field = "BirthDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateCalendar";
+            year = 1980;
+            month = 3;
+            day = 3;
+        }, {
+            field = "BirthDate";
+            rule = "BirthDate";
+            number = 19800303;
+            year = 20260120;
+        }, {
+            field = "Fico";
+            rule = "Fico";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 650;
+        }, {
+            field = "FirstName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "MiddleName";
+            rule = "OptionalAlpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "LastName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Address";
+            rule = "Required";
+            supplied = true;
+            validShape = false;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "State";
+            rule = "State";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 0;
+        }, {
+            field = "Zip";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 10001;
+        }, {
+            field = "City";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Country";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneOne";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 100;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 101;
+        }, {
+            field = "Eft";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "PrimaryHolder";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "StateZip";
+            rule = "StateZip";
+            inReferenceData = true;
+        }];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdateEdits.size == 44;
+    expect reply.accountUpdateEdits[0].field == "Status";
+    expect reply.accountUpdateEdits[0].rule == "YesNo";
+    expect reply.accountUpdateEdits[0].supplied == true;
+    expect reply.accountUpdateEdits[0].validShape == true;
+    expect reply.accountUpdateEdits[0].inReferenceData == false;
+    expect reply.accountUpdateEdits[0].number == 0;
+    expect reply.accountUpdateEdits[1].field == "OpenDate";
+    expect reply.accountUpdateEdits[1].rule == "DateYear";
+    expect reply.accountUpdateEdits[1].supplied == true;
+    expect reply.accountUpdateEdits[1].validShape == true;
+    expect reply.accountUpdateEdits[1].inReferenceData == false;
+    expect reply.accountUpdateEdits[1].number == 2020;
+    expect reply.accountUpdateEdits[2].field == "OpenDate";
+    expect reply.accountUpdateEdits[2].rule == "DateMonth";
+    expect reply.accountUpdateEdits[2].supplied == true;
+    expect reply.accountUpdateEdits[2].validShape == true;
+    expect reply.accountUpdateEdits[2].inReferenceData == false;
+    expect reply.accountUpdateEdits[2].number == 2;
+    expect reply.accountUpdateEdits[3].field == "OpenDate";
+    expect reply.accountUpdateEdits[3].rule == "DateDay";
+    expect reply.accountUpdateEdits[3].supplied == true;
+    expect reply.accountUpdateEdits[3].validShape == true;
+    expect reply.accountUpdateEdits[3].inReferenceData == false;
+    expect reply.accountUpdateEdits[3].number == 29;
+    expect reply.accountUpdateEdits[4].field == "OpenDate";
+    expect reply.accountUpdateEdits[4].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[4].supplied == false;
+    expect reply.accountUpdateEdits[4].validShape == false;
+    expect reply.accountUpdateEdits[4].inReferenceData == false;
+    expect reply.accountUpdateEdits[4].year == 2020;
+    expect reply.accountUpdateEdits[4].month == 2;
+    expect reply.accountUpdateEdits[4].day == 29;
+    expect reply.accountUpdateEdits[5].field == "CreditLimit";
+    expect reply.accountUpdateEdits[5].rule == "Money";
+    expect reply.accountUpdateEdits[5].supplied == true;
+    expect reply.accountUpdateEdits[5].validShape == true;
+    expect reply.accountUpdateEdits[5].inReferenceData == false;
+    expect reply.accountUpdateEdits[5].number == 0;
+    expect reply.accountUpdateEdits[6].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[6].rule == "DateYear";
+    expect reply.accountUpdateEdits[6].supplied == true;
+    expect reply.accountUpdateEdits[6].validShape == true;
+    expect reply.accountUpdateEdits[6].inReferenceData == false;
+    expect reply.accountUpdateEdits[6].number == 2028;
+    expect reply.accountUpdateEdits[7].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[7].rule == "DateMonth";
+    expect reply.accountUpdateEdits[7].supplied == true;
+    expect reply.accountUpdateEdits[7].validShape == true;
+    expect reply.accountUpdateEdits[7].inReferenceData == false;
+    expect reply.accountUpdateEdits[7].number == 2;
+    expect reply.accountUpdateEdits[8].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[8].rule == "DateDay";
+    expect reply.accountUpdateEdits[8].supplied == true;
+    expect reply.accountUpdateEdits[8].validShape == true;
+    expect reply.accountUpdateEdits[8].inReferenceData == false;
+    expect reply.accountUpdateEdits[8].number == 29;
+    expect reply.accountUpdateEdits[9].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[9].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[9].supplied == false;
+    expect reply.accountUpdateEdits[9].validShape == false;
+    expect reply.accountUpdateEdits[9].inReferenceData == false;
+    expect reply.accountUpdateEdits[9].year == 2028;
+    expect reply.accountUpdateEdits[9].month == 2;
+    expect reply.accountUpdateEdits[9].day == 29;
+    expect reply.accountUpdateEdits[10].field == "CashLimit";
+    expect reply.accountUpdateEdits[10].rule == "Money";
+    expect reply.accountUpdateEdits[10].supplied == true;
+    expect reply.accountUpdateEdits[10].validShape == true;
+    expect reply.accountUpdateEdits[10].inReferenceData == false;
+    expect reply.accountUpdateEdits[10].number == 0;
+    expect reply.accountUpdateEdits[11].field == "ReissueDate";
+    expect reply.accountUpdateEdits[11].rule == "DateYear";
+    expect reply.accountUpdateEdits[11].supplied == true;
+    expect reply.accountUpdateEdits[11].validShape == true;
+    expect reply.accountUpdateEdits[11].inReferenceData == false;
+    expect reply.accountUpdateEdits[11].number == 2022;
+    expect reply.accountUpdateEdits[12].field == "ReissueDate";
+    expect reply.accountUpdateEdits[12].rule == "DateMonth";
+    expect reply.accountUpdateEdits[12].supplied == true;
+    expect reply.accountUpdateEdits[12].validShape == true;
+    expect reply.accountUpdateEdits[12].inReferenceData == false;
+    expect reply.accountUpdateEdits[12].number == 1;
+    expect reply.accountUpdateEdits[13].field == "ReissueDate";
+    expect reply.accountUpdateEdits[13].rule == "DateDay";
+    expect reply.accountUpdateEdits[13].supplied == true;
+    expect reply.accountUpdateEdits[13].validShape == true;
+    expect reply.accountUpdateEdits[13].inReferenceData == false;
+    expect reply.accountUpdateEdits[13].number == 20;
+    expect reply.accountUpdateEdits[14].field == "ReissueDate";
+    expect reply.accountUpdateEdits[14].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[14].supplied == false;
+    expect reply.accountUpdateEdits[14].validShape == false;
+    expect reply.accountUpdateEdits[14].inReferenceData == false;
+    expect reply.accountUpdateEdits[14].year == 2022;
+    expect reply.accountUpdateEdits[14].month == 1;
+    expect reply.accountUpdateEdits[14].day == 20;
+    expect reply.accountUpdateEdits[15].field == "Balance";
+    expect reply.accountUpdateEdits[15].rule == "Money";
+    expect reply.accountUpdateEdits[15].supplied == true;
+    expect reply.accountUpdateEdits[15].validShape == true;
+    expect reply.accountUpdateEdits[15].inReferenceData == false;
+    expect reply.accountUpdateEdits[15].number == 0;
+    expect reply.accountUpdateEdits[16].field == "CycleCredit";
+    expect reply.accountUpdateEdits[16].rule == "Money";
+    expect reply.accountUpdateEdits[16].supplied == true;
+    expect reply.accountUpdateEdits[16].validShape == true;
+    expect reply.accountUpdateEdits[16].inReferenceData == false;
+    expect reply.accountUpdateEdits[16].number == 0;
+    expect reply.accountUpdateEdits[17].field == "CycleDebit";
+    expect reply.accountUpdateEdits[17].rule == "Money";
+    expect reply.accountUpdateEdits[17].supplied == true;
+    expect reply.accountUpdateEdits[17].validShape == true;
+    expect reply.accountUpdateEdits[17].inReferenceData == false;
+    expect reply.accountUpdateEdits[17].number == 0;
+    expect reply.accountUpdateEdits[18].field == "SsnArea";
+    expect reply.accountUpdateEdits[18].rule == "SsnArea";
+    expect reply.accountUpdateEdits[18].supplied == true;
+    expect reply.accountUpdateEdits[18].validShape == true;
+    expect reply.accountUpdateEdits[18].inReferenceData == false;
+    expect reply.accountUpdateEdits[18].number == 123;
+    expect reply.accountUpdateEdits[19].field == "SsnGroup";
+    expect reply.accountUpdateEdits[19].rule == "Digits";
+    expect reply.accountUpdateEdits[19].supplied == true;
+    expect reply.accountUpdateEdits[19].validShape == true;
+    expect reply.accountUpdateEdits[19].inReferenceData == false;
+    expect reply.accountUpdateEdits[19].number == 45;
+    expect reply.accountUpdateEdits[20].field == "SsnSerial";
+    expect reply.accountUpdateEdits[20].rule == "Digits";
+    expect reply.accountUpdateEdits[20].supplied == true;
+    expect reply.accountUpdateEdits[20].validShape == true;
+    expect reply.accountUpdateEdits[20].inReferenceData == false;
+    expect reply.accountUpdateEdits[20].number == 6789;
+    expect reply.accountUpdateEdits[21].field == "BirthDate";
+    expect reply.accountUpdateEdits[21].rule == "DateYear";
+    expect reply.accountUpdateEdits[21].supplied == true;
+    expect reply.accountUpdateEdits[21].validShape == true;
+    expect reply.accountUpdateEdits[21].inReferenceData == false;
+    expect reply.accountUpdateEdits[21].number == 1980;
+    expect reply.accountUpdateEdits[22].field == "BirthDate";
+    expect reply.accountUpdateEdits[22].rule == "DateMonth";
+    expect reply.accountUpdateEdits[22].supplied == true;
+    expect reply.accountUpdateEdits[22].validShape == true;
+    expect reply.accountUpdateEdits[22].inReferenceData == false;
+    expect reply.accountUpdateEdits[22].number == 3;
+    expect reply.accountUpdateEdits[23].field == "BirthDate";
+    expect reply.accountUpdateEdits[23].rule == "DateDay";
+    expect reply.accountUpdateEdits[23].supplied == true;
+    expect reply.accountUpdateEdits[23].validShape == true;
+    expect reply.accountUpdateEdits[23].inReferenceData == false;
+    expect reply.accountUpdateEdits[23].number == 3;
+    expect reply.accountUpdateEdits[24].field == "BirthDate";
+    expect reply.accountUpdateEdits[24].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[24].supplied == false;
+    expect reply.accountUpdateEdits[24].validShape == false;
+    expect reply.accountUpdateEdits[24].inReferenceData == false;
+    expect reply.accountUpdateEdits[24].year == 1980;
+    expect reply.accountUpdateEdits[24].month == 3;
+    expect reply.accountUpdateEdits[24].day == 3;
+    expect reply.accountUpdateEdits[25].field == "BirthDate";
+    expect reply.accountUpdateEdits[25].rule == "BirthDate";
+    expect reply.accountUpdateEdits[25].supplied == false;
+    expect reply.accountUpdateEdits[25].validShape == false;
+    expect reply.accountUpdateEdits[25].inReferenceData == false;
+    expect reply.accountUpdateEdits[25].number == 19800303;
+    expect reply.accountUpdateEdits[25].year == 20260120;
+    expect reply.accountUpdateEdits[26].field == "Fico";
+    expect reply.accountUpdateEdits[26].rule == "Fico";
+    expect reply.accountUpdateEdits[26].supplied == true;
+    expect reply.accountUpdateEdits[26].validShape == true;
+    expect reply.accountUpdateEdits[26].inReferenceData == false;
+    expect reply.accountUpdateEdits[26].number == 650;
+    expect reply.accountUpdateEdits[27].field == "FirstName";
+    expect reply.accountUpdateEdits[27].rule == "Alpha";
+    expect reply.accountUpdateEdits[27].supplied == true;
+    expect reply.accountUpdateEdits[27].validShape == true;
+    expect reply.accountUpdateEdits[27].inReferenceData == false;
+    expect reply.accountUpdateEdits[27].number == 0;
+    expect reply.accountUpdateEdits[28].field == "MiddleName";
+    expect reply.accountUpdateEdits[28].rule == "OptionalAlpha";
+    expect reply.accountUpdateEdits[28].supplied == true;
+    expect reply.accountUpdateEdits[28].validShape == true;
+    expect reply.accountUpdateEdits[28].inReferenceData == false;
+    expect reply.accountUpdateEdits[28].number == 0;
+    expect reply.accountUpdateEdits[29].field == "LastName";
+    expect reply.accountUpdateEdits[29].rule == "Alpha";
+    expect reply.accountUpdateEdits[29].supplied == true;
+    expect reply.accountUpdateEdits[29].validShape == true;
+    expect reply.accountUpdateEdits[29].inReferenceData == false;
+    expect reply.accountUpdateEdits[29].number == 0;
+    expect reply.accountUpdateEdits[30].field == "Address";
+    expect reply.accountUpdateEdits[30].rule == "Required";
+    expect reply.accountUpdateEdits[30].supplied == true;
+    expect reply.accountUpdateEdits[30].validShape == false;
+    expect reply.accountUpdateEdits[30].inReferenceData == false;
+    expect reply.accountUpdateEdits[30].number == 0;
+    expect reply.accountUpdateEdits[31].field == "State";
+    expect reply.accountUpdateEdits[31].rule == "State";
+    expect reply.accountUpdateEdits[31].supplied == true;
+    expect reply.accountUpdateEdits[31].validShape == true;
+    expect reply.accountUpdateEdits[31].inReferenceData == true;
+    expect reply.accountUpdateEdits[31].number == 0;
+    expect reply.accountUpdateEdits[32].field == "Zip";
+    expect reply.accountUpdateEdits[32].rule == "Digits";
+    expect reply.accountUpdateEdits[32].supplied == true;
+    expect reply.accountUpdateEdits[32].validShape == true;
+    expect reply.accountUpdateEdits[32].inReferenceData == false;
+    expect reply.accountUpdateEdits[32].number == 10001;
+    expect reply.accountUpdateEdits[33].field == "City";
+    expect reply.accountUpdateEdits[33].rule == "Alpha";
+    expect reply.accountUpdateEdits[33].supplied == true;
+    expect reply.accountUpdateEdits[33].validShape == true;
+    expect reply.accountUpdateEdits[33].inReferenceData == false;
+    expect reply.accountUpdateEdits[33].number == 0;
+    expect reply.accountUpdateEdits[34].field == "Country";
+    expect reply.accountUpdateEdits[34].rule == "Alpha";
+    expect reply.accountUpdateEdits[34].supplied == true;
+    expect reply.accountUpdateEdits[34].validShape == true;
+    expect reply.accountUpdateEdits[34].inReferenceData == false;
+    expect reply.accountUpdateEdits[34].number == 0;
+    expect reply.accountUpdateEdits[35].field == "PhoneOne";
+    expect reply.accountUpdateEdits[35].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[35].supplied == true;
+    expect reply.accountUpdateEdits[35].validShape == true;
+    expect reply.accountUpdateEdits[35].inReferenceData == true;
+    expect reply.accountUpdateEdits[35].number == 212;
+    expect reply.accountUpdateEdits[36].field == "PhoneOne";
+    expect reply.accountUpdateEdits[36].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[36].supplied == true;
+    expect reply.accountUpdateEdits[36].validShape == true;
+    expect reply.accountUpdateEdits[36].inReferenceData == false;
+    expect reply.accountUpdateEdits[36].number == 555;
+    expect reply.accountUpdateEdits[37].field == "PhoneOne";
+    expect reply.accountUpdateEdits[37].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[37].supplied == true;
+    expect reply.accountUpdateEdits[37].validShape == true;
+    expect reply.accountUpdateEdits[37].inReferenceData == false;
+    expect reply.accountUpdateEdits[37].number == 100;
+    expect reply.accountUpdateEdits[38].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[38].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[38].supplied == true;
+    expect reply.accountUpdateEdits[38].validShape == true;
+    expect reply.accountUpdateEdits[38].inReferenceData == true;
+    expect reply.accountUpdateEdits[38].number == 212;
+    expect reply.accountUpdateEdits[39].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[39].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[39].supplied == true;
+    expect reply.accountUpdateEdits[39].validShape == true;
+    expect reply.accountUpdateEdits[39].inReferenceData == false;
+    expect reply.accountUpdateEdits[39].number == 555;
+    expect reply.accountUpdateEdits[40].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[40].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[40].supplied == true;
+    expect reply.accountUpdateEdits[40].validShape == true;
+    expect reply.accountUpdateEdits[40].inReferenceData == false;
+    expect reply.accountUpdateEdits[40].number == 101;
+    expect reply.accountUpdateEdits[41].field == "Eft";
+    expect reply.accountUpdateEdits[41].rule == "Digits";
+    expect reply.accountUpdateEdits[41].supplied == true;
+    expect reply.accountUpdateEdits[41].validShape == true;
+    expect reply.accountUpdateEdits[41].inReferenceData == false;
+    expect reply.accountUpdateEdits[41].number == 1;
+    expect reply.accountUpdateEdits[42].field == "PrimaryHolder";
+    expect reply.accountUpdateEdits[42].rule == "YesNo";
+    expect reply.accountUpdateEdits[42].supplied == true;
+    expect reply.accountUpdateEdits[42].validShape == true;
+    expect reply.accountUpdateEdits[42].inReferenceData == false;
+    expect reply.accountUpdateEdits[42].number == 0;
+    expect reply.accountUpdateEdits[43].field == "StateZip";
+    expect reply.accountUpdateEdits[43].rule == "StateZip";
+    expect reply.accountUpdateEdits[43].supplied == false;
+    expect reply.accountUpdateEdits[43].validShape == false;
+    expect reply.accountUpdateEdits[43].inReferenceData == true;
+    expect reply.accountUpdatePlan.outcome == "NoChange";
+    expect reply.accountUpdatePlan.state == "Reviewing";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "unchanged/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "NoChange";
+            state = "Reviewing";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "NoChange";
+}
+
+test "trim_case_fold" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Review";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [{
+            previous = "00000000001";
+            proposed = "00000000001";
+            original = "00000000001";
+            current = "00000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "100000";
+            proposed = "100000";
+            original = "100000";
+            current = "100000";
+        }, {
+            previous = "20000";
+            proposed = "20000";
+            original = "20000";
+            current = "20000";
+        }, {
+            previous = "1200";
+            proposed = "1200";
+            original = "1200";
+            current = "1200";
+        }, {
+            previous = "300";
+            proposed = "300";
+            original = "300";
+            current = "300";
+        }, {
+            previous = "200";
+            proposed = "200";
+            original = "200";
+            current = "200";
+        }, {
+            previous = "2020";
+            proposed = "2020";
+            original = "2020";
+            current = "2020";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2028";
+            proposed = "2028";
+            original = "2028";
+            current = "2028";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2022";
+            proposed = "2022";
+            original = "2022";
+            current = "2022";
+        }, {
+            previous = "01";
+            proposed = "01";
+            original = "01";
+            current = "01";
+        }, {
+            previous = "20";
+            proposed = "20";
+            original = "20";
+            current = "20";
+        }, {
+            previous = "STANDARD";
+            proposed = "STANDARD";
+            original = "STANDARD  ";
+            current = "STANDARD  ";
+        }, {
+            previous = "000000007";
+            proposed = "000000007";
+            original = "000000007";
+            current = "000000007";
+        }, {
+            previous = "123";
+            proposed = "123";
+            original = "123";
+            current = "123";
+        }, {
+            previous = "45";
+            proposed = "45";
+            original = "45";
+            current = "45";
+        }, {
+            previous = "6789";
+            proposed = "6789";
+            original = "6789";
+            current = "6789";
+        }, {
+            previous = "1980";
+            proposed = "1980";
+            original = "1980";
+            current = "1980";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "650";
+            proposed = "650";
+            original = "650";
+            current = "650";
+        }, {
+            previous = "JANE";
+            proposed = "JANE";
+            original = "JANE                     ";
+            current = "JANE                     ";
+        }, {
+            previous = "ALICE";
+            proposed = "ALICE";
+            original = "ALICE                    ";
+            current = "ALICE                    ";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                     ";
+            current = "DEMO                     ";
+        }, {
+            previous = "25 MAIN ST";
+            proposed = "25 MAIN ST";
+            original = "25 MAIN ST                                        ";
+            current = "25 MAIN ST                                        ";
+        }, {
+            previous = "UNIT 2";
+            proposed = "UNIT 2";
+            original = "UNIT 2                                            ";
+            current = "UNIT 2                                            ";
+        }, {
+            previous = "NEW YORK";
+            proposed = "NEW YORK";
+            original = "NEW YORK                                          ";
+            current = "NEW YORK                                          ";
+        }, {
+            previous = "NY";
+            proposed = "NY";
+            original = "NY";
+            current = "NY";
+        }, {
+            previous = "USA";
+            proposed = "USA";
+            original = "USA";
+            current = "USA";
+        }, {
+            previous = "10001";
+            proposed = "10001";
+            original = "10001     ";
+            current = "10001     ";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0100";
+            proposed = "0100";
+            original = "0100";
+            current = "0100";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0101";
+            proposed = "0101";
+            original = "0101";
+            current = "0101";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                ";
+            current = "DEMO                ";
+        }, {
+            previous = "0000000001";
+            proposed = "0000000001";
+            original = "0000000001";
+            current = "0000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0100  ";
+            current = "(212)555-0100  ";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0101  ";
+            current = "(212)555-0101  ";
+        }];
+        accountUpdateEdits = [{
+            field = "Status";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "OpenDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2020;
+        }, {
+            field = "OpenDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "OpenDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "OpenDate";
+            rule = "DateCalendar";
+            year = 2020;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CreditLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2028;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateCalendar";
+            year = 2028;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CashLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ReissueDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2022;
+        }, {
+            field = "ReissueDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "ReissueDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 20;
+        }, {
+            field = "ReissueDate";
+            rule = "DateCalendar";
+            year = 2022;
+            month = 1;
+            day = 20;
+        }, {
+            field = "Balance";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleCredit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleDebit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "SsnArea";
+            rule = "SsnArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 123;
+        }, {
+            field = "SsnGroup";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 45;
+        }, {
+            field = "SsnSerial";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 6789;
+        }, {
+            field = "BirthDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1980;
+        }, {
+            field = "BirthDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateCalendar";
+            year = 1980;
+            month = 3;
+            day = 3;
+        }, {
+            field = "BirthDate";
+            rule = "BirthDate";
+            number = 19800303;
+            year = 20260120;
+        }, {
+            field = "Fico";
+            rule = "Fico";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 650;
+        }, {
+            field = "FirstName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "MiddleName";
+            rule = "OptionalAlpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "LastName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Address";
+            rule = "Required";
+            supplied = true;
+            validShape = false;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "State";
+            rule = "State";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 0;
+        }, {
+            field = "Zip";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 10001;
+        }, {
+            field = "City";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Country";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneOne";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 100;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 101;
+        }, {
+            field = "Eft";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "PrimaryHolder";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "StateZip";
+            rule = "StateZip";
+            inReferenceData = true;
+        }];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdateEdits.size == 44;
+    expect reply.accountUpdateEdits[0].field == "Status";
+    expect reply.accountUpdateEdits[0].rule == "YesNo";
+    expect reply.accountUpdateEdits[0].supplied == true;
+    expect reply.accountUpdateEdits[0].validShape == true;
+    expect reply.accountUpdateEdits[0].inReferenceData == false;
+    expect reply.accountUpdateEdits[0].number == 0;
+    expect reply.accountUpdateEdits[1].field == "OpenDate";
+    expect reply.accountUpdateEdits[1].rule == "DateYear";
+    expect reply.accountUpdateEdits[1].supplied == true;
+    expect reply.accountUpdateEdits[1].validShape == true;
+    expect reply.accountUpdateEdits[1].inReferenceData == false;
+    expect reply.accountUpdateEdits[1].number == 2020;
+    expect reply.accountUpdateEdits[2].field == "OpenDate";
+    expect reply.accountUpdateEdits[2].rule == "DateMonth";
+    expect reply.accountUpdateEdits[2].supplied == true;
+    expect reply.accountUpdateEdits[2].validShape == true;
+    expect reply.accountUpdateEdits[2].inReferenceData == false;
+    expect reply.accountUpdateEdits[2].number == 2;
+    expect reply.accountUpdateEdits[3].field == "OpenDate";
+    expect reply.accountUpdateEdits[3].rule == "DateDay";
+    expect reply.accountUpdateEdits[3].supplied == true;
+    expect reply.accountUpdateEdits[3].validShape == true;
+    expect reply.accountUpdateEdits[3].inReferenceData == false;
+    expect reply.accountUpdateEdits[3].number == 29;
+    expect reply.accountUpdateEdits[4].field == "OpenDate";
+    expect reply.accountUpdateEdits[4].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[4].supplied == false;
+    expect reply.accountUpdateEdits[4].validShape == false;
+    expect reply.accountUpdateEdits[4].inReferenceData == false;
+    expect reply.accountUpdateEdits[4].year == 2020;
+    expect reply.accountUpdateEdits[4].month == 2;
+    expect reply.accountUpdateEdits[4].day == 29;
+    expect reply.accountUpdateEdits[5].field == "CreditLimit";
+    expect reply.accountUpdateEdits[5].rule == "Money";
+    expect reply.accountUpdateEdits[5].supplied == true;
+    expect reply.accountUpdateEdits[5].validShape == true;
+    expect reply.accountUpdateEdits[5].inReferenceData == false;
+    expect reply.accountUpdateEdits[5].number == 0;
+    expect reply.accountUpdateEdits[6].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[6].rule == "DateYear";
+    expect reply.accountUpdateEdits[6].supplied == true;
+    expect reply.accountUpdateEdits[6].validShape == true;
+    expect reply.accountUpdateEdits[6].inReferenceData == false;
+    expect reply.accountUpdateEdits[6].number == 2028;
+    expect reply.accountUpdateEdits[7].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[7].rule == "DateMonth";
+    expect reply.accountUpdateEdits[7].supplied == true;
+    expect reply.accountUpdateEdits[7].validShape == true;
+    expect reply.accountUpdateEdits[7].inReferenceData == false;
+    expect reply.accountUpdateEdits[7].number == 2;
+    expect reply.accountUpdateEdits[8].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[8].rule == "DateDay";
+    expect reply.accountUpdateEdits[8].supplied == true;
+    expect reply.accountUpdateEdits[8].validShape == true;
+    expect reply.accountUpdateEdits[8].inReferenceData == false;
+    expect reply.accountUpdateEdits[8].number == 29;
+    expect reply.accountUpdateEdits[9].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[9].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[9].supplied == false;
+    expect reply.accountUpdateEdits[9].validShape == false;
+    expect reply.accountUpdateEdits[9].inReferenceData == false;
+    expect reply.accountUpdateEdits[9].year == 2028;
+    expect reply.accountUpdateEdits[9].month == 2;
+    expect reply.accountUpdateEdits[9].day == 29;
+    expect reply.accountUpdateEdits[10].field == "CashLimit";
+    expect reply.accountUpdateEdits[10].rule == "Money";
+    expect reply.accountUpdateEdits[10].supplied == true;
+    expect reply.accountUpdateEdits[10].validShape == true;
+    expect reply.accountUpdateEdits[10].inReferenceData == false;
+    expect reply.accountUpdateEdits[10].number == 0;
+    expect reply.accountUpdateEdits[11].field == "ReissueDate";
+    expect reply.accountUpdateEdits[11].rule == "DateYear";
+    expect reply.accountUpdateEdits[11].supplied == true;
+    expect reply.accountUpdateEdits[11].validShape == true;
+    expect reply.accountUpdateEdits[11].inReferenceData == false;
+    expect reply.accountUpdateEdits[11].number == 2022;
+    expect reply.accountUpdateEdits[12].field == "ReissueDate";
+    expect reply.accountUpdateEdits[12].rule == "DateMonth";
+    expect reply.accountUpdateEdits[12].supplied == true;
+    expect reply.accountUpdateEdits[12].validShape == true;
+    expect reply.accountUpdateEdits[12].inReferenceData == false;
+    expect reply.accountUpdateEdits[12].number == 1;
+    expect reply.accountUpdateEdits[13].field == "ReissueDate";
+    expect reply.accountUpdateEdits[13].rule == "DateDay";
+    expect reply.accountUpdateEdits[13].supplied == true;
+    expect reply.accountUpdateEdits[13].validShape == true;
+    expect reply.accountUpdateEdits[13].inReferenceData == false;
+    expect reply.accountUpdateEdits[13].number == 20;
+    expect reply.accountUpdateEdits[14].field == "ReissueDate";
+    expect reply.accountUpdateEdits[14].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[14].supplied == false;
+    expect reply.accountUpdateEdits[14].validShape == false;
+    expect reply.accountUpdateEdits[14].inReferenceData == false;
+    expect reply.accountUpdateEdits[14].year == 2022;
+    expect reply.accountUpdateEdits[14].month == 1;
+    expect reply.accountUpdateEdits[14].day == 20;
+    expect reply.accountUpdateEdits[15].field == "Balance";
+    expect reply.accountUpdateEdits[15].rule == "Money";
+    expect reply.accountUpdateEdits[15].supplied == true;
+    expect reply.accountUpdateEdits[15].validShape == true;
+    expect reply.accountUpdateEdits[15].inReferenceData == false;
+    expect reply.accountUpdateEdits[15].number == 0;
+    expect reply.accountUpdateEdits[16].field == "CycleCredit";
+    expect reply.accountUpdateEdits[16].rule == "Money";
+    expect reply.accountUpdateEdits[16].supplied == true;
+    expect reply.accountUpdateEdits[16].validShape == true;
+    expect reply.accountUpdateEdits[16].inReferenceData == false;
+    expect reply.accountUpdateEdits[16].number == 0;
+    expect reply.accountUpdateEdits[17].field == "CycleDebit";
+    expect reply.accountUpdateEdits[17].rule == "Money";
+    expect reply.accountUpdateEdits[17].supplied == true;
+    expect reply.accountUpdateEdits[17].validShape == true;
+    expect reply.accountUpdateEdits[17].inReferenceData == false;
+    expect reply.accountUpdateEdits[17].number == 0;
+    expect reply.accountUpdateEdits[18].field == "SsnArea";
+    expect reply.accountUpdateEdits[18].rule == "SsnArea";
+    expect reply.accountUpdateEdits[18].supplied == true;
+    expect reply.accountUpdateEdits[18].validShape == true;
+    expect reply.accountUpdateEdits[18].inReferenceData == false;
+    expect reply.accountUpdateEdits[18].number == 123;
+    expect reply.accountUpdateEdits[19].field == "SsnGroup";
+    expect reply.accountUpdateEdits[19].rule == "Digits";
+    expect reply.accountUpdateEdits[19].supplied == true;
+    expect reply.accountUpdateEdits[19].validShape == true;
+    expect reply.accountUpdateEdits[19].inReferenceData == false;
+    expect reply.accountUpdateEdits[19].number == 45;
+    expect reply.accountUpdateEdits[20].field == "SsnSerial";
+    expect reply.accountUpdateEdits[20].rule == "Digits";
+    expect reply.accountUpdateEdits[20].supplied == true;
+    expect reply.accountUpdateEdits[20].validShape == true;
+    expect reply.accountUpdateEdits[20].inReferenceData == false;
+    expect reply.accountUpdateEdits[20].number == 6789;
+    expect reply.accountUpdateEdits[21].field == "BirthDate";
+    expect reply.accountUpdateEdits[21].rule == "DateYear";
+    expect reply.accountUpdateEdits[21].supplied == true;
+    expect reply.accountUpdateEdits[21].validShape == true;
+    expect reply.accountUpdateEdits[21].inReferenceData == false;
+    expect reply.accountUpdateEdits[21].number == 1980;
+    expect reply.accountUpdateEdits[22].field == "BirthDate";
+    expect reply.accountUpdateEdits[22].rule == "DateMonth";
+    expect reply.accountUpdateEdits[22].supplied == true;
+    expect reply.accountUpdateEdits[22].validShape == true;
+    expect reply.accountUpdateEdits[22].inReferenceData == false;
+    expect reply.accountUpdateEdits[22].number == 3;
+    expect reply.accountUpdateEdits[23].field == "BirthDate";
+    expect reply.accountUpdateEdits[23].rule == "DateDay";
+    expect reply.accountUpdateEdits[23].supplied == true;
+    expect reply.accountUpdateEdits[23].validShape == true;
+    expect reply.accountUpdateEdits[23].inReferenceData == false;
+    expect reply.accountUpdateEdits[23].number == 3;
+    expect reply.accountUpdateEdits[24].field == "BirthDate";
+    expect reply.accountUpdateEdits[24].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[24].supplied == false;
+    expect reply.accountUpdateEdits[24].validShape == false;
+    expect reply.accountUpdateEdits[24].inReferenceData == false;
+    expect reply.accountUpdateEdits[24].year == 1980;
+    expect reply.accountUpdateEdits[24].month == 3;
+    expect reply.accountUpdateEdits[24].day == 3;
+    expect reply.accountUpdateEdits[25].field == "BirthDate";
+    expect reply.accountUpdateEdits[25].rule == "BirthDate";
+    expect reply.accountUpdateEdits[25].supplied == false;
+    expect reply.accountUpdateEdits[25].validShape == false;
+    expect reply.accountUpdateEdits[25].inReferenceData == false;
+    expect reply.accountUpdateEdits[25].number == 19800303;
+    expect reply.accountUpdateEdits[25].year == 20260120;
+    expect reply.accountUpdateEdits[26].field == "Fico";
+    expect reply.accountUpdateEdits[26].rule == "Fico";
+    expect reply.accountUpdateEdits[26].supplied == true;
+    expect reply.accountUpdateEdits[26].validShape == true;
+    expect reply.accountUpdateEdits[26].inReferenceData == false;
+    expect reply.accountUpdateEdits[26].number == 650;
+    expect reply.accountUpdateEdits[27].field == "FirstName";
+    expect reply.accountUpdateEdits[27].rule == "Alpha";
+    expect reply.accountUpdateEdits[27].supplied == true;
+    expect reply.accountUpdateEdits[27].validShape == true;
+    expect reply.accountUpdateEdits[27].inReferenceData == false;
+    expect reply.accountUpdateEdits[27].number == 0;
+    expect reply.accountUpdateEdits[28].field == "MiddleName";
+    expect reply.accountUpdateEdits[28].rule == "OptionalAlpha";
+    expect reply.accountUpdateEdits[28].supplied == true;
+    expect reply.accountUpdateEdits[28].validShape == true;
+    expect reply.accountUpdateEdits[28].inReferenceData == false;
+    expect reply.accountUpdateEdits[28].number == 0;
+    expect reply.accountUpdateEdits[29].field == "LastName";
+    expect reply.accountUpdateEdits[29].rule == "Alpha";
+    expect reply.accountUpdateEdits[29].supplied == true;
+    expect reply.accountUpdateEdits[29].validShape == true;
+    expect reply.accountUpdateEdits[29].inReferenceData == false;
+    expect reply.accountUpdateEdits[29].number == 0;
+    expect reply.accountUpdateEdits[30].field == "Address";
+    expect reply.accountUpdateEdits[30].rule == "Required";
+    expect reply.accountUpdateEdits[30].supplied == true;
+    expect reply.accountUpdateEdits[30].validShape == false;
+    expect reply.accountUpdateEdits[30].inReferenceData == false;
+    expect reply.accountUpdateEdits[30].number == 0;
+    expect reply.accountUpdateEdits[31].field == "State";
+    expect reply.accountUpdateEdits[31].rule == "State";
+    expect reply.accountUpdateEdits[31].supplied == true;
+    expect reply.accountUpdateEdits[31].validShape == true;
+    expect reply.accountUpdateEdits[31].inReferenceData == true;
+    expect reply.accountUpdateEdits[31].number == 0;
+    expect reply.accountUpdateEdits[32].field == "Zip";
+    expect reply.accountUpdateEdits[32].rule == "Digits";
+    expect reply.accountUpdateEdits[32].supplied == true;
+    expect reply.accountUpdateEdits[32].validShape == true;
+    expect reply.accountUpdateEdits[32].inReferenceData == false;
+    expect reply.accountUpdateEdits[32].number == 10001;
+    expect reply.accountUpdateEdits[33].field == "City";
+    expect reply.accountUpdateEdits[33].rule == "Alpha";
+    expect reply.accountUpdateEdits[33].supplied == true;
+    expect reply.accountUpdateEdits[33].validShape == true;
+    expect reply.accountUpdateEdits[33].inReferenceData == false;
+    expect reply.accountUpdateEdits[33].number == 0;
+    expect reply.accountUpdateEdits[34].field == "Country";
+    expect reply.accountUpdateEdits[34].rule == "Alpha";
+    expect reply.accountUpdateEdits[34].supplied == true;
+    expect reply.accountUpdateEdits[34].validShape == true;
+    expect reply.accountUpdateEdits[34].inReferenceData == false;
+    expect reply.accountUpdateEdits[34].number == 0;
+    expect reply.accountUpdateEdits[35].field == "PhoneOne";
+    expect reply.accountUpdateEdits[35].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[35].supplied == true;
+    expect reply.accountUpdateEdits[35].validShape == true;
+    expect reply.accountUpdateEdits[35].inReferenceData == true;
+    expect reply.accountUpdateEdits[35].number == 212;
+    expect reply.accountUpdateEdits[36].field == "PhoneOne";
+    expect reply.accountUpdateEdits[36].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[36].supplied == true;
+    expect reply.accountUpdateEdits[36].validShape == true;
+    expect reply.accountUpdateEdits[36].inReferenceData == false;
+    expect reply.accountUpdateEdits[36].number == 555;
+    expect reply.accountUpdateEdits[37].field == "PhoneOne";
+    expect reply.accountUpdateEdits[37].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[37].supplied == true;
+    expect reply.accountUpdateEdits[37].validShape == true;
+    expect reply.accountUpdateEdits[37].inReferenceData == false;
+    expect reply.accountUpdateEdits[37].number == 100;
+    expect reply.accountUpdateEdits[38].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[38].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[38].supplied == true;
+    expect reply.accountUpdateEdits[38].validShape == true;
+    expect reply.accountUpdateEdits[38].inReferenceData == true;
+    expect reply.accountUpdateEdits[38].number == 212;
+    expect reply.accountUpdateEdits[39].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[39].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[39].supplied == true;
+    expect reply.accountUpdateEdits[39].validShape == true;
+    expect reply.accountUpdateEdits[39].inReferenceData == false;
+    expect reply.accountUpdateEdits[39].number == 555;
+    expect reply.accountUpdateEdits[40].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[40].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[40].supplied == true;
+    expect reply.accountUpdateEdits[40].validShape == true;
+    expect reply.accountUpdateEdits[40].inReferenceData == false;
+    expect reply.accountUpdateEdits[40].number == 101;
+    expect reply.accountUpdateEdits[41].field == "Eft";
+    expect reply.accountUpdateEdits[41].rule == "Digits";
+    expect reply.accountUpdateEdits[41].supplied == true;
+    expect reply.accountUpdateEdits[41].validShape == true;
+    expect reply.accountUpdateEdits[41].inReferenceData == false;
+    expect reply.accountUpdateEdits[41].number == 1;
+    expect reply.accountUpdateEdits[42].field == "PrimaryHolder";
+    expect reply.accountUpdateEdits[42].rule == "YesNo";
+    expect reply.accountUpdateEdits[42].supplied == true;
+    expect reply.accountUpdateEdits[42].validShape == true;
+    expect reply.accountUpdateEdits[42].inReferenceData == false;
+    expect reply.accountUpdateEdits[42].number == 0;
+    expect reply.accountUpdateEdits[43].field == "StateZip";
+    expect reply.accountUpdateEdits[43].rule == "StateZip";
+    expect reply.accountUpdateEdits[43].supplied == false;
+    expect reply.accountUpdateEdits[43].validShape == false;
+    expect reply.accountUpdateEdits[43].inReferenceData == true;
+    expect reply.accountUpdatePlan.outcome == "NoChange";
+    expect reply.accountUpdatePlan.state == "Reviewing";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == false;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "trim_case_fold/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "NoChange";
+            state = "Reviewing";
+            field = "None";
+            issue = "None";
+            different = false;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "NoChange";
+}
+
+test "valid_review" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Review";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [{
+            previous = "00000000001";
+            proposed = "00000000001";
+            original = "00000000001";
+            current = "00000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "100000";
+            proposed = "100000";
+            original = "100000";
+            current = "100000";
+        }, {
+            previous = "20000";
+            proposed = "20000";
+            original = "20000";
+            current = "20000";
+        }, {
+            previous = "1200";
+            proposed = "1200";
+            original = "1200";
+            current = "1200";
+        }, {
+            previous = "300";
+            proposed = "400";
+            original = "300";
+            current = "300";
+        }, {
+            previous = "200";
+            proposed = "200";
+            original = "200";
+            current = "200";
+        }, {
+            previous = "2020";
+            proposed = "2020";
+            original = "2020";
+            current = "2020";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2028";
+            proposed = "2028";
+            original = "2028";
+            current = "2028";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2022";
+            proposed = "2022";
+            original = "2022";
+            current = "2022";
+        }, {
+            previous = "01";
+            proposed = "01";
+            original = "01";
+            current = "01";
+        }, {
+            previous = "20";
+            proposed = "20";
+            original = "20";
+            current = "20";
+        }, {
+            previous = "STANDARD";
+            proposed = "STANDARD";
+            original = "STANDARD  ";
+            current = "STANDARD  ";
+        }, {
+            previous = "000000007";
+            proposed = "000000007";
+            original = "000000007";
+            current = "000000007";
+        }, {
+            previous = "123";
+            proposed = "123";
+            original = "123";
+            current = "123";
+        }, {
+            previous = "45";
+            proposed = "45";
+            original = "45";
+            current = "45";
+        }, {
+            previous = "6789";
+            proposed = "6789";
+            original = "6789";
+            current = "6789";
+        }, {
+            previous = "1980";
+            proposed = "1980";
+            original = "1980";
+            current = "1980";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "650";
+            proposed = "650";
+            original = "650";
+            current = "650";
+        }, {
+            previous = "JANE";
+            proposed = "JANE";
+            original = "JANE                     ";
+            current = "JANE                     ";
+        }, {
+            previous = "ALICE";
+            proposed = "ALICE";
+            original = "ALICE                    ";
+            current = "ALICE                    ";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                     ";
+            current = "DEMO                     ";
+        }, {
+            previous = "25 MAIN ST";
+            proposed = "25 MAIN ST";
+            original = "25 MAIN ST                                        ";
+            current = "25 MAIN ST                                        ";
+        }, {
+            previous = "UNIT 2";
+            proposed = "UNIT 2";
+            original = "UNIT 2                                            ";
+            current = "UNIT 2                                            ";
+        }, {
+            previous = "NEW YORK";
+            proposed = "NEW YORK";
+            original = "NEW YORK                                          ";
+            current = "NEW YORK                                          ";
+        }, {
+            previous = "NY";
+            proposed = "NY";
+            original = "NY";
+            current = "NY";
+        }, {
+            previous = "USA";
+            proposed = "USA";
+            original = "USA";
+            current = "USA";
+        }, {
+            previous = "10001";
+            proposed = "10001";
+            original = "10001     ";
+            current = "10001     ";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0100";
+            proposed = "0100";
+            original = "0100";
+            current = "0100";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0101";
+            proposed = "0101";
+            original = "0101";
+            current = "0101";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                ";
+            current = "DEMO                ";
+        }, {
+            previous = "0000000001";
+            proposed = "0000000001";
+            original = "0000000001";
+            current = "0000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0100  ";
+            current = "(212)555-0100  ";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0101  ";
+            current = "(212)555-0101  ";
+        }];
+        accountUpdateEdits = [{
+            field = "Status";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "OpenDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2020;
+        }, {
+            field = "OpenDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "OpenDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "OpenDate";
+            rule = "DateCalendar";
+            year = 2020;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CreditLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2028;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateCalendar";
+            year = 2028;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CashLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ReissueDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2022;
+        }, {
+            field = "ReissueDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "ReissueDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 20;
+        }, {
+            field = "ReissueDate";
+            rule = "DateCalendar";
+            year = 2022;
+            month = 1;
+            day = 20;
+        }, {
+            field = "Balance";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleCredit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleDebit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "SsnArea";
+            rule = "SsnArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 123;
+        }, {
+            field = "SsnGroup";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 45;
+        }, {
+            field = "SsnSerial";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 6789;
+        }, {
+            field = "BirthDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1980;
+        }, {
+            field = "BirthDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateCalendar";
+            year = 1980;
+            month = 3;
+            day = 3;
+        }, {
+            field = "BirthDate";
+            rule = "BirthDate";
+            number = 19800303;
+            year = 20260120;
+        }, {
+            field = "Fico";
+            rule = "Fico";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 650;
+        }, {
+            field = "FirstName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "MiddleName";
+            rule = "OptionalAlpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "LastName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Address";
+            rule = "Required";
+            supplied = true;
+            validShape = false;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "State";
+            rule = "State";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 0;
+        }, {
+            field = "Zip";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 10001;
+        }, {
+            field = "City";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Country";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneOne";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 100;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 101;
+        }, {
+            field = "Eft";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "PrimaryHolder";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "StateZip";
+            rule = "StateZip";
+            inReferenceData = true;
+        }];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdateEdits.size == 44;
+    expect reply.accountUpdateEdits[0].field == "Status";
+    expect reply.accountUpdateEdits[0].rule == "YesNo";
+    expect reply.accountUpdateEdits[0].supplied == true;
+    expect reply.accountUpdateEdits[0].validShape == true;
+    expect reply.accountUpdateEdits[0].inReferenceData == false;
+    expect reply.accountUpdateEdits[0].number == 0;
+    expect reply.accountUpdateEdits[1].field == "OpenDate";
+    expect reply.accountUpdateEdits[1].rule == "DateYear";
+    expect reply.accountUpdateEdits[1].supplied == true;
+    expect reply.accountUpdateEdits[1].validShape == true;
+    expect reply.accountUpdateEdits[1].inReferenceData == false;
+    expect reply.accountUpdateEdits[1].number == 2020;
+    expect reply.accountUpdateEdits[2].field == "OpenDate";
+    expect reply.accountUpdateEdits[2].rule == "DateMonth";
+    expect reply.accountUpdateEdits[2].supplied == true;
+    expect reply.accountUpdateEdits[2].validShape == true;
+    expect reply.accountUpdateEdits[2].inReferenceData == false;
+    expect reply.accountUpdateEdits[2].number == 2;
+    expect reply.accountUpdateEdits[3].field == "OpenDate";
+    expect reply.accountUpdateEdits[3].rule == "DateDay";
+    expect reply.accountUpdateEdits[3].supplied == true;
+    expect reply.accountUpdateEdits[3].validShape == true;
+    expect reply.accountUpdateEdits[3].inReferenceData == false;
+    expect reply.accountUpdateEdits[3].number == 29;
+    expect reply.accountUpdateEdits[4].field == "OpenDate";
+    expect reply.accountUpdateEdits[4].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[4].supplied == false;
+    expect reply.accountUpdateEdits[4].validShape == false;
+    expect reply.accountUpdateEdits[4].inReferenceData == false;
+    expect reply.accountUpdateEdits[4].year == 2020;
+    expect reply.accountUpdateEdits[4].month == 2;
+    expect reply.accountUpdateEdits[4].day == 29;
+    expect reply.accountUpdateEdits[5].field == "CreditLimit";
+    expect reply.accountUpdateEdits[5].rule == "Money";
+    expect reply.accountUpdateEdits[5].supplied == true;
+    expect reply.accountUpdateEdits[5].validShape == true;
+    expect reply.accountUpdateEdits[5].inReferenceData == false;
+    expect reply.accountUpdateEdits[5].number == 0;
+    expect reply.accountUpdateEdits[6].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[6].rule == "DateYear";
+    expect reply.accountUpdateEdits[6].supplied == true;
+    expect reply.accountUpdateEdits[6].validShape == true;
+    expect reply.accountUpdateEdits[6].inReferenceData == false;
+    expect reply.accountUpdateEdits[6].number == 2028;
+    expect reply.accountUpdateEdits[7].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[7].rule == "DateMonth";
+    expect reply.accountUpdateEdits[7].supplied == true;
+    expect reply.accountUpdateEdits[7].validShape == true;
+    expect reply.accountUpdateEdits[7].inReferenceData == false;
+    expect reply.accountUpdateEdits[7].number == 2;
+    expect reply.accountUpdateEdits[8].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[8].rule == "DateDay";
+    expect reply.accountUpdateEdits[8].supplied == true;
+    expect reply.accountUpdateEdits[8].validShape == true;
+    expect reply.accountUpdateEdits[8].inReferenceData == false;
+    expect reply.accountUpdateEdits[8].number == 29;
+    expect reply.accountUpdateEdits[9].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[9].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[9].supplied == false;
+    expect reply.accountUpdateEdits[9].validShape == false;
+    expect reply.accountUpdateEdits[9].inReferenceData == false;
+    expect reply.accountUpdateEdits[9].year == 2028;
+    expect reply.accountUpdateEdits[9].month == 2;
+    expect reply.accountUpdateEdits[9].day == 29;
+    expect reply.accountUpdateEdits[10].field == "CashLimit";
+    expect reply.accountUpdateEdits[10].rule == "Money";
+    expect reply.accountUpdateEdits[10].supplied == true;
+    expect reply.accountUpdateEdits[10].validShape == true;
+    expect reply.accountUpdateEdits[10].inReferenceData == false;
+    expect reply.accountUpdateEdits[10].number == 0;
+    expect reply.accountUpdateEdits[11].field == "ReissueDate";
+    expect reply.accountUpdateEdits[11].rule == "DateYear";
+    expect reply.accountUpdateEdits[11].supplied == true;
+    expect reply.accountUpdateEdits[11].validShape == true;
+    expect reply.accountUpdateEdits[11].inReferenceData == false;
+    expect reply.accountUpdateEdits[11].number == 2022;
+    expect reply.accountUpdateEdits[12].field == "ReissueDate";
+    expect reply.accountUpdateEdits[12].rule == "DateMonth";
+    expect reply.accountUpdateEdits[12].supplied == true;
+    expect reply.accountUpdateEdits[12].validShape == true;
+    expect reply.accountUpdateEdits[12].inReferenceData == false;
+    expect reply.accountUpdateEdits[12].number == 1;
+    expect reply.accountUpdateEdits[13].field == "ReissueDate";
+    expect reply.accountUpdateEdits[13].rule == "DateDay";
+    expect reply.accountUpdateEdits[13].supplied == true;
+    expect reply.accountUpdateEdits[13].validShape == true;
+    expect reply.accountUpdateEdits[13].inReferenceData == false;
+    expect reply.accountUpdateEdits[13].number == 20;
+    expect reply.accountUpdateEdits[14].field == "ReissueDate";
+    expect reply.accountUpdateEdits[14].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[14].supplied == false;
+    expect reply.accountUpdateEdits[14].validShape == false;
+    expect reply.accountUpdateEdits[14].inReferenceData == false;
+    expect reply.accountUpdateEdits[14].year == 2022;
+    expect reply.accountUpdateEdits[14].month == 1;
+    expect reply.accountUpdateEdits[14].day == 20;
+    expect reply.accountUpdateEdits[15].field == "Balance";
+    expect reply.accountUpdateEdits[15].rule == "Money";
+    expect reply.accountUpdateEdits[15].supplied == true;
+    expect reply.accountUpdateEdits[15].validShape == true;
+    expect reply.accountUpdateEdits[15].inReferenceData == false;
+    expect reply.accountUpdateEdits[15].number == 0;
+    expect reply.accountUpdateEdits[16].field == "CycleCredit";
+    expect reply.accountUpdateEdits[16].rule == "Money";
+    expect reply.accountUpdateEdits[16].supplied == true;
+    expect reply.accountUpdateEdits[16].validShape == true;
+    expect reply.accountUpdateEdits[16].inReferenceData == false;
+    expect reply.accountUpdateEdits[16].number == 0;
+    expect reply.accountUpdateEdits[17].field == "CycleDebit";
+    expect reply.accountUpdateEdits[17].rule == "Money";
+    expect reply.accountUpdateEdits[17].supplied == true;
+    expect reply.accountUpdateEdits[17].validShape == true;
+    expect reply.accountUpdateEdits[17].inReferenceData == false;
+    expect reply.accountUpdateEdits[17].number == 0;
+    expect reply.accountUpdateEdits[18].field == "SsnArea";
+    expect reply.accountUpdateEdits[18].rule == "SsnArea";
+    expect reply.accountUpdateEdits[18].supplied == true;
+    expect reply.accountUpdateEdits[18].validShape == true;
+    expect reply.accountUpdateEdits[18].inReferenceData == false;
+    expect reply.accountUpdateEdits[18].number == 123;
+    expect reply.accountUpdateEdits[19].field == "SsnGroup";
+    expect reply.accountUpdateEdits[19].rule == "Digits";
+    expect reply.accountUpdateEdits[19].supplied == true;
+    expect reply.accountUpdateEdits[19].validShape == true;
+    expect reply.accountUpdateEdits[19].inReferenceData == false;
+    expect reply.accountUpdateEdits[19].number == 45;
+    expect reply.accountUpdateEdits[20].field == "SsnSerial";
+    expect reply.accountUpdateEdits[20].rule == "Digits";
+    expect reply.accountUpdateEdits[20].supplied == true;
+    expect reply.accountUpdateEdits[20].validShape == true;
+    expect reply.accountUpdateEdits[20].inReferenceData == false;
+    expect reply.accountUpdateEdits[20].number == 6789;
+    expect reply.accountUpdateEdits[21].field == "BirthDate";
+    expect reply.accountUpdateEdits[21].rule == "DateYear";
+    expect reply.accountUpdateEdits[21].supplied == true;
+    expect reply.accountUpdateEdits[21].validShape == true;
+    expect reply.accountUpdateEdits[21].inReferenceData == false;
+    expect reply.accountUpdateEdits[21].number == 1980;
+    expect reply.accountUpdateEdits[22].field == "BirthDate";
+    expect reply.accountUpdateEdits[22].rule == "DateMonth";
+    expect reply.accountUpdateEdits[22].supplied == true;
+    expect reply.accountUpdateEdits[22].validShape == true;
+    expect reply.accountUpdateEdits[22].inReferenceData == false;
+    expect reply.accountUpdateEdits[22].number == 3;
+    expect reply.accountUpdateEdits[23].field == "BirthDate";
+    expect reply.accountUpdateEdits[23].rule == "DateDay";
+    expect reply.accountUpdateEdits[23].supplied == true;
+    expect reply.accountUpdateEdits[23].validShape == true;
+    expect reply.accountUpdateEdits[23].inReferenceData == false;
+    expect reply.accountUpdateEdits[23].number == 3;
+    expect reply.accountUpdateEdits[24].field == "BirthDate";
+    expect reply.accountUpdateEdits[24].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[24].supplied == false;
+    expect reply.accountUpdateEdits[24].validShape == false;
+    expect reply.accountUpdateEdits[24].inReferenceData == false;
+    expect reply.accountUpdateEdits[24].year == 1980;
+    expect reply.accountUpdateEdits[24].month == 3;
+    expect reply.accountUpdateEdits[24].day == 3;
+    expect reply.accountUpdateEdits[25].field == "BirthDate";
+    expect reply.accountUpdateEdits[25].rule == "BirthDate";
+    expect reply.accountUpdateEdits[25].supplied == false;
+    expect reply.accountUpdateEdits[25].validShape == false;
+    expect reply.accountUpdateEdits[25].inReferenceData == false;
+    expect reply.accountUpdateEdits[25].number == 19800303;
+    expect reply.accountUpdateEdits[25].year == 20260120;
+    expect reply.accountUpdateEdits[26].field == "Fico";
+    expect reply.accountUpdateEdits[26].rule == "Fico";
+    expect reply.accountUpdateEdits[26].supplied == true;
+    expect reply.accountUpdateEdits[26].validShape == true;
+    expect reply.accountUpdateEdits[26].inReferenceData == false;
+    expect reply.accountUpdateEdits[26].number == 650;
+    expect reply.accountUpdateEdits[27].field == "FirstName";
+    expect reply.accountUpdateEdits[27].rule == "Alpha";
+    expect reply.accountUpdateEdits[27].supplied == true;
+    expect reply.accountUpdateEdits[27].validShape == true;
+    expect reply.accountUpdateEdits[27].inReferenceData == false;
+    expect reply.accountUpdateEdits[27].number == 0;
+    expect reply.accountUpdateEdits[28].field == "MiddleName";
+    expect reply.accountUpdateEdits[28].rule == "OptionalAlpha";
+    expect reply.accountUpdateEdits[28].supplied == true;
+    expect reply.accountUpdateEdits[28].validShape == true;
+    expect reply.accountUpdateEdits[28].inReferenceData == false;
+    expect reply.accountUpdateEdits[28].number == 0;
+    expect reply.accountUpdateEdits[29].field == "LastName";
+    expect reply.accountUpdateEdits[29].rule == "Alpha";
+    expect reply.accountUpdateEdits[29].supplied == true;
+    expect reply.accountUpdateEdits[29].validShape == true;
+    expect reply.accountUpdateEdits[29].inReferenceData == false;
+    expect reply.accountUpdateEdits[29].number == 0;
+    expect reply.accountUpdateEdits[30].field == "Address";
+    expect reply.accountUpdateEdits[30].rule == "Required";
+    expect reply.accountUpdateEdits[30].supplied == true;
+    expect reply.accountUpdateEdits[30].validShape == false;
+    expect reply.accountUpdateEdits[30].inReferenceData == false;
+    expect reply.accountUpdateEdits[30].number == 0;
+    expect reply.accountUpdateEdits[31].field == "State";
+    expect reply.accountUpdateEdits[31].rule == "State";
+    expect reply.accountUpdateEdits[31].supplied == true;
+    expect reply.accountUpdateEdits[31].validShape == true;
+    expect reply.accountUpdateEdits[31].inReferenceData == true;
+    expect reply.accountUpdateEdits[31].number == 0;
+    expect reply.accountUpdateEdits[32].field == "Zip";
+    expect reply.accountUpdateEdits[32].rule == "Digits";
+    expect reply.accountUpdateEdits[32].supplied == true;
+    expect reply.accountUpdateEdits[32].validShape == true;
+    expect reply.accountUpdateEdits[32].inReferenceData == false;
+    expect reply.accountUpdateEdits[32].number == 10001;
+    expect reply.accountUpdateEdits[33].field == "City";
+    expect reply.accountUpdateEdits[33].rule == "Alpha";
+    expect reply.accountUpdateEdits[33].supplied == true;
+    expect reply.accountUpdateEdits[33].validShape == true;
+    expect reply.accountUpdateEdits[33].inReferenceData == false;
+    expect reply.accountUpdateEdits[33].number == 0;
+    expect reply.accountUpdateEdits[34].field == "Country";
+    expect reply.accountUpdateEdits[34].rule == "Alpha";
+    expect reply.accountUpdateEdits[34].supplied == true;
+    expect reply.accountUpdateEdits[34].validShape == true;
+    expect reply.accountUpdateEdits[34].inReferenceData == false;
+    expect reply.accountUpdateEdits[34].number == 0;
+    expect reply.accountUpdateEdits[35].field == "PhoneOne";
+    expect reply.accountUpdateEdits[35].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[35].supplied == true;
+    expect reply.accountUpdateEdits[35].validShape == true;
+    expect reply.accountUpdateEdits[35].inReferenceData == true;
+    expect reply.accountUpdateEdits[35].number == 212;
+    expect reply.accountUpdateEdits[36].field == "PhoneOne";
+    expect reply.accountUpdateEdits[36].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[36].supplied == true;
+    expect reply.accountUpdateEdits[36].validShape == true;
+    expect reply.accountUpdateEdits[36].inReferenceData == false;
+    expect reply.accountUpdateEdits[36].number == 555;
+    expect reply.accountUpdateEdits[37].field == "PhoneOne";
+    expect reply.accountUpdateEdits[37].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[37].supplied == true;
+    expect reply.accountUpdateEdits[37].validShape == true;
+    expect reply.accountUpdateEdits[37].inReferenceData == false;
+    expect reply.accountUpdateEdits[37].number == 100;
+    expect reply.accountUpdateEdits[38].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[38].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[38].supplied == true;
+    expect reply.accountUpdateEdits[38].validShape == true;
+    expect reply.accountUpdateEdits[38].inReferenceData == true;
+    expect reply.accountUpdateEdits[38].number == 212;
+    expect reply.accountUpdateEdits[39].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[39].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[39].supplied == true;
+    expect reply.accountUpdateEdits[39].validShape == true;
+    expect reply.accountUpdateEdits[39].inReferenceData == false;
+    expect reply.accountUpdateEdits[39].number == 555;
+    expect reply.accountUpdateEdits[40].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[40].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[40].supplied == true;
+    expect reply.accountUpdateEdits[40].validShape == true;
+    expect reply.accountUpdateEdits[40].inReferenceData == false;
+    expect reply.accountUpdateEdits[40].number == 101;
+    expect reply.accountUpdateEdits[41].field == "Eft";
+    expect reply.accountUpdateEdits[41].rule == "Digits";
+    expect reply.accountUpdateEdits[41].supplied == true;
+    expect reply.accountUpdateEdits[41].validShape == true;
+    expect reply.accountUpdateEdits[41].inReferenceData == false;
+    expect reply.accountUpdateEdits[41].number == 1;
+    expect reply.accountUpdateEdits[42].field == "PrimaryHolder";
+    expect reply.accountUpdateEdits[42].rule == "YesNo";
+    expect reply.accountUpdateEdits[42].supplied == true;
+    expect reply.accountUpdateEdits[42].validShape == true;
+    expect reply.accountUpdateEdits[42].inReferenceData == false;
+    expect reply.accountUpdateEdits[42].number == 0;
+    expect reply.accountUpdateEdits[43].field == "StateZip";
+    expect reply.accountUpdateEdits[43].rule == "StateZip";
+    expect reply.accountUpdateEdits[43].supplied == false;
+    expect reply.accountUpdateEdits[43].validShape == false;
+    expect reply.accountUpdateEdits[43].inReferenceData == true;
+    expect reply.accountUpdatePlan.outcome == "AwaitingConfirmation";
+    expect reply.accountUpdatePlan.state == "AwaitingConfirmation";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == true;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == false;
+}
+
+test "valid_review/part-2" scenario saveCardAccountUpdate {
+    given CardAccountUpdateRow "00000000001" {
+        id = "00000000001";
+        active = "Y";
+        balance = 1200;
+        creditLimit = 100000;
+        cashLimit = 20000;
+        opened = "2020-02-29";
+        expires = "2028-02-29";
+        reissued = "2022-01-20";
+        credit = 300;
+        debit = 200;
+        zip = "10001     ";
+        accountGroup = "STANDARD  ";
+    };
+    given CardAccountUpdateRow "00000000002" {
+        id = "00000000002";
+        active = "Y";
+        balance = 10000;
+        creditLimit = 40000;
+        cashLimit = 0;
+        opened = "          ";
+        expires = "2030-01-01";
+        reissued = "          ";
+        credit = 500;
+        debit = -200;
+        zip = "          ";
+        accountGroup = "GOLD      ";
+    };
+    given CardCustomerUpdateRow "7" {
+        customer = 7;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    given CardCustomerUpdateRow "8" {
+        customer = 8;
+        first = "Jane                     ";
+        middle = "Alice                    ";
+        last = "Demo                     ";
+        address1 = "25 Main St                                        ";
+        address2 = "Unit 2                                            ";
+        address3 = "New York                                          ";
+        state = "NY";
+        country = "USA";
+        zip = "10001     ";
+        phone1 = "(212)555-0100  ";
+        phone2 = "(212)555-0101  ";
+        ssn = 123456789;
+        governmentId = "DEMO                ";
+        birthDate = "1980-03-03";
+        eftAccount = "0000000001";
+        primaryHolder = "Y";
+        fico = 650;
+    };
+    request {
+        accountUpdatePlan = {
+            outcome = "AwaitingConfirmation";
+            state = "AwaitingConfirmation";
+            field = "None";
+            issue = "None";
+            different = true;
+            stale = false;
+            useCrossReference = false;
+            projectMasters = false;
+            persist = false;
+            resultInfo = null;
+        };
+        cardAccountUpdateImages = {};
+        cardAccountUpdateRow = {
+            id = "00000000001";
+        };
+        cardCustomerUpdateRow = {
+            customer = 7;
+        };
+    };
+    expect accepted;
+    expect reply.accountUpdatePlan.outcome == "AwaitingConfirmation";
+}
+
+test "saves_both_rows" scenario planCardAccountUpdate {
+    request {
+        accountUpdateFacts = {
+            action = "Confirm";
+            accountSupplied = true;
+            accountNumeric = true;
+            accountNonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountUpdateComparisons = [{
+            previous = "00000000001";
+            proposed = "00000000001";
+            original = "00000000001";
+            current = "00000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "100000";
+            proposed = "100000";
+            original = "100000";
+            current = "100000";
+        }, {
+            previous = "20000";
+            proposed = "20000";
+            original = "20000";
+            current = "20000";
+        }, {
+            previous = "1200";
+            proposed = "1200";
+            original = "1200";
+            current = "1200";
+        }, {
+            previous = "300";
+            proposed = "400";
+            original = "300";
+            current = "300";
+        }, {
+            previous = "200";
+            proposed = "200";
+            original = "200";
+            current = "200";
+        }, {
+            previous = "2020";
+            proposed = "2020";
+            original = "2020";
+            current = "2020";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2028";
+            proposed = "2028";
+            original = "2028";
+            current = "2028";
+        }, {
+            previous = "02";
+            proposed = "02";
+            original = "02";
+            current = "02";
+        }, {
+            previous = "29";
+            proposed = "29";
+            original = "29";
+            current = "29";
+        }, {
+            previous = "2022";
+            proposed = "2022";
+            original = "2022";
+            current = "2022";
+        }, {
+            previous = "01";
+            proposed = "01";
+            original = "01";
+            current = "01";
+        }, {
+            previous = "20";
+            proposed = "20";
+            original = "20";
+            current = "20";
+        }, {
+            previous = "STANDARD";
+            proposed = "STANDARD";
+            original = "STANDARD  ";
+            current = "STANDARD  ";
+        }, {
+            previous = "000000007";
+            proposed = "000000007";
+            original = "000000007";
+            current = "000000007";
+        }, {
+            previous = "123";
+            proposed = "123";
+            original = "123";
+            current = "123";
+        }, {
+            previous = "45";
+            proposed = "45";
+            original = "45";
+            current = "45";
+        }, {
+            previous = "6789";
+            proposed = "6789";
+            original = "6789";
+            current = "6789";
+        }, {
+            previous = "1980";
+            proposed = "1980";
+            original = "1980";
+            current = "1980";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "03";
+            proposed = "03";
+            original = "03";
+            current = "03";
+        }, {
+            previous = "650";
+            proposed = "650";
+            original = "650";
+            current = "650";
+        }, {
+            previous = "JANE";
+            proposed = "ALISON";
+            original = "JANE                     ";
+            current = "JANE                     ";
+        }, {
+            previous = "ALICE";
+            proposed = "ALICE";
+            original = "ALICE                    ";
+            current = "ALICE                    ";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                     ";
+            current = "DEMO                     ";
+        }, {
+            previous = "25 MAIN ST";
+            proposed = "25 MAIN ST";
+            original = "25 MAIN ST                                        ";
+            current = "25 MAIN ST                                        ";
+        }, {
+            previous = "UNIT 2";
+            proposed = "SUITE 15";
+            original = "UNIT 2                                            ";
+            current = "UNIT 2                                            ";
+        }, {
+            previous = "NEW YORK";
+            proposed = "NEW YORK";
+            original = "NEW YORK                                          ";
+            current = "NEW YORK                                          ";
+        }, {
+            previous = "NY";
+            proposed = "NY";
+            original = "NY";
+            current = "NY";
+        }, {
+            previous = "USA";
+            proposed = "USA";
+            original = "USA";
+            current = "USA";
+        }, {
+            previous = "10001";
+            proposed = "10001";
+            original = "10001     ";
+            current = "10001     ";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0100";
+            proposed = "0100";
+            original = "0100";
+            current = "0100";
+        }, {
+            previous = "212";
+            proposed = "212";
+            original = "212";
+            current = "212";
+        }, {
+            previous = "555";
+            proposed = "555";
+            original = "555";
+            current = "555";
+        }, {
+            previous = "0101";
+            proposed = "0101";
+            original = "0101";
+            current = "0101";
+        }, {
+            previous = "DEMO";
+            proposed = "DEMO";
+            original = "DEMO                ";
+            current = "DEMO                ";
+        }, {
+            previous = "0000000001";
+            proposed = "0000000001";
+            original = "0000000001";
+            current = "0000000001";
+        }, {
+            previous = "Y";
+            proposed = "Y";
+            original = "Y";
+            current = "Y";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0100  ";
+            current = "(212)555-0100  ";
+        }, {
+            previous = "";
+            proposed = "";
+            original = "(212)555-0101  ";
+            current = "(212)555-0101  ";
+        }];
+        accountUpdateEdits = [{
+            field = "Status";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "OpenDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2020;
+        }, {
+            field = "OpenDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "OpenDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "OpenDate";
+            rule = "DateCalendar";
+            year = 2020;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CreditLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2028;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 29;
+        }, {
+            field = "ExpiryDate";
+            rule = "DateCalendar";
+            year = 2028;
+            month = 2;
+            day = 29;
+        }, {
+            field = "CashLimit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "ReissueDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 2022;
+        }, {
+            field = "ReissueDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "ReissueDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 20;
+        }, {
+            field = "ReissueDate";
+            rule = "DateCalendar";
+            year = 2022;
+            month = 1;
+            day = 20;
+        }, {
+            field = "Balance";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleCredit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "CycleDebit";
+            rule = "Money";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "SsnArea";
+            rule = "SsnArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 123;
+        }, {
+            field = "SsnGroup";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 45;
+        }, {
+            field = "SsnSerial";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 6789;
+        }, {
+            field = "BirthDate";
+            rule = "DateYear";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1980;
+        }, {
+            field = "BirthDate";
+            rule = "DateMonth";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateDay";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 3;
+        }, {
+            field = "BirthDate";
+            rule = "DateCalendar";
+            year = 1980;
+            month = 3;
+            day = 3;
+        }, {
+            field = "BirthDate";
+            rule = "BirthDate";
+            number = 19800303;
+            year = 20260120;
+        }, {
+            field = "Fico";
+            rule = "Fico";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 650;
+        }, {
+            field = "FirstName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "MiddleName";
+            rule = "OptionalAlpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "LastName";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Address";
+            rule = "Required";
+            supplied = true;
+            validShape = false;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "State";
+            rule = "State";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 0;
+        }, {
+            field = "Zip";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 10001;
+        }, {
+            field = "City";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "Country";
+            rule = "Alpha";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneOne";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneOne";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 100;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneArea";
+            supplied = true;
+            validShape = true;
+            inReferenceData = true;
+            number = 212;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhonePrefix";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 555;
+        }, {
+            field = "PhoneTwo";
+            rule = "PhoneLine";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 101;
+        }, {
+            field = "Eft";
+            rule = "Digits";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 1;
+        }, {
+            field = "PrimaryHolder";
+            rule = "YesNo";
+            supplied = true;
+            validShape = true;
+            inReferenceData = false;
+            number = 0;
+        }, {
+            field = "StateZip";
+            rule = "StateZip";
+            inReferenceData = true;
+        }];
+        accountUpdatePlan = {};
+    };
+    expect accepted;
+    expect reply.accountUpdateEdits.size == 44;
+    expect reply.accountUpdateEdits[0].field == "Status";
+    expect reply.accountUpdateEdits[0].rule == "YesNo";
+    expect reply.accountUpdateEdits[0].supplied == true;
+    expect reply.accountUpdateEdits[0].validShape == true;
+    expect reply.accountUpdateEdits[0].inReferenceData == false;
+    expect reply.accountUpdateEdits[0].number == 0;
+    expect reply.accountUpdateEdits[1].field == "OpenDate";
+    expect reply.accountUpdateEdits[1].rule == "DateYear";
+    expect reply.accountUpdateEdits[1].supplied == true;
+    expect reply.accountUpdateEdits[1].validShape == true;
+    expect reply.accountUpdateEdits[1].inReferenceData == false;
+    expect reply.accountUpdateEdits[1].number == 2020;
+    expect reply.accountUpdateEdits[2].field == "OpenDate";
+    expect reply.accountUpdateEdits[2].rule == "DateMonth";
+    expect reply.accountUpdateEdits[2].supplied == true;
+    expect reply.accountUpdateEdits[2].validShape == true;
+    expect reply.accountUpdateEdits[2].inReferenceData == false;
+    expect reply.accountUpdateEdits[2].number == 2;
+    expect reply.accountUpdateEdits[3].field == "OpenDate";
+    expect reply.accountUpdateEdits[3].rule == "DateDay";
+    expect reply.accountUpdateEdits[3].supplied == true;
+    expect reply.accountUpdateEdits[3].validShape == true;
+    expect reply.accountUpdateEdits[3].inReferenceData == false;
+    expect reply.accountUpdateEdits[3].number == 29;
+    expect reply.accountUpdateEdits[4].field == "OpenDate";
+    expect reply.accountUpdateEdits[4].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[4].supplied == false;
+    expect reply.accountUpdateEdits[4].validShape == false;
+    expect reply.accountUpdateEdits[4].inReferenceData == false;
+    expect reply.accountUpdateEdits[4].year == 2020;
+    expect reply.accountUpdateEdits[4].month == 2;
+    expect reply.accountUpdateEdits[4].day == 29;
+    expect reply.accountUpdateEdits[5].field == "CreditLimit";
+    expect reply.accountUpdateEdits[5].rule == "Money";
+    expect reply.accountUpdateEdits[5].supplied == true;
+    expect reply.accountUpdateEdits[5].validShape == true;
+    expect reply.accountUpdateEdits[5].inReferenceData == false;
+    expect reply.accountUpdateEdits[5].number == 0;
+    expect reply.accountUpdateEdits[6].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[6].rule == "DateYear";
+    expect reply.accountUpdateEdits[6].supplied == true;
+    expect reply.accountUpdateEdits[6].validShape == true;
+    expect reply.accountUpdateEdits[6].inReferenceData == false;
+    expect reply.accountUpdateEdits[6].number == 2028;
+    expect reply.accountUpdateEdits[7].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[7].rule == "DateMonth";
+    expect reply.accountUpdateEdits[7].supplied == true;
+    expect reply.accountUpdateEdits[7].validShape == true;
+    expect reply.accountUpdateEdits[7].inReferenceData == false;
+    expect reply.accountUpdateEdits[7].number == 2;
+    expect reply.accountUpdateEdits[8].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[8].rule == "DateDay";
+    expect reply.accountUpdateEdits[8].supplied == true;
+    expect reply.accountUpdateEdits[8].validShape == true;
+    expect reply.accountUpdateEdits[8].inReferenceData == false;
+    expect reply.accountUpdateEdits[8].number == 29;
+    expect reply.accountUpdateEdits[9].field == "ExpiryDate";
+    expect reply.accountUpdateEdits[9].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[9].supplied == false;
+    expect reply.accountUpdateEdits[9].validShape == false;
+    expect reply.accountUpdateEdits[9].inReferenceData == false;
+    expect reply.accountUpdateEdits[9].year == 2028;
+    expect reply.accountUpdateEdits[9].month == 2;
+    expect reply.accountUpdateEdits[9].day == 29;
+    expect reply.accountUpdateEdits[10].field == "CashLimit";
+    expect reply.accountUpdateEdits[10].rule == "Money";
+    expect reply.accountUpdateEdits[10].supplied == true;
+    expect reply.accountUpdateEdits[10].validShape == true;
+    expect reply.accountUpdateEdits[10].inReferenceData == false;
+    expect reply.accountUpdateEdits[10].number == 0;
+    expect reply.accountUpdateEdits[11].field == "ReissueDate";
+    expect reply.accountUpdateEdits[11].rule == "DateYear";
+    expect reply.accountUpdateEdits[11].supplied == true;
+    expect reply.accountUpdateEdits[11].validShape == true;
+    expect reply.accountUpdateEdits[11].inReferenceData == false;
+    expect reply.accountUpdateEdits[11].number == 2022;
+    expect reply.accountUpdateEdits[12].field == "ReissueDate";
+    expect reply.accountUpdateEdits[12].rule == "DateMonth";
+    expect reply.accountUpdateEdits[12].supplied == true;
+    expect reply.accountUpdateEdits[12].validShape == true;
+    expect reply.accountUpdateEdits[12].inReferenceData == false;
+    expect reply.accountUpdateEdits[12].number == 1;
+    expect reply.accountUpdateEdits[13].field == "ReissueDate";
+    expect reply.accountUpdateEdits[13].rule == "DateDay";
+    expect reply.accountUpdateEdits[13].supplied == true;
+    expect reply.accountUpdateEdits[13].validShape == true;
+    expect reply.accountUpdateEdits[13].inReferenceData == false;
+    expect reply.accountUpdateEdits[13].number == 20;
+    expect reply.accountUpdateEdits[14].field == "ReissueDate";
+    expect reply.accountUpdateEdits[14].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[14].supplied == false;
+    expect reply.accountUpdateEdits[14].validShape == false;
+    expect reply.accountUpdateEdits[14].inReferenceData == false;
+    expect reply.accountUpdateEdits[14].year == 2022;
+    expect reply.accountUpdateEdits[14].month == 1;
+    expect reply.accountUpdateEdits[14].day == 20;
+    expect reply.accountUpdateEdits[15].field == "Balance";
+    expect reply.accountUpdateEdits[15].rule == "Money";
+    expect reply.accountUpdateEdits[15].supplied == true;
+    expect reply.accountUpdateEdits[15].validShape == true;
+    expect reply.accountUpdateEdits[15].inReferenceData == false;
+    expect reply.accountUpdateEdits[15].number == 0;
+    expect reply.accountUpdateEdits[16].field == "CycleCredit";
+    expect reply.accountUpdateEdits[16].rule == "Money";
+    expect reply.accountUpdateEdits[16].supplied == true;
+    expect reply.accountUpdateEdits[16].validShape == true;
+    expect reply.accountUpdateEdits[16].inReferenceData == false;
+    expect reply.accountUpdateEdits[16].number == 0;
+    expect reply.accountUpdateEdits[17].field == "CycleDebit";
+    expect reply.accountUpdateEdits[17].rule == "Money";
+    expect reply.accountUpdateEdits[17].supplied == true;
+    expect reply.accountUpdateEdits[17].validShape == true;
+    expect reply.accountUpdateEdits[17].inReferenceData == false;
+    expect reply.accountUpdateEdits[17].number == 0;
+    expect reply.accountUpdateEdits[18].field == "SsnArea";
+    expect reply.accountUpdateEdits[18].rule == "SsnArea";
+    expect reply.accountUpdateEdits[18].supplied == true;
+    expect reply.accountUpdateEdits[18].validShape == true;
+    expect reply.accountUpdateEdits[18].inReferenceData == false;
+    expect reply.accountUpdateEdits[18].number == 123;
+    expect reply.accountUpdateEdits[19].field == "SsnGroup";
+    expect reply.accountUpdateEdits[19].rule == "Digits";
+    expect reply.accountUpdateEdits[19].supplied == true;
+    expect reply.accountUpdateEdits[19].validShape == true;
+    expect reply.accountUpdateEdits[19].inReferenceData == false;
+    expect reply.accountUpdateEdits[19].number == 45;
+    expect reply.accountUpdateEdits[20].field == "SsnSerial";
+    expect reply.accountUpdateEdits[20].rule == "Digits";
+    expect reply.accountUpdateEdits[20].supplied == true;
+    expect reply.accountUpdateEdits[20].validShape == true;
+    expect reply.accountUpdateEdits[20].inReferenceData == false;
+    expect reply.accountUpdateEdits[20].number == 6789;
+    expect reply.accountUpdateEdits[21].field == "BirthDate";
+    expect reply.accountUpdateEdits[21].rule == "DateYear";
+    expect reply.accountUpdateEdits[21].supplied == true;
+    expect reply.accountUpdateEdits[21].validShape == true;
+    expect reply.accountUpdateEdits[21].inReferenceData == false;
+    expect reply.accountUpdateEdits[21].number == 1980;
+    expect reply.accountUpdateEdits[22].field == "BirthDate";
+    expect reply.accountUpdateEdits[22].rule == "DateMonth";
+    expect reply.accountUpdateEdits[22].supplied == true;
+    expect reply.accountUpdateEdits[22].validShape == true;
+    expect reply.accountUpdateEdits[22].inReferenceData == false;
+    expect reply.accountUpdateEdits[22].number == 3;
+    expect reply.accountUpdateEdits[23].field == "BirthDate";
+    expect reply.accountUpdateEdits[23].rule == "DateDay";
+    expect reply.accountUpdateEdits[23].supplied == true;
+    expect reply.accountUpdateEdits[23].validShape == true;
+    expect reply.accountUpdateEdits[23].inReferenceData == false;
+    expect reply.accountUpdateEdits[23].number == 3;
+    expect reply.accountUpdateEdits[24].field == "BirthDate";
+    expect reply.accountUpdateEdits[24].rule == "DateCalendar";
+    expect reply.accountUpdateEdits[24].supplied == false;
+    expect reply.accountUpdateEdits[24].validShape == false;
+    expect reply.accountUpdateEdits[24].inReferenceData == false;
+    expect reply.accountUpdateEdits[24].year == 1980;
+    expect reply.accountUpdateEdits[24].month == 3;
+    expect reply.accountUpdateEdits[24].day == 3;
+    expect reply.accountUpdateEdits[25].field == "BirthDate";
+    expect reply.accountUpdateEdits[25].rule == "BirthDate";
+    expect reply.accountUpdateEdits[25].supplied == false;
+    expect reply.accountUpdateEdits[25].validShape == false;
+    expect reply.accountUpdateEdits[25].inReferenceData == false;
+    expect reply.accountUpdateEdits[25].number == 19800303;
+    expect reply.accountUpdateEdits[25].year == 20260120;
+    expect reply.accountUpdateEdits[26].field == "Fico";
+    expect reply.accountUpdateEdits[26].rule == "Fico";
+    expect reply.accountUpdateEdits[26].supplied == true;
+    expect reply.accountUpdateEdits[26].validShape == true;
+    expect reply.accountUpdateEdits[26].inReferenceData == false;
+    expect reply.accountUpdateEdits[26].number == 650;
+    expect reply.accountUpdateEdits[27].field == "FirstName";
+    expect reply.accountUpdateEdits[27].rule == "Alpha";
+    expect reply.accountUpdateEdits[27].supplied == true;
+    expect reply.accountUpdateEdits[27].validShape == true;
+    expect reply.accountUpdateEdits[27].inReferenceData == false;
+    expect reply.accountUpdateEdits[27].number == 0;
+    expect reply.accountUpdateEdits[28].field == "MiddleName";
+    expect reply.accountUpdateEdits[28].rule == "OptionalAlpha";
+    expect reply.accountUpdateEdits[28].supplied == true;
+    expect reply.accountUpdateEdits[28].validShape == true;
+    expect reply.accountUpdateEdits[28].inReferenceData == false;
+    expect reply.accountUpdateEdits[28].number == 0;
+    expect reply.accountUpdateEdits[29].field == "LastName";
+    expect reply.accountUpdateEdits[29].rule == "Alpha";
+    expect reply.accountUpdateEdits[29].supplied == true;
+    expect reply.accountUpdateEdits[29].validShape == true;
+    expect reply.accountUpdateEdits[29].inReferenceData == false;
+    expect reply.accountUpdateEdits[29].number == 0;
+    expect reply.accountUpdateEdits[30].field == "Address";
+    expect reply.accountUpdateEdits[30].rule == "Required";
+    expect reply.accountUpdateEdits[30].supplied == true;
+    expect reply.accountUpdateEdits[30].validShape == false;
+    expect reply.accountUpdateEdits[30].inReferenceData == false;
+    expect reply.accountUpdateEdits[30].number == 0;
+    expect reply.accountUpdateEdits[31].field == "State";
+    expect reply.accountUpdateEdits[31].rule == "State";
+    expect reply.accountUpdateEdits[31].supplied == true;
+    expect reply.accountUpdateEdits[31].validShape == true;
+    expect reply.accountUpdateEdits[31].inReferenceData == true;
+    expect reply.accountUpdateEdits[31].number == 0;
+    expect reply.accountUpdateEdits[32].field == "Zip";
+    expect reply.accountUpdateEdits[32].rule == "Digits";
+    expect reply.accountUpdateEdits[32].supplied == true;
+    expect reply.accountUpdateEdits[32].validShape == true;
+    expect reply.accountUpdateEdits[32].inReferenceData == false;
+    expect reply.accountUpdateEdits[32].number == 10001;
+    expect reply.accountUpdateEdits[33].field == "City";
+    expect reply.accountUpdateEdits[33].rule == "Alpha";
+    expect reply.accountUpdateEdits[33].supplied == true;
+    expect reply.accountUpdateEdits[33].validShape == true;
+    expect reply.accountUpdateEdits[33].inReferenceData == false;
+    expect reply.accountUpdateEdits[33].number == 0;
+    expect reply.accountUpdateEdits[34].field == "Country";
+    expect reply.accountUpdateEdits[34].rule == "Alpha";
+    expect reply.accountUpdateEdits[34].supplied == true;
+    expect reply.accountUpdateEdits[34].validShape == true;
+    expect reply.accountUpdateEdits[34].inReferenceData == false;
+    expect reply.accountUpdateEdits[34].number == 0;
+    expect reply.accountUpdateEdits[35].field == "PhoneOne";
+    expect reply.accountUpdateEdits[35].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[35].supplied == true;
+    expect reply.accountUpdateEdits[35].validShape == true;
+    expect reply.accountUpdateEdits[35].inReferenceData == true;
+    expect reply.accountUpdateEdits[35].number == 212;
+    expect reply.accountUpdateEdits[36].field == "PhoneOne";
+    expect reply.accountUpdateEdits[36].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[36].supplied == true;
+    expect reply.accountUpdateEdits[36].validShape == true;
+    expect reply.accountUpdateEdits[36].inReferenceData == false;
+    expect reply.accountUpdateEdits[36].number == 555;
+    expect reply.accountUpdateEdits[37].field == "PhoneOne";
+    expect reply.accountUpdateEdits[37].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[37].supplied == true;
+    expect reply.accountUpdateEdits[37].validShape == true;
+    expect reply.accountUpdateEdits[37].inReferenceData == false;
+    expect reply.accountUpdateEdits[37].number == 100;
+    expect reply.accountUpdateEdits[38].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[38].rule == "PhoneArea";
+    expect reply.accountUpdateEdits[38].supplied == true;
+    expect reply.accountUpdateEdits[38].validShape == true;
+    expect reply.accountUpdateEdits[38].inReferenceData == true;
+    expect reply.accountUpdateEdits[38].number == 212;
+    expect reply.accountUpdateEdits[39].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[39].rule == "PhonePrefix";
+    expect reply.accountUpdateEdits[39].supplied == true;
+    expect reply.accountUpdateEdits[39].validShape == true;
+    expect reply.accountUpdateEdits[39].inReferenceData == false;
+    expect reply.accountUpdateEdits[39].number == 555;
+    expect reply.accountUpdateEdits[40].field == "PhoneTwo";
+    expect reply.accountUpdateEdits[40].rule == "PhoneLine";
+    expect reply.accountUpdateEdits[40].supplied == true;
+    expect reply.accountUpdateEdits[40].validShape == true;
+    expect reply.accountUpdateEdits[40].inReferenceData == false;
+    expect reply.accountUpdateEdits[40].number == 101;
+    expect reply.accountUpdateEdits[41].field == "Eft";
+    expect reply.accountUpdateEdits[41].rule == "Digits";
+    expect reply.accountUpdateEdits[41].supplied == true;
+    expect reply.accountUpdateEdits[41].validShape == true;
+    expect reply.accountUpdateEdits[41].inReferenceData == false;
+    expect reply.accountUpdateEdits[41].number == 1;
+    expect reply.accountUpdateEdits[42].field == "PrimaryHolder";
+    expect reply.accountUpdateEdits[42].rule == "YesNo";
+    expect reply.accountUpdateEdits[42].supplied == true;
+    expect reply.accountUpdateEdits[42].validShape == true;
+    expect reply.accountUpdateEdits[42].inReferenceData == false;
+    expect reply.accountUpdateEdits[42].number == 0;
+    expect reply.accountUpdateEdits[43].field == "StateZip";
+    expect reply.accountUpdateEdits[43].rule == "StateZip";
+    expect reply.accountUpdateEdits[43].supplied == false;
+    expect reply.accountUpdateEdits[43].validShape == false;
+    expect reply.accountUpdateEdits[43].inReferenceData == true;
+    expect reply.accountUpdatePlan.outcome == "ReadyToSave";
+    expect reply.accountUpdatePlan.state == "AwaitingConfirmation";
+    expect reply.accountUpdatePlan.field == "None";
+    expect reply.accountUpdatePlan.issue == "None";
+    expect reply.accountUpdatePlan.different == true;
+    expect reply.accountUpdatePlan.stale == false;
+    expect reply.accountUpdatePlan.useCrossReference == false;
+    expect reply.accountUpdatePlan.projectMasters == false;
+    expect reply.accountUpdatePlan.persist == true;
+}

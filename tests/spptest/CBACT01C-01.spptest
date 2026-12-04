@@ -1,0 +1,2380 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "retained_buffer_in_key_order" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 10000;
+            cycleDebit = -1;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 10000;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 10000;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 10000;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 10000;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 10000;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 10000;
+            cycleDebit = 7;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 10000;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 10000;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 10000;
+            cycleDebit = -1;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 10000;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 10000;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "arbitrary_date_separators" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 10000;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 10000;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 10000;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "signed_field_boundaries" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -999999999999;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -999999999999;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -999999999999;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 999999999999;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 999999999999;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 999999999999;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_000" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -500709221876;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -500709221876;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -500709221876;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 989911637771;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 989911637771;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 989911637771;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 827755681684;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 827755681684;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 827755681684;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -127978901735;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -127978901735;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -127978901735;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 421306843521;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 421306843521;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 421306843521;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -857606558841;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -857606558841;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -857606558841;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 984951125802;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 984951125802;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 984951125802;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_001" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 739770548392;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 739770548392;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 739770548392;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 604281283909;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 604281283909;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 604281283909;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_002" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 277841445131;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 277841445131;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 277841445131;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 215450027843;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 215450027843;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 215450027843;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -691315382179;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -691315382179;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -691315382179;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 453079931891;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 453079931891;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 453079931891;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_003" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 976435118022;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 976435118022;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 976435118022;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 454143240386;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 454143240386;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 454143240386;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 381071410545;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 381071410545;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 381071410545;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -953410248886;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -953410248886;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -953410248886;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 425096982299;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 425096982299;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 425096982299;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_004" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -210516894054;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -210516894054;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -210516894054;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -578917515482;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -578917515482;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -578917515482;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -79492813082;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -79492813082;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -79492813082;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 243205077512;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 243205077512;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 243205077512;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -340303777542;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -340303777542;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -340303777542;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -344700838228;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -344700838228;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -344700838228;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_005" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 110073839877;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 110073839877;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 110073839877;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -537876788505;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -537876788505;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -537876788505;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -336045355616;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -336045355616;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -336045355616;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 868662255912;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 868662255912;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 868662255912;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_006" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -574958079388;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -574958079388;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -574958079388;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 843301172105;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 843301172105;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 843301172105;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -823137219832;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -823137219832;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -823137219832;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 231919476972;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 231919476972;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 231919476972;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -623770971215;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -623770971215;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -623770971215;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 77862710085;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 77862710085;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 77862710085;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_007" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -701358531373;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -701358531373;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -701358531373;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -339482016254;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -339482016254;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -339482016254;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 193993093218;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 193993093218;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 193993093218;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -372567459859;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -372567459859;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -372567459859;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -450984524500;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -450984524500;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -450984524500;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_008" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -240943700770;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -240943700770;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -240943700770;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -791811028220;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -791811028220;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -791811028220;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 983297921923;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 983297921923;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 983297921923;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -554614377610;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -554614377610;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -554614377610;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 318075741181;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 318075741181;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 318075741181;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -924767953304;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -924767953304;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -924767953304;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -807600318291;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -807600318291;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -807600318291;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_009" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 999071897961;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 999071897961;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 999071897961;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -579303792424;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -579303792424;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -579303792424;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 186883232717;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 186883232717;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 186883232717;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -376626454133;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -376626454133;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -376626454133;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -765693957379;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -765693957379;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -765693957379;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -614904452528;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -614904452528;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -614904452528;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_010" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -156250044027;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -156250044027;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -156250044027;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -531825184704;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -531825184704;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -531825184704;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_011" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -765897679250;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -765897679250;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -765897679250;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -314679372678;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -314679372678;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -314679372678;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -431562325677;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -431562325677;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -431562325677;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_012" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 456327396111;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 456327396111;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 456327396111;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 111097031388;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 111097031388;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 111097031388;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -894334860996;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -894334860996;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -894334860996;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_013" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -417872398422;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -417872398422;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -417872398422;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 233435763274;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 233435763274;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 233435763274;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 373129819864;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 373129819864;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 373129819864;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_014" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 455138419056;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 455138419056;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 455138419056;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 41444734098;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 41444734098;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 41444734098;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -137325534092;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -137325534092;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -137325534092;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -144017326683;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -144017326683;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -144017326683;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 238598662699;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 238598662699;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 238598662699;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_015" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -886081358040;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -886081358040;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -886081358040;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_016" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -25298898577;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -25298898577;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -25298898577;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 36434677879;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 36434677879;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 36434677879;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_017" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -924032104255;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -924032104255;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -924032104255;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 311466376638;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 311466376638;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 311466376638;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -202903316507;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -202903316507;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -202903316507;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_018" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 516292700851;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 516292700851;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 516292700851;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 900729164328;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 900729164328;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 900729164328;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_019" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 664881990671;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 664881990671;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 664881990671;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -763423042109;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -763423042109;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -763423042109;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -768862219081;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -768862219081;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -768862219081;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -464392520603;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -464392520603;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -464392520603;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 733918705202;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 733918705202;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 733918705202;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -788938911821;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -788938911821;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -788938911821;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_020" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 18308611663;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 18308611663;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 18308611663;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -25164675727;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -25164675727;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -25164675727;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 127679596630;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 127679596630;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 127679596630;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -415391530324;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -415391530324;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -415391530324;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_021" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 362967713828;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 362967713828;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 362967713828;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_022" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -739429373506;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -739429373506;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -739429373506;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 562105307667;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 562105307667;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 562105307667;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 157150350182;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 157150350182;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 157150350182;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 944544420855;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 944544420855;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 944544420855;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_023" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -800976439595;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -800976439595;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -800976439595;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 719540509059;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 719540509059;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 719540509059;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_024" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 391162817660;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 391162817660;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 391162817660;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -436230622953;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -436230622953;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -436230622953;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_025" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -491044135624;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -491044135624;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -491044135624;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -173027139061;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -173027139061;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -173027139061;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_026" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 32674593562;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 32674593562;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 32674593562;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_027" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 805820580750;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 805820580750;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 805820580750;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 108110051650;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 108110051650;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 108110051650;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 715335221050;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == 715335221050;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 715335221050;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -660120654378;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -660120654378;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -660120654378;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -529302881604;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -529302881604;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -529302881604;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_028" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -43377532741;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -43377532741;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -43377532741;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -383332340259;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -383332340259;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -383332340259;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 145330899589;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 145330899589;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 145330899589;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -929224588862;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -929224588862;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -929224588862;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -699997871077;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -699997871077;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -699997871077;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -568640908009;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -568640908009;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -568640908009;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_029" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = 655026712134;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 655026712134;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 655026712134;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -360540035447;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -360540035447;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -360540035447;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -319402934698;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -319402934698;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -319402934698;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 327541787568;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 327541787568;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 327541787568;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -887401021668;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -887401021668;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -887401021668;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 755506773480;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 755506773480;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 755506773480;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_030" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -421352062850;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -421352062850;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -421352062850;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 659028141294;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 659028141294;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 659028141294;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -393643662295;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -393643662295;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -393643662295;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 460752162333;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 460752162333;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 460752162333;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 121254730153;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 121254730153;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 121254730153;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}
+
+test "generated_031" scenario extractAccount {
+    request {
+        accountExtractFacts = {
+            balance = -446810296067;
+            cycleDebit = -200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -446810296067;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -446810296067;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = 417178840780;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == 417178840780;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == 417178840780;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -533628671912;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 0;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.retainedDebit == 252500;
+    expect reply.accountExtractPlan.firstBalance == -533628671912;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -533628671912;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -962363864631;
+            cycleDebit = 200;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -962363864631;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -962363864631;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+    request {
+        accountExtractFacts = {
+            balance = -948986658010;
+            cycleDebit = 0;
+        };
+        accountExtractPlan = {
+            retainedDebit = 252500;
+        };
+    };
+    expect accepted;
+    expect reply.accountExtractPlan.firstBalance == -948986658010;
+    expect reply.accountExtractPlan.firstDebit == 100500;
+    expect reply.accountExtractPlan.secondBalance == -948986658010;
+    expect reply.accountExtractPlan.secondDebit == 152500;
+    expect reply.accountExtractPlan.thirdBalance == -102500;
+    expect reply.accountExtractPlan.thirdDebit == -250000;
+    expect reply.accountExtractPlan.emptyAmount == 0;
+}

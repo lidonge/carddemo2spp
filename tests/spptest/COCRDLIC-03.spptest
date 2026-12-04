@@ -1,0 +1,2658 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_041" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Invalid";
+            cardFilter = "Absent";
+            account = "Z          ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000036";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000001";
+            lastAccount = "00000000002";
+            page = 1;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "InvalidAccount";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "";
+    expect reply.cardListResponse.browse == false;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+}
+
+test "generated_042" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000032";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000018";
+            lastAccount = "00000000002";
+            page = 3;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000032";
+    expect reply.cardListCursor.page == 2;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000032";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == true;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000032";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000032";
+            lastAccount = "00000000002";
+            page = 2;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000032";
+            browse = true;
+            descending = true;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000028";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000026";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000025";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000023";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000018";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000017";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000014";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000012";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000008";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000007";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000004";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000003";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000002";
+            account = "00000000001";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000014";
+    expect reply.cardListRows.size == 13;
+    expect reply.cardListRows[0].card == "0000000000000028";
+    expect reply.cardListRows[0].account == "00000000002";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 7;
+    expect reply.cardListRows[1].card == "0000000000000026";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 6;
+    expect reply.cardListRows[2].card == "0000000000000025";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "Y";
+    expect reply.cardListRows[2].position == 5;
+    expect reply.cardListRows[3].card == "0000000000000023";
+    expect reply.cardListRows[3].account == "00000000003";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000018";
+    expect reply.cardListRows[4].account == "00000000002";
+    expect reply.cardListRows[4].status == "Y";
+    expect reply.cardListRows[4].position == 3;
+    expect reply.cardListRows[5].card == "0000000000000017";
+    expect reply.cardListRows[5].account == "00000000001";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 2;
+    expect reply.cardListRows[6].card == "0000000000000014";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == "N";
+    expect reply.cardListRows[6].position == 1;
+    expect reply.cardListRows[7].card == "0000000000000012";
+    expect reply.cardListRows[7].account == "00000000002";
+    expect reply.cardListRows[7].status == "Y";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000008";
+    expect reply.cardListRows[8].account == "00000000001";
+    expect reply.cardListRows[8].status == "N";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListRows[9].card == "0000000000000007";
+    expect reply.cardListRows[9].account == "00000000002";
+    expect reply.cardListRows[9].status == "N";
+    expect reply.cardListRows[9].position == 0;
+    expect reply.cardListRows[10].card == "0000000000000004";
+    expect reply.cardListRows[10].account == "00000000001";
+    expect reply.cardListRows[10].status == "Y";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000003";
+    expect reply.cardListRows[11].account == "00000000001";
+    expect reply.cardListRows[11].status == "Y";
+    expect reply.cardListRows[11].position == 0;
+    expect reply.cardListRows[12].card == "0000000000000002";
+    expect reply.cardListRows[12].account == "00000000001";
+    expect reply.cardListRows[12].status == "N";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_043" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000012";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000027";
+            lastAccount = "00000000001";
+            page = 9;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 0;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000002";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000027";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000012";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000027";
+            lastAccount = "00000000001";
+            page = 0;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000002";
+            card = "0000000000000000";
+            anchor = "0000000000000027";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000027";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000032";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000033";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000035";
+            account = "00000000001";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000033";
+    expect reply.cardListCursor.firstAccount == "00000000002";
+    expect reply.cardListCursor.lastCard == "0000000000000035";
+    expect reply.cardListCursor.page == 1;
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 4;
+    expect reply.cardListRows[0].card == "0000000000000027";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000032";
+    expect reply.cardListRows[1].account == "00000000001";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000033";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "Y";
+    expect reply.cardListRows[2].position == 1;
+    expect reply.cardListRows[3].card == "0000000000000035";
+    expect reply.cardListRows[3].account == "00000000001";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 1;
+}
+
+test "generated_044" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000021";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000003";
+            lastAccount = "00000000002";
+            page = 1;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000021";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000021";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000003";
+            lastAccount = "00000000002";
+            page = 1;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000021";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000021";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000023";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000025";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000026";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000027";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000032";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000036";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000037";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListCursor.hasNext == true;
+    expect reply.cardListRows.size == 8;
+    expect reply.cardListRows[0].card == "0000000000000021";
+    expect reply.cardListRows[0].account == "00000000002";
+    expect reply.cardListRows[0].status == "Y";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000023";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "Y";
+    expect reply.cardListRows[1].position == 2;
+    expect reply.cardListRows[2].card == "0000000000000025";
+    expect reply.cardListRows[2].account == "00000000003";
+    expect reply.cardListRows[2].status == "Y";
+    expect reply.cardListRows[2].position == 3;
+    expect reply.cardListRows[3].card == "0000000000000026";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000027";
+    expect reply.cardListRows[4].account == "00000000001";
+    expect reply.cardListRows[4].status == " ";
+    expect reply.cardListRows[4].position == 5;
+    expect reply.cardListRows[5].card == "0000000000000032";
+    expect reply.cardListRows[5].account == "00000000003";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 6;
+    expect reply.cardListRows[6].card == "0000000000000036";
+    expect reply.cardListRows[6].account == "00000000001";
+    expect reply.cardListRows[6].status == " ";
+    expect reply.cardListRows[6].position == 7;
+    expect reply.cardListRows[7].card == "0000000000000037";
+    expect reply.cardListRows[7].account == "00000000003";
+    expect reply.cardListRows[7].status == " ";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_045" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000024";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000022";
+            lastAccount = "00000000001";
+            page = 5;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000024";
+    expect reply.cardListCursor.lastAccount == "00000000002";
+    expect reply.cardListCursor.page == 4;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000024";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == true;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000024";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000024";
+            lastAccount = "00000000002";
+            page = 4;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000024";
+            browse = true;
+            descending = true;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000022";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000020";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000018";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000017";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000014";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000013";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000012";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000011";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000010";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000007";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000006";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000005";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000002";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000001";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000012";
+    expect reply.cardListCursor.hasNext == true;
+    expect reply.cardListRows.size == 14;
+    expect reply.cardListRows[0].card == "0000000000000022";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 7;
+    expect reply.cardListRows[1].card == "0000000000000020";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == " ";
+    expect reply.cardListRows[1].position == 6;
+    expect reply.cardListRows[2].card == "0000000000000018";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "N";
+    expect reply.cardListRows[2].position == 5;
+    expect reply.cardListRows[3].card == "0000000000000017";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000014";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "Y";
+    expect reply.cardListRows[4].position == 3;
+    expect reply.cardListRows[5].card == "0000000000000013";
+    expect reply.cardListRows[5].account == "00000000003";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 2;
+    expect reply.cardListRows[6].card == "0000000000000012";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == " ";
+    expect reply.cardListRows[6].position == 1;
+    expect reply.cardListRows[7].card == "0000000000000011";
+    expect reply.cardListRows[7].account == "00000000003";
+    expect reply.cardListRows[7].status == "Y";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000010";
+    expect reply.cardListRows[8].account == "00000000002";
+    expect reply.cardListRows[8].status == "Y";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListRows[9].card == "0000000000000007";
+    expect reply.cardListRows[9].account == "00000000001";
+    expect reply.cardListRows[9].status == "Y";
+    expect reply.cardListRows[9].position == 0;
+    expect reply.cardListRows[10].card == "0000000000000006";
+    expect reply.cardListRows[10].account == "00000000001";
+    expect reply.cardListRows[10].status == " ";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000005";
+    expect reply.cardListRows[11].account == "00000000003";
+    expect reply.cardListRows[11].status == "N";
+    expect reply.cardListRows[11].position == 0;
+    expect reply.cardListRows[12].card == "0000000000000002";
+    expect reply.cardListRows[12].account == "00000000002";
+    expect reply.cardListRows[12].status == "Y";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListRows[13].card == "0000000000000001";
+    expect reply.cardListRows[13].account == "00000000003";
+    expect reply.cardListRows[13].status == " ";
+    expect reply.cardListRows[13].position == 0;
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_046" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000037";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000019";
+            lastAccount = "00000000003";
+            page = 4;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 5;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000001";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000019";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000037";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000019";
+            lastAccount = "00000000003";
+            page = 5;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000001";
+            card = "0000000000000000";
+            anchor = "0000000000000019";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000019";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000020";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000022";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000023";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000024";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000027";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000028";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000037";
+            account = "00000000002";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000022";
+    expect reply.cardListCursor.firstAccount == "00000000001";
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000002";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 8;
+    expect reply.cardListRows[0].card == "0000000000000019";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == "Y";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000020";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000022";
+    expect reply.cardListRows[2].account == "00000000001";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 1;
+    expect reply.cardListRows[3].card == "0000000000000023";
+    expect reply.cardListRows[3].account == "00000000003";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListRows[4].card == "0000000000000024";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == " ";
+    expect reply.cardListRows[4].position == 0;
+    expect reply.cardListRows[5].card == "0000000000000027";
+    expect reply.cardListRows[5].account == "00000000003";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 0;
+    expect reply.cardListRows[6].card == "0000000000000028";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == " ";
+    expect reply.cardListRows[6].position == 0;
+    expect reply.cardListRows[7].card == "0000000000000037";
+    expect reply.cardListRows[7].account == "00000000002";
+    expect reply.cardListRows[7].status == " ";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 1;
+}
+
+test "generated_047" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000009";
+            lastAccount = "00000000001";
+            page = 9;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000001";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000009";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000009";
+            lastAccount = "00000000001";
+            page = 9;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000001";
+            card = "0000000000000000";
+            anchor = "0000000000000009";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000009";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000010";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000011";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000012";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000031";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000037";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 6;
+    expect reply.cardListRows[0].card == "0000000000000009";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000010";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000011";
+    expect reply.cardListRows[2].account == "00000000001";
+    expect reply.cardListRows[2].status == "Y";
+    expect reply.cardListRows[2].position == 2;
+    expect reply.cardListRows[3].card == "0000000000000012";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListRows[4].card == "0000000000000031";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "N";
+    expect reply.cardListRows[4].position == 0;
+    expect reply.cardListRows[5].card == "0000000000000037";
+    expect reply.cardListRows[5].account == "00000000003";
+    expect reply.cardListRows[5].status == " ";
+    expect reply.cardListRows[5].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 2;
+}
+
+test "generated_048" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000012";
+            lastAccount = "00000000001";
+            page = 0;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000009";
+    expect reply.cardListCursor.lastAccount == "00000000002";
+    expect reply.cardListCursor.page == 1;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000001";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000009";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == true;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000009";
+            lastAccount = "00000000002";
+            page = 1;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000001";
+            card = "0000000000000000";
+            anchor = "0000000000000009";
+            browse = true;
+            descending = true;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000006";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000003";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000002";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000001";
+            account = "00000000003";
+            status = "Y";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.hasNext == true;
+    expect reply.cardListRows.size == 4;
+    expect reply.cardListRows[0].card == "0000000000000006";
+    expect reply.cardListRows[0].account == "00000000002";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000003";
+    expect reply.cardListRows[1].account == "00000000002";
+    expect reply.cardListRows[1].status == "Y";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000002";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 0;
+    expect reply.cardListRows[3].card == "0000000000000001";
+    expect reply.cardListRows[3].account == "00000000003";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListResponse.outcome == "ReadEnd";
+}
+
+test "generated_049" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Invalid";
+            cardFilter = "Absent";
+            account = "Z          ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000014";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000001";
+            lastAccount = "00000000001";
+            page = 7;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "InvalidAccount";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "";
+    expect reply.cardListResponse.browse == false;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+}
+
+test "generated_050" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000024";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000028";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 7;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000028";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000024";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000028";
+            lastAccount = "00000000003";
+            page = 7;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000028";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000028";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000029";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000030";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000031";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000032";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000033";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000035";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000036";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000037";
+            account = "00000000001";
+            status = "Y";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000028";
+    expect reply.cardListCursor.lastCard == "0000000000000036";
+    expect reply.cardListCursor.lastAccount == "00000000001";
+    expect reply.cardListRows.size == 9;
+    expect reply.cardListRows[0].card == "0000000000000028";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000029";
+    expect reply.cardListRows[1].account == "00000000002";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 2;
+    expect reply.cardListRows[2].card == "0000000000000030";
+    expect reply.cardListRows[2].account == "00000000001";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 3;
+    expect reply.cardListRows[3].card == "0000000000000031";
+    expect reply.cardListRows[3].account == "00000000001";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000032";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "Y";
+    expect reply.cardListRows[4].position == 5;
+    expect reply.cardListRows[5].card == "0000000000000033";
+    expect reply.cardListRows[5].account == "00000000002";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 6;
+    expect reply.cardListRows[6].card == "0000000000000035";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == "N";
+    expect reply.cardListRows[6].position == 7;
+    expect reply.cardListRows[7].card == "0000000000000036";
+    expect reply.cardListRows[7].account == "00000000001";
+    expect reply.cardListRows[7].status == "N";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000037";
+    expect reply.cardListRows[8].account == "00000000001";
+    expect reply.cardListRows[8].status == "Y";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_051" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Invalid";
+            cardFilter = "Absent";
+            account = "Z          ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000027";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000019";
+            lastAccount = "00000000002";
+            page = 9;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "InvalidAccount";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "";
+    expect reply.cardListResponse.browse == false;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+}
+
+test "generated_052" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Invalid";
+            cardFilter = "Valid";
+            account = "Z          ";
+            card = "0000000000000033";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000013";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000037";
+            lastAccount = "00000000003";
+            page = 1;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "InvalidAccount";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000033";
+    expect reply.cardListResponse.anchor == "";
+    expect reply.cardListResponse.browse == false;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+}
+
+test "generated_053" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000010";
+            lastAccount = "00000000001";
+            page = 5;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 6;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000001";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000010";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000009";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000010";
+            lastAccount = "00000000001";
+            page = 6;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000001";
+            card = "0000000000000000";
+            anchor = "0000000000000010";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000010";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000026";
+            account = "00000000003";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000010";
+    expect reply.cardListCursor.firstAccount == "00000000001";
+    expect reply.cardListCursor.lastCard == "0000000000000026";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 2;
+    expect reply.cardListRows[0].card == "0000000000000010";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000026";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 1;
+}
+
+test "generated_054" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            account = "           ";
+            card = "0000000000000010";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000006";
+            lastAccount = "00000000003";
+            page = 5;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 6;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000010";
+    expect reply.cardListResponse.anchor == "0000000000000006";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            account = "           ";
+            card = "0000000000000010";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000006";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000010";
+            anchor = "0000000000000006";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000006";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000010";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000011";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000012";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000013";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000014";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000018";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000019";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000021";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000024";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000026";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000030";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000035";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000036";
+            account = "00000000001";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000010";
+    expect reply.cardListCursor.firstAccount == "00000000003";
+    expect reply.cardListCursor.lastCard == "0000000000000036";
+    expect reply.cardListCursor.lastAccount == "00000000001";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 14;
+    expect reply.cardListRows[0].card == "0000000000000006";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000010";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 1;
+    expect reply.cardListRows[2].card == "0000000000000011";
+    expect reply.cardListRows[2].account == "00000000001";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 0;
+    expect reply.cardListRows[3].card == "0000000000000012";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListRows[4].card == "0000000000000013";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == " ";
+    expect reply.cardListRows[4].position == 0;
+    expect reply.cardListRows[5].card == "0000000000000014";
+    expect reply.cardListRows[5].account == "00000000001";
+    expect reply.cardListRows[5].status == "N";
+    expect reply.cardListRows[5].position == 0;
+    expect reply.cardListRows[6].card == "0000000000000018";
+    expect reply.cardListRows[6].account == "00000000001";
+    expect reply.cardListRows[6].status == " ";
+    expect reply.cardListRows[6].position == 0;
+    expect reply.cardListRows[7].card == "0000000000000019";
+    expect reply.cardListRows[7].account == "00000000003";
+    expect reply.cardListRows[7].status == "N";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000021";
+    expect reply.cardListRows[8].account == "00000000001";
+    expect reply.cardListRows[8].status == "Y";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListRows[9].card == "0000000000000024";
+    expect reply.cardListRows[9].account == "00000000003";
+    expect reply.cardListRows[9].status == "Y";
+    expect reply.cardListRows[9].position == 0;
+    expect reply.cardListRows[10].card == "0000000000000026";
+    expect reply.cardListRows[10].account == "00000000002";
+    expect reply.cardListRows[10].status == "Y";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000030";
+    expect reply.cardListRows[11].account == "00000000001";
+    expect reply.cardListRows[11].status == "N";
+    expect reply.cardListRows[11].position == 0;
+    expect reply.cardListRows[12].card == "0000000000000035";
+    expect reply.cardListRows[12].account == "00000000002";
+    expect reply.cardListRows[12].status == "Y";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListRows[13].card == "0000000000000036";
+    expect reply.cardListRows[13].account == "00000000001";
+    expect reply.cardListRows[13].status == "N";
+    expect reply.cardListRows[13].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 1;
+}
+
+test "generated_055" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000028";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000004";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000028";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000028";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000004";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000028";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000028";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000029";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000031";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000033";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000034";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000037";
+            account = "00000000001";
+            status = "Y";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000001";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 6;
+    expect reply.cardListRows[0].card == "0000000000000028";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000029";
+    expect reply.cardListRows[1].account == "00000000002";
+    expect reply.cardListRows[1].status == "Y";
+    expect reply.cardListRows[1].position == 2;
+    expect reply.cardListRows[2].card == "0000000000000031";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 3;
+    expect reply.cardListRows[3].card == "0000000000000033";
+    expect reply.cardListRows[3].account == "00000000001";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000034";
+    expect reply.cardListRows[4].account == "00000000001";
+    expect reply.cardListRows[4].status == "N";
+    expect reply.cardListRows[4].position == 5;
+    expect reply.cardListRows[5].card == "0000000000000037";
+    expect reply.cardListRows[5].account == "00000000001";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 6;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 6;
+}
+
+test "generated_056" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000004";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000032";
+            lastAccount = "00000000001";
+            page = 1;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000002";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000004";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == true;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Previous";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000004";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000032";
+            lastAccount = "00000000001";
+            page = 1;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000002";
+            card = "0000000000000000";
+            anchor = "0000000000000004";
+            browse = true;
+            descending = false;
+            atStart = true;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000004";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000005";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000006";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000011";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000012";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000013";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000015";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000016";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000017";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000023";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000024";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000026";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000027";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000029";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000031";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000032";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000035";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000036";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000037";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000005";
+    expect reply.cardListCursor.firstAccount == "00000000002";
+    expect reply.cardListCursor.lastCard == "0000000000000024";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListCursor.hasNext == true;
+    expect reply.cardListRows.size == 19;
+    expect reply.cardListRows[0].card == "0000000000000004";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000005";
+    expect reply.cardListRows[1].account == "00000000002";
+    expect reply.cardListRows[1].status == "Y";
+    expect reply.cardListRows[1].position == 1;
+    expect reply.cardListRows[2].card == "0000000000000006";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 2;
+    expect reply.cardListRows[3].card == "0000000000000011";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == " ";
+    expect reply.cardListRows[3].position == 3;
+    expect reply.cardListRows[4].card == "0000000000000012";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "Y";
+    expect reply.cardListRows[4].position == 0;
+    expect reply.cardListRows[5].card == "0000000000000013";
+    expect reply.cardListRows[5].account == "00000000002";
+    expect reply.cardListRows[5].status == "N";
+    expect reply.cardListRows[5].position == 4;
+    expect reply.cardListRows[6].card == "0000000000000015";
+    expect reply.cardListRows[6].account == "00000000003";
+    expect reply.cardListRows[6].status == "N";
+    expect reply.cardListRows[6].position == 0;
+    expect reply.cardListRows[7].card == "0000000000000016";
+    expect reply.cardListRows[7].account == "00000000002";
+    expect reply.cardListRows[7].status == "Y";
+    expect reply.cardListRows[7].position == 5;
+    expect reply.cardListRows[8].card == "0000000000000017";
+    expect reply.cardListRows[8].account == "00000000002";
+    expect reply.cardListRows[8].status == "Y";
+    expect reply.cardListRows[8].position == 6;
+    expect reply.cardListRows[9].card == "0000000000000023";
+    expect reply.cardListRows[9].account == "00000000002";
+    expect reply.cardListRows[9].status == "N";
+    expect reply.cardListRows[9].position == 7;
+    expect reply.cardListRows[10].card == "0000000000000024";
+    expect reply.cardListRows[10].account == "00000000003";
+    expect reply.cardListRows[10].status == "Y";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000026";
+    expect reply.cardListRows[11].account == "00000000003";
+    expect reply.cardListRows[11].status == "N";
+    expect reply.cardListRows[11].position == 0;
+    expect reply.cardListRows[12].card == "0000000000000027";
+    expect reply.cardListRows[12].account == "00000000002";
+    expect reply.cardListRows[12].status == "Y";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListRows[13].card == "0000000000000029";
+    expect reply.cardListRows[13].account == "00000000003";
+    expect reply.cardListRows[13].status == "Y";
+    expect reply.cardListRows[13].position == 0;
+    expect reply.cardListRows[14].card == "0000000000000031";
+    expect reply.cardListRows[14].account == "00000000001";
+    expect reply.cardListRows[14].status == " ";
+    expect reply.cardListRows[14].position == 0;
+    expect reply.cardListRows[15].card == "0000000000000032";
+    expect reply.cardListRows[15].account == "00000000001";
+    expect reply.cardListRows[15].status == " ";
+    expect reply.cardListRows[15].position == 0;
+    expect reply.cardListRows[16].card == "0000000000000035";
+    expect reply.cardListRows[16].account == "00000000001";
+    expect reply.cardListRows[16].status == "N";
+    expect reply.cardListRows[16].position == 0;
+    expect reply.cardListRows[17].card == "0000000000000036";
+    expect reply.cardListRows[17].account == "00000000002";
+    expect reply.cardListRows[17].status == "N";
+    expect reply.cardListRows[17].position == 0;
+    expect reply.cardListRows[18].card == "0000000000000037";
+    expect reply.cardListRows[18].account == "00000000003";
+    expect reply.cardListRows[18].status == " ";
+    expect reply.cardListRows[18].position == 0;
+    expect reply.cardListResponse.outcome == "AtStart";
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_057" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Invalid";
+            cardFilter = "Absent";
+            account = "Z          ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000019";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000033";
+            lastAccount = "00000000002";
+            page = 7;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "InvalidAccount";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "";
+    expect reply.cardListResponse.browse == false;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+}
+
+test "generated_058" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000004";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000002";
+            lastAccount = "00000000001";
+            page = 0;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000004";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000004";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000002";
+            lastAccount = "00000000001";
+            page = 0;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000004";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000004";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000006";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000007";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000008";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000010";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000012";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000014";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000017";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000018";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000019";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000020";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000023";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000024";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000027";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000029";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000031";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000034";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000036";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000037";
+            account = "00000000002";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000017";
+    expect reply.cardListCursor.page == 1;
+    expect reply.cardListCursor.hasNext == true;
+    expect reply.cardListRows.size == 19;
+    expect reply.cardListRows[0].card == "0000000000000004";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000006";
+    expect reply.cardListRows[1].account == "00000000001";
+    expect reply.cardListRows[1].status == " ";
+    expect reply.cardListRows[1].position == 2;
+    expect reply.cardListRows[2].card == "0000000000000007";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "N";
+    expect reply.cardListRows[2].position == 3;
+    expect reply.cardListRows[3].card == "0000000000000008";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "Y";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000010";
+    expect reply.cardListRows[4].account == "00000000001";
+    expect reply.cardListRows[4].status == "N";
+    expect reply.cardListRows[4].position == 5;
+    expect reply.cardListRows[5].card == "0000000000000012";
+    expect reply.cardListRows[5].account == "00000000001";
+    expect reply.cardListRows[5].status == "N";
+    expect reply.cardListRows[5].position == 6;
+    expect reply.cardListRows[6].card == "0000000000000014";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == "N";
+    expect reply.cardListRows[6].position == 7;
+    expect reply.cardListRows[7].card == "0000000000000017";
+    expect reply.cardListRows[7].account == "00000000001";
+    expect reply.cardListRows[7].status == "Y";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000018";
+    expect reply.cardListRows[8].account == "00000000003";
+    expect reply.cardListRows[8].status == "N";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListRows[9].card == "0000000000000019";
+    expect reply.cardListRows[9].account == "00000000002";
+    expect reply.cardListRows[9].status == "N";
+    expect reply.cardListRows[9].position == 0;
+    expect reply.cardListRows[10].card == "0000000000000020";
+    expect reply.cardListRows[10].account == "00000000001";
+    expect reply.cardListRows[10].status == "Y";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000023";
+    expect reply.cardListRows[11].account == "00000000003";
+    expect reply.cardListRows[11].status == "N";
+    expect reply.cardListRows[11].position == 0;
+    expect reply.cardListRows[12].card == "0000000000000024";
+    expect reply.cardListRows[12].account == "00000000001";
+    expect reply.cardListRows[12].status == " ";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListRows[13].card == "0000000000000027";
+    expect reply.cardListRows[13].account == "00000000002";
+    expect reply.cardListRows[13].status == "N";
+    expect reply.cardListRows[13].position == 0;
+    expect reply.cardListRows[14].card == "0000000000000029";
+    expect reply.cardListRows[14].account == "00000000001";
+    expect reply.cardListRows[14].status == "N";
+    expect reply.cardListRows[14].position == 0;
+    expect reply.cardListRows[15].card == "0000000000000031";
+    expect reply.cardListRows[15].account == "00000000003";
+    expect reply.cardListRows[15].status == "Y";
+    expect reply.cardListRows[15].position == 0;
+    expect reply.cardListRows[16].card == "0000000000000034";
+    expect reply.cardListRows[16].account == "00000000002";
+    expect reply.cardListRows[16].status == "Y";
+    expect reply.cardListRows[16].position == 0;
+    expect reply.cardListRows[17].card == "0000000000000036";
+    expect reply.cardListRows[17].account == "00000000003";
+    expect reply.cardListRows[17].status == "N";
+    expect reply.cardListRows[17].position == 0;
+    expect reply.cardListRows[18].card == "0000000000000037";
+    expect reply.cardListRows[18].account == "00000000002";
+    expect reply.cardListRows[18].status == "N";
+    expect reply.cardListRows[18].position == 0;
+    expect reply.cardListResponse.rowCount == 7;
+}
+
+test "generated_059" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            account = "           ";
+            card = "0000000000000023";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000035";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000023";
+    expect reply.cardListResponse.anchor == "0000000000000035";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Absent";
+            cardFilter = "Valid";
+            account = "           ";
+            card = "0000000000000023";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000035";
+            lastAccount = "00000000003";
+            page = 6;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000023";
+            anchor = "0000000000000035";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000035";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListRows.size == 1;
+    expect reply.cardListRows[0].card == "0000000000000035";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+}
+
+test "generated_060" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000017";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000023";
+            lastAccount = "00000000001";
+            page = 5;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000001";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000017";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Refresh";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000001";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000017";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000023";
+            lastAccount = "00000000001";
+            page = 5;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000001";
+            card = "0000000000000000";
+            anchor = "0000000000000017";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000017";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000018";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000019";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000021";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000022";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000023";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000024";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000025";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000026";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000027";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000028";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000029";
+            account = "00000000001";
+            status = "Y";
+        }, {
+            card = "0000000000000031";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000032";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000033";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000034";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000035";
+            account = "00000000003";
+            status = "N";
+        }, {
+            card = "0000000000000036";
+            account = "00000000002";
+            status = "Y";
+        }, {
+            card = "0000000000000037";
+            account = "00000000003";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListRows.size == 19;
+    expect reply.cardListRows[0].card == "0000000000000017";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000018";
+    expect reply.cardListRows[1].account == "00000000002";
+    expect reply.cardListRows[1].status == "Y";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000019";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "Y";
+    expect reply.cardListRows[2].position == 0;
+    expect reply.cardListRows[3].card == "0000000000000021";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 0;
+    expect reply.cardListRows[4].card == "0000000000000022";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "Y";
+    expect reply.cardListRows[4].position == 0;
+    expect reply.cardListRows[5].card == "0000000000000023";
+    expect reply.cardListRows[5].account == "00000000001";
+    expect reply.cardListRows[5].status == "N";
+    expect reply.cardListRows[5].position == 2;
+    expect reply.cardListRows[6].card == "0000000000000024";
+    expect reply.cardListRows[6].account == "00000000002";
+    expect reply.cardListRows[6].status == " ";
+    expect reply.cardListRows[6].position == 0;
+    expect reply.cardListRows[7].card == "0000000000000025";
+    expect reply.cardListRows[7].account == "00000000003";
+    expect reply.cardListRows[7].status == " ";
+    expect reply.cardListRows[7].position == 0;
+    expect reply.cardListRows[8].card == "0000000000000026";
+    expect reply.cardListRows[8].account == "00000000003";
+    expect reply.cardListRows[8].status == "Y";
+    expect reply.cardListRows[8].position == 0;
+    expect reply.cardListRows[9].card == "0000000000000027";
+    expect reply.cardListRows[9].account == "00000000002";
+    expect reply.cardListRows[9].status == "Y";
+    expect reply.cardListRows[9].position == 0;
+    expect reply.cardListRows[10].card == "0000000000000028";
+    expect reply.cardListRows[10].account == "00000000002";
+    expect reply.cardListRows[10].status == " ";
+    expect reply.cardListRows[10].position == 0;
+    expect reply.cardListRows[11].card == "0000000000000029";
+    expect reply.cardListRows[11].account == "00000000001";
+    expect reply.cardListRows[11].status == "Y";
+    expect reply.cardListRows[11].position == 3;
+    expect reply.cardListRows[12].card == "0000000000000031";
+    expect reply.cardListRows[12].account == "00000000002";
+    expect reply.cardListRows[12].status == "N";
+    expect reply.cardListRows[12].position == 0;
+    expect reply.cardListRows[13].card == "0000000000000032";
+    expect reply.cardListRows[13].account == "00000000002";
+    expect reply.cardListRows[13].status == " ";
+    expect reply.cardListRows[13].position == 0;
+    expect reply.cardListRows[14].card == "0000000000000033";
+    expect reply.cardListRows[14].account == "00000000001";
+    expect reply.cardListRows[14].status == "N";
+    expect reply.cardListRows[14].position == 4;
+    expect reply.cardListRows[15].card == "0000000000000034";
+    expect reply.cardListRows[15].account == "00000000002";
+    expect reply.cardListRows[15].status == "Y";
+    expect reply.cardListRows[15].position == 0;
+    expect reply.cardListRows[16].card == "0000000000000035";
+    expect reply.cardListRows[16].account == "00000000003";
+    expect reply.cardListRows[16].status == "N";
+    expect reply.cardListRows[16].position == 0;
+    expect reply.cardListRows[17].card == "0000000000000036";
+    expect reply.cardListRows[17].account == "00000000002";
+    expect reply.cardListRows[17].status == "Y";
+    expect reply.cardListRows[17].position == 0;
+    expect reply.cardListRows[18].card == "0000000000000037";
+    expect reply.cardListRows[18].account == "00000000003";
+    expect reply.cardListRows[18].status == " ";
+    expect reply.cardListRows[18].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 4;
+}
+
+test "generated_061" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000028";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000030";
+            lastAccount = "00000000002";
+            page = 9;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 0;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000002";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000030";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "0000000000000000";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000028";
+            firstAccount = "00000000002";
+            lastCard = "0000000000000030";
+            lastAccount = "00000000002";
+            page = 0;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000002";
+            card = "0000000000000000";
+            anchor = "0000000000000030";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000030";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000032";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000034";
+            account = "00000000001";
+            status = " ";
+        }, {
+            card = "0000000000000035";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000036";
+            account = "00000000002";
+            status = " ";
+        }, {
+            card = "0000000000000037";
+            account = "00000000002";
+            status = "Y";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000030";
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.page == 1;
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 6;
+    expect reply.cardListRows[0].card == "0000000000000030";
+    expect reply.cardListRows[0].account == "00000000002";
+    expect reply.cardListRows[0].status == " ";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000032";
+    expect reply.cardListRows[1].account == "00000000001";
+    expect reply.cardListRows[1].status == "N";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListRows[2].card == "0000000000000034";
+    expect reply.cardListRows[2].account == "00000000001";
+    expect reply.cardListRows[2].status == " ";
+    expect reply.cardListRows[2].position == 0;
+    expect reply.cardListRows[3].card == "0000000000000035";
+    expect reply.cardListRows[3].account == "00000000002";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 2;
+    expect reply.cardListRows[4].card == "0000000000000036";
+    expect reply.cardListRows[4].account == "00000000002";
+    expect reply.cardListRows[4].status == " ";
+    expect reply.cardListRows[4].position == 3;
+    expect reply.cardListRows[5].card == "0000000000000037";
+    expect reply.cardListRows[5].account == "00000000002";
+    expect reply.cardListRows[5].status == "Y";
+    expect reply.cardListRows[5].position == 4;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 4;
+}
+
+test "generated_062" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000036";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000017";
+            lastAccount = "00000000002";
+            page = 8;
+            hasNext = false;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000002";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000036";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Valid";
+            cardFilter = "Absent";
+            account = "00000000002";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000036";
+            firstAccount = "00000000003";
+            lastCard = "0000000000000017";
+            lastAccount = "00000000002";
+            page = 8;
+            hasNext = false;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000002";
+            card = "0000000000000000";
+            anchor = "0000000000000036";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000036";
+            account = "00000000003";
+            status = "Y";
+        }, {
+            card = "0000000000000037";
+            account = "00000000001";
+            status = " ";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.lastCard == "0000000000000037";
+    expect reply.cardListCursor.lastAccount == "00000000001";
+    expect reply.cardListRows.size == 2;
+    expect reply.cardListRows[0].card == "0000000000000036";
+    expect reply.cardListRows[0].account == "00000000003";
+    expect reply.cardListRows[0].status == "Y";
+    expect reply.cardListRows[0].position == 0;
+    expect reply.cardListRows[1].card == "0000000000000037";
+    expect reply.cardListRows[1].account == "00000000001";
+    expect reply.cardListRows[1].status == " ";
+    expect reply.cardListRows[1].position == 0;
+    expect reply.cardListResponse.outcome == "NoMore";
+}
+
+test "generated_063" scenario planCardList {
+    request {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000023";
+            lastAccount = "00000000001";
+            page = 2;
+            hasNext = true;
+        };
+        cardListResponse = {};
+    };
+    expect accepted;
+    expect reply.cardListCursor.page == 3;
+    expect reply.cardListResponse.outcome == "Listed";
+    expect reply.cardListResponse.account == "00000000000";
+    expect reply.cardListResponse.card == "0000000000000000";
+    expect reply.cardListResponse.anchor == "0000000000000023";
+    expect reply.cardListResponse.browse == true;
+    expect reply.cardListResponse.descending == false;
+    expect reply.cardListResponse.atStart == false;
+    expect reply.cardListResponse.rowCount == 0;
+    request completeCardList {
+        cardListRequest = {
+            action = "Next";
+            accountFilter = "Absent";
+            cardFilter = "Absent";
+            account = "           ";
+            card = "                ";
+        };
+        cardListCursor = {
+            firstCard = "0000000000000035";
+            firstAccount = "00000000001";
+            lastCard = "0000000000000023";
+            lastAccount = "00000000001";
+            page = 3;
+            hasNext = true;
+        };
+        cardListResponse = {
+            outcome = "Listed";
+            account = "00000000000";
+            card = "0000000000000000";
+            anchor = "0000000000000023";
+            browse = true;
+            descending = false;
+            atStart = false;
+            rowCount = 0;
+        };
+        cardListRows = [{
+            card = "0000000000000023";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000032";
+            account = "00000000003";
+            status = " ";
+        }, {
+            card = "0000000000000033";
+            account = "00000000002";
+            status = "N";
+        }, {
+            card = "0000000000000035";
+            account = "00000000001";
+            status = "N";
+        }, {
+            card = "0000000000000036";
+            account = "00000000003";
+            status = "N";
+        }];
+        cardListReadResult = {
+            status = "End";
+        };
+    };
+    expect accepted;
+    expect reply.cardListCursor.firstCard == "0000000000000023";
+    expect reply.cardListCursor.lastCard == "0000000000000036";
+    expect reply.cardListCursor.lastAccount == "00000000003";
+    expect reply.cardListCursor.hasNext == false;
+    expect reply.cardListRows.size == 5;
+    expect reply.cardListRows[0].card == "0000000000000023";
+    expect reply.cardListRows[0].account == "00000000001";
+    expect reply.cardListRows[0].status == "N";
+    expect reply.cardListRows[0].position == 1;
+    expect reply.cardListRows[1].card == "0000000000000032";
+    expect reply.cardListRows[1].account == "00000000003";
+    expect reply.cardListRows[1].status == " ";
+    expect reply.cardListRows[1].position == 2;
+    expect reply.cardListRows[2].card == "0000000000000033";
+    expect reply.cardListRows[2].account == "00000000002";
+    expect reply.cardListRows[2].status == "N";
+    expect reply.cardListRows[2].position == 3;
+    expect reply.cardListRows[3].card == "0000000000000035";
+    expect reply.cardListRows[3].account == "00000000001";
+    expect reply.cardListRows[3].status == "N";
+    expect reply.cardListRows[3].position == 4;
+    expect reply.cardListRows[4].card == "0000000000000036";
+    expect reply.cardListRows[4].account == "00000000003";
+    expect reply.cardListRows[4].status == "N";
+    expect reply.cardListRows[4].position == 5;
+    expect reply.cardListResponse.outcome == "NoMore";
+    expect reply.cardListResponse.rowCount == 5;
+}

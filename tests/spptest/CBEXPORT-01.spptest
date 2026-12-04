@@ -1,0 +1,6195 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "empty" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "all_types" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 1;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 2;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 2;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 3;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 3;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 4;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 4;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 5;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 1;
+}
+
+test "orphan_records" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 1;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 2;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 2;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 3;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 3;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 4;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 4;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 5;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 1;
+}
+
+test "numeric_limits" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 1;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 2;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 2;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 3;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 3;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 4;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 4;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 5;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 1;
+}
+
+test "sequence_crosses_byte" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 2;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 3;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 4;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 5;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 6;
+    expect reply.exportState.datasetCount == 6;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 6;
+            datasetCount = 6;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 7;
+    expect reply.exportState.datasetCount == 7;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 7;
+            datasetCount = 7;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 8;
+    expect reply.exportState.datasetCount == 8;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 8;
+            datasetCount = 8;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 9;
+    expect reply.exportState.datasetCount == 9;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-2" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 9;
+            datasetCount = 9;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 10;
+    expect reply.exportState.datasetCount == 10;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 10;
+            datasetCount = 10;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 11;
+    expect reply.exportState.datasetCount == 11;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 11;
+            datasetCount = 11;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 12;
+    expect reply.exportState.datasetCount == 12;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 12;
+            datasetCount = 12;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 13;
+    expect reply.exportState.datasetCount == 13;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 13;
+            datasetCount = 13;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 14;
+    expect reply.exportState.datasetCount == 14;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 14;
+            datasetCount = 14;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 15;
+    expect reply.exportState.datasetCount == 15;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 15;
+            datasetCount = 15;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 16;
+    expect reply.exportState.datasetCount == 16;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 16;
+            datasetCount = 16;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 17;
+    expect reply.exportState.datasetCount == 17;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 17;
+            datasetCount = 17;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 18;
+    expect reply.exportState.datasetCount == 18;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 18;
+            datasetCount = 18;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 19;
+    expect reply.exportState.datasetCount == 19;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 19;
+            datasetCount = 19;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 20;
+    expect reply.exportState.datasetCount == 20;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 20;
+            datasetCount = 20;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 21;
+    expect reply.exportState.datasetCount == 21;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-3" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 21;
+            datasetCount = 21;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 22;
+    expect reply.exportState.datasetCount == 22;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 22;
+            datasetCount = 22;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 23;
+    expect reply.exportState.datasetCount == 23;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 23;
+            datasetCount = 23;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 24;
+    expect reply.exportState.datasetCount == 24;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 24;
+            datasetCount = 24;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 25;
+    expect reply.exportState.datasetCount == 25;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 25;
+            datasetCount = 25;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 26;
+    expect reply.exportState.datasetCount == 26;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 26;
+            datasetCount = 26;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 27;
+    expect reply.exportState.datasetCount == 27;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 27;
+            datasetCount = 27;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 28;
+    expect reply.exportState.datasetCount == 28;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 28;
+            datasetCount = 28;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 29;
+    expect reply.exportState.datasetCount == 29;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 29;
+            datasetCount = 29;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 30;
+    expect reply.exportState.datasetCount == 30;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 30;
+            datasetCount = 30;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 31;
+    expect reply.exportState.datasetCount == 31;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 31;
+            datasetCount = 31;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 32;
+    expect reply.exportState.datasetCount == 32;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 32;
+            datasetCount = 32;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 33;
+    expect reply.exportState.datasetCount == 33;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-4" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 33;
+            datasetCount = 33;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 34;
+    expect reply.exportState.datasetCount == 34;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 34;
+            datasetCount = 34;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 35;
+    expect reply.exportState.datasetCount == 35;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 35;
+            datasetCount = 35;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 36;
+    expect reply.exportState.datasetCount == 36;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 36;
+            datasetCount = 36;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 37;
+    expect reply.exportState.datasetCount == 37;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 37;
+            datasetCount = 37;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 38;
+    expect reply.exportState.datasetCount == 38;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 38;
+            datasetCount = 38;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 39;
+    expect reply.exportState.datasetCount == 39;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 39;
+            datasetCount = 39;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 40;
+    expect reply.exportState.datasetCount == 40;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 40;
+            datasetCount = 40;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 41;
+    expect reply.exportState.datasetCount == 41;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 41;
+            datasetCount = 41;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 42;
+    expect reply.exportState.datasetCount == 42;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 42;
+            datasetCount = 42;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 43;
+    expect reply.exportState.datasetCount == 43;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 43;
+            datasetCount = 43;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 44;
+    expect reply.exportState.datasetCount == 44;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 44;
+            datasetCount = 44;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 45;
+    expect reply.exportState.datasetCount == 45;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-5" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 45;
+            datasetCount = 45;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 46;
+    expect reply.exportState.datasetCount == 46;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 46;
+            datasetCount = 46;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 47;
+    expect reply.exportState.datasetCount == 47;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 47;
+            datasetCount = 47;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 48;
+    expect reply.exportState.datasetCount == 48;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 48;
+            datasetCount = 48;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 49;
+    expect reply.exportState.datasetCount == 49;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 49;
+            datasetCount = 49;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 50;
+    expect reply.exportState.datasetCount == 50;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 50;
+            datasetCount = 50;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 51;
+    expect reply.exportState.datasetCount == 51;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 51;
+            datasetCount = 51;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 52;
+    expect reply.exportState.datasetCount == 52;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 52;
+            datasetCount = 52;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 53;
+    expect reply.exportState.datasetCount == 53;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 53;
+            datasetCount = 53;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 54;
+    expect reply.exportState.datasetCount == 54;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 54;
+            datasetCount = 54;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 55;
+    expect reply.exportState.datasetCount == 55;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 55;
+            datasetCount = 55;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 56;
+    expect reply.exportState.datasetCount == 56;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 56;
+            datasetCount = 56;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 57;
+    expect reply.exportState.datasetCount == 57;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-6" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 57;
+            datasetCount = 57;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 58;
+    expect reply.exportState.datasetCount == 58;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 58;
+            datasetCount = 58;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 59;
+    expect reply.exportState.datasetCount == 59;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 59;
+            datasetCount = 59;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 60;
+    expect reply.exportState.datasetCount == 60;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 60;
+            datasetCount = 60;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 61;
+    expect reply.exportState.datasetCount == 61;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 61;
+            datasetCount = 61;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 62;
+    expect reply.exportState.datasetCount == 62;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 62;
+            datasetCount = 62;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 63;
+    expect reply.exportState.datasetCount == 63;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 63;
+            datasetCount = 63;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 64;
+    expect reply.exportState.datasetCount == 64;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 64;
+            datasetCount = 64;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 65;
+    expect reply.exportState.datasetCount == 65;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 65;
+            datasetCount = 65;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 66;
+    expect reply.exportState.datasetCount == 66;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 66;
+            datasetCount = 66;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 67;
+    expect reply.exportState.datasetCount == 67;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 67;
+            datasetCount = 67;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 68;
+    expect reply.exportState.datasetCount == 68;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 68;
+            datasetCount = 68;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 69;
+    expect reply.exportState.datasetCount == 69;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-7" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 69;
+            datasetCount = 69;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 70;
+    expect reply.exportState.datasetCount == 70;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 70;
+            datasetCount = 70;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 71;
+    expect reply.exportState.datasetCount == 71;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 71;
+            datasetCount = 71;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 72;
+    expect reply.exportState.datasetCount == 72;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 72;
+            datasetCount = 72;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 73;
+    expect reply.exportState.datasetCount == 73;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 73;
+            datasetCount = 73;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 74;
+    expect reply.exportState.datasetCount == 74;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 74;
+            datasetCount = 74;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 75;
+    expect reply.exportState.datasetCount == 75;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 75;
+            datasetCount = 75;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 76;
+    expect reply.exportState.datasetCount == 76;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 76;
+            datasetCount = 76;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 77;
+    expect reply.exportState.datasetCount == 77;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 77;
+            datasetCount = 77;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 78;
+    expect reply.exportState.datasetCount == 78;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 78;
+            datasetCount = 78;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 79;
+    expect reply.exportState.datasetCount == 79;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 79;
+            datasetCount = 79;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 80;
+    expect reply.exportState.datasetCount == 80;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 80;
+            datasetCount = 80;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 81;
+    expect reply.exportState.datasetCount == 81;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-8" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 81;
+            datasetCount = 81;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 82;
+    expect reply.exportState.datasetCount == 82;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 82;
+            datasetCount = 82;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 83;
+    expect reply.exportState.datasetCount == 83;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 83;
+            datasetCount = 83;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 84;
+    expect reply.exportState.datasetCount == 84;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 84;
+            datasetCount = 84;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 85;
+    expect reply.exportState.datasetCount == 85;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 85;
+            datasetCount = 85;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 86;
+    expect reply.exportState.datasetCount == 86;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 86;
+            datasetCount = 86;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 87;
+    expect reply.exportState.datasetCount == 87;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 87;
+            datasetCount = 87;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 88;
+    expect reply.exportState.datasetCount == 88;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 88;
+            datasetCount = 88;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 89;
+    expect reply.exportState.datasetCount == 89;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 89;
+            datasetCount = 89;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 90;
+    expect reply.exportState.datasetCount == 90;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 90;
+            datasetCount = 90;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 91;
+    expect reply.exportState.datasetCount == 91;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 91;
+            datasetCount = 91;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 92;
+    expect reply.exportState.datasetCount == 92;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 92;
+            datasetCount = 92;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 93;
+    expect reply.exportState.datasetCount == 93;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-9" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 93;
+            datasetCount = 93;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 94;
+    expect reply.exportState.datasetCount == 94;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 94;
+            datasetCount = 94;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 95;
+    expect reply.exportState.datasetCount == 95;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 95;
+            datasetCount = 95;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 96;
+    expect reply.exportState.datasetCount == 96;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 96;
+            datasetCount = 96;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 97;
+    expect reply.exportState.datasetCount == 97;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 97;
+            datasetCount = 97;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 98;
+    expect reply.exportState.datasetCount == 98;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 98;
+            datasetCount = 98;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 99;
+    expect reply.exportState.datasetCount == 99;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 99;
+            datasetCount = 99;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 100;
+    expect reply.exportState.datasetCount == 100;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 100;
+            datasetCount = 100;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 101;
+    expect reply.exportState.datasetCount == 101;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 101;
+            datasetCount = 101;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 102;
+    expect reply.exportState.datasetCount == 102;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 102;
+            datasetCount = 102;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 103;
+    expect reply.exportState.datasetCount == 103;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 103;
+            datasetCount = 103;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 104;
+    expect reply.exportState.datasetCount == 104;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 104;
+            datasetCount = 104;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 105;
+    expect reply.exportState.datasetCount == 105;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-10" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 105;
+            datasetCount = 105;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 106;
+    expect reply.exportState.datasetCount == 106;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 106;
+            datasetCount = 106;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 107;
+    expect reply.exportState.datasetCount == 107;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 107;
+            datasetCount = 107;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 108;
+    expect reply.exportState.datasetCount == 108;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 108;
+            datasetCount = 108;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 109;
+    expect reply.exportState.datasetCount == 109;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 109;
+            datasetCount = 109;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 110;
+    expect reply.exportState.datasetCount == 110;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 110;
+            datasetCount = 110;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 111;
+    expect reply.exportState.datasetCount == 111;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 111;
+            datasetCount = 111;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 112;
+    expect reply.exportState.datasetCount == 112;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 112;
+            datasetCount = 112;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 113;
+    expect reply.exportState.datasetCount == 113;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 113;
+            datasetCount = 113;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 114;
+    expect reply.exportState.datasetCount == 114;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 114;
+            datasetCount = 114;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 115;
+    expect reply.exportState.datasetCount == 115;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 115;
+            datasetCount = 115;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 116;
+    expect reply.exportState.datasetCount == 116;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 116;
+            datasetCount = 116;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 117;
+    expect reply.exportState.datasetCount == 117;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-11" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 117;
+            datasetCount = 117;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 118;
+    expect reply.exportState.datasetCount == 118;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 118;
+            datasetCount = 118;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 119;
+    expect reply.exportState.datasetCount == 119;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 119;
+            datasetCount = 119;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 120;
+    expect reply.exportState.datasetCount == 120;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 120;
+            datasetCount = 120;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 121;
+    expect reply.exportState.datasetCount == 121;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 121;
+            datasetCount = 121;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 122;
+    expect reply.exportState.datasetCount == 122;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 122;
+            datasetCount = 122;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 123;
+    expect reply.exportState.datasetCount == 123;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 123;
+            datasetCount = 123;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 124;
+    expect reply.exportState.datasetCount == 124;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 124;
+            datasetCount = 124;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 125;
+    expect reply.exportState.datasetCount == 125;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 125;
+            datasetCount = 125;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 126;
+    expect reply.exportState.datasetCount == 126;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 126;
+            datasetCount = 126;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 127;
+    expect reply.exportState.datasetCount == 127;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 127;
+            datasetCount = 127;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 128;
+    expect reply.exportState.datasetCount == 128;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 128;
+            datasetCount = 128;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 129;
+    expect reply.exportState.datasetCount == 129;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-12" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 129;
+            datasetCount = 129;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 130;
+    expect reply.exportState.datasetCount == 130;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 130;
+            datasetCount = 130;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 131;
+    expect reply.exportState.datasetCount == 131;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 131;
+            datasetCount = 131;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 132;
+    expect reply.exportState.datasetCount == 132;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 132;
+            datasetCount = 132;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 133;
+    expect reply.exportState.datasetCount == 133;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 133;
+            datasetCount = 133;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 134;
+    expect reply.exportState.datasetCount == 134;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 134;
+            datasetCount = 134;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 135;
+    expect reply.exportState.datasetCount == 135;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 135;
+            datasetCount = 135;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 136;
+    expect reply.exportState.datasetCount == 136;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 136;
+            datasetCount = 136;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 137;
+    expect reply.exportState.datasetCount == 137;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 137;
+            datasetCount = 137;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 138;
+    expect reply.exportState.datasetCount == 138;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 138;
+            datasetCount = 138;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 139;
+    expect reply.exportState.datasetCount == 139;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 139;
+            datasetCount = 139;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 140;
+    expect reply.exportState.datasetCount == 140;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 140;
+            datasetCount = 140;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 141;
+    expect reply.exportState.datasetCount == 141;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-13" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 141;
+            datasetCount = 141;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 142;
+    expect reply.exportState.datasetCount == 142;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 142;
+            datasetCount = 142;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 143;
+    expect reply.exportState.datasetCount == 143;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 143;
+            datasetCount = 143;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 144;
+    expect reply.exportState.datasetCount == 144;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 144;
+            datasetCount = 144;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 145;
+    expect reply.exportState.datasetCount == 145;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 145;
+            datasetCount = 145;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 146;
+    expect reply.exportState.datasetCount == 146;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 146;
+            datasetCount = 146;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 147;
+    expect reply.exportState.datasetCount == 147;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 147;
+            datasetCount = 147;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 148;
+    expect reply.exportState.datasetCount == 148;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 148;
+            datasetCount = 148;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 149;
+    expect reply.exportState.datasetCount == 149;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 149;
+            datasetCount = 149;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 150;
+    expect reply.exportState.datasetCount == 150;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 150;
+            datasetCount = 150;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 151;
+    expect reply.exportState.datasetCount == 151;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 151;
+            datasetCount = 151;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 152;
+    expect reply.exportState.datasetCount == 152;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 152;
+            datasetCount = 152;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 153;
+    expect reply.exportState.datasetCount == 153;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-14" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 153;
+            datasetCount = 153;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 154;
+    expect reply.exportState.datasetCount == 154;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 154;
+            datasetCount = 154;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 155;
+    expect reply.exportState.datasetCount == 155;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 155;
+            datasetCount = 155;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 156;
+    expect reply.exportState.datasetCount == 156;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 156;
+            datasetCount = 156;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 157;
+    expect reply.exportState.datasetCount == 157;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 157;
+            datasetCount = 157;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 158;
+    expect reply.exportState.datasetCount == 158;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 158;
+            datasetCount = 158;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 159;
+    expect reply.exportState.datasetCount == 159;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 159;
+            datasetCount = 159;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 160;
+    expect reply.exportState.datasetCount == 160;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 160;
+            datasetCount = 160;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 161;
+    expect reply.exportState.datasetCount == 161;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 161;
+            datasetCount = 161;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 162;
+    expect reply.exportState.datasetCount == 162;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 162;
+            datasetCount = 162;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 163;
+    expect reply.exportState.datasetCount == 163;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 163;
+            datasetCount = 163;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 164;
+    expect reply.exportState.datasetCount == 164;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 164;
+            datasetCount = 164;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 165;
+    expect reply.exportState.datasetCount == 165;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-15" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 165;
+            datasetCount = 165;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 166;
+    expect reply.exportState.datasetCount == 166;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 166;
+            datasetCount = 166;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 167;
+    expect reply.exportState.datasetCount == 167;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 167;
+            datasetCount = 167;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 168;
+    expect reply.exportState.datasetCount == 168;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 168;
+            datasetCount = 168;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 169;
+    expect reply.exportState.datasetCount == 169;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 169;
+            datasetCount = 169;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 170;
+    expect reply.exportState.datasetCount == 170;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 170;
+            datasetCount = 170;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 171;
+    expect reply.exportState.datasetCount == 171;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 171;
+            datasetCount = 171;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 172;
+    expect reply.exportState.datasetCount == 172;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 172;
+            datasetCount = 172;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 173;
+    expect reply.exportState.datasetCount == 173;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 173;
+            datasetCount = 173;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 174;
+    expect reply.exportState.datasetCount == 174;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 174;
+            datasetCount = 174;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 175;
+    expect reply.exportState.datasetCount == 175;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 175;
+            datasetCount = 175;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 176;
+    expect reply.exportState.datasetCount == 176;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 176;
+            datasetCount = 176;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 177;
+    expect reply.exportState.datasetCount == 177;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-16" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 177;
+            datasetCount = 177;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 178;
+    expect reply.exportState.datasetCount == 178;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 178;
+            datasetCount = 178;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 179;
+    expect reply.exportState.datasetCount == 179;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 179;
+            datasetCount = 179;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 180;
+    expect reply.exportState.datasetCount == 180;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 180;
+            datasetCount = 180;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 181;
+    expect reply.exportState.datasetCount == 181;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 181;
+            datasetCount = 181;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 182;
+    expect reply.exportState.datasetCount == 182;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 182;
+            datasetCount = 182;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 183;
+    expect reply.exportState.datasetCount == 183;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 183;
+            datasetCount = 183;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 184;
+    expect reply.exportState.datasetCount == 184;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 184;
+            datasetCount = 184;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 185;
+    expect reply.exportState.datasetCount == 185;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 185;
+            datasetCount = 185;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 186;
+    expect reply.exportState.datasetCount == 186;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 186;
+            datasetCount = 186;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 187;
+    expect reply.exportState.datasetCount == 187;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 187;
+            datasetCount = 187;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 188;
+    expect reply.exportState.datasetCount == 188;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 188;
+            datasetCount = 188;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 189;
+    expect reply.exportState.datasetCount == 189;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-17" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 189;
+            datasetCount = 189;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 190;
+    expect reply.exportState.datasetCount == 190;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 190;
+            datasetCount = 190;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 191;
+    expect reply.exportState.datasetCount == 191;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 191;
+            datasetCount = 191;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 192;
+    expect reply.exportState.datasetCount == 192;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 192;
+            datasetCount = 192;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 193;
+    expect reply.exportState.datasetCount == 193;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 193;
+            datasetCount = 193;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 194;
+    expect reply.exportState.datasetCount == 194;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 194;
+            datasetCount = 194;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 195;
+    expect reply.exportState.datasetCount == 195;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 195;
+            datasetCount = 195;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 196;
+    expect reply.exportState.datasetCount == 196;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 196;
+            datasetCount = 196;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 197;
+    expect reply.exportState.datasetCount == 197;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 197;
+            datasetCount = 197;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 198;
+    expect reply.exportState.datasetCount == 198;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 198;
+            datasetCount = 198;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 199;
+    expect reply.exportState.datasetCount == 199;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 199;
+            datasetCount = 199;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 200;
+    expect reply.exportState.datasetCount == 200;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 200;
+            datasetCount = 200;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 201;
+    expect reply.exportState.datasetCount == 201;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-18" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 201;
+            datasetCount = 201;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 202;
+    expect reply.exportState.datasetCount == 202;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 202;
+            datasetCount = 202;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 203;
+    expect reply.exportState.datasetCount == 203;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 203;
+            datasetCount = 203;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 204;
+    expect reply.exportState.datasetCount == 204;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 204;
+            datasetCount = 204;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 205;
+    expect reply.exportState.datasetCount == 205;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 205;
+            datasetCount = 205;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 206;
+    expect reply.exportState.datasetCount == 206;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 206;
+            datasetCount = 206;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 207;
+    expect reply.exportState.datasetCount == 207;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 207;
+            datasetCount = 207;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 208;
+    expect reply.exportState.datasetCount == 208;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 208;
+            datasetCount = 208;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 209;
+    expect reply.exportState.datasetCount == 209;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 209;
+            datasetCount = 209;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 210;
+    expect reply.exportState.datasetCount == 210;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 210;
+            datasetCount = 210;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 211;
+    expect reply.exportState.datasetCount == 211;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 211;
+            datasetCount = 211;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 212;
+    expect reply.exportState.datasetCount == 212;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 212;
+            datasetCount = 212;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 213;
+    expect reply.exportState.datasetCount == 213;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-19" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 213;
+            datasetCount = 213;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 214;
+    expect reply.exportState.datasetCount == 214;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 214;
+            datasetCount = 214;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 215;
+    expect reply.exportState.datasetCount == 215;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 215;
+            datasetCount = 215;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 216;
+    expect reply.exportState.datasetCount == 216;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 216;
+            datasetCount = 216;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 217;
+    expect reply.exportState.datasetCount == 217;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 217;
+            datasetCount = 217;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 218;
+    expect reply.exportState.datasetCount == 218;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 218;
+            datasetCount = 218;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 219;
+    expect reply.exportState.datasetCount == 219;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 219;
+            datasetCount = 219;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 220;
+    expect reply.exportState.datasetCount == 220;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 220;
+            datasetCount = 220;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 221;
+    expect reply.exportState.datasetCount == 221;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 221;
+            datasetCount = 221;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 222;
+    expect reply.exportState.datasetCount == 222;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 222;
+            datasetCount = 222;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 223;
+    expect reply.exportState.datasetCount == 223;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 223;
+            datasetCount = 223;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 224;
+    expect reply.exportState.datasetCount == 224;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 224;
+            datasetCount = 224;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 225;
+    expect reply.exportState.datasetCount == 225;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-20" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 225;
+            datasetCount = 225;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 226;
+    expect reply.exportState.datasetCount == 226;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 226;
+            datasetCount = 226;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 227;
+    expect reply.exportState.datasetCount == 227;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 227;
+            datasetCount = 227;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 228;
+    expect reply.exportState.datasetCount == 228;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 228;
+            datasetCount = 228;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 229;
+    expect reply.exportState.datasetCount == 229;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 229;
+            datasetCount = 229;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 230;
+    expect reply.exportState.datasetCount == 230;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 230;
+            datasetCount = 230;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 231;
+    expect reply.exportState.datasetCount == 231;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 231;
+            datasetCount = 231;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 232;
+    expect reply.exportState.datasetCount == 232;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 232;
+            datasetCount = 232;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 233;
+    expect reply.exportState.datasetCount == 233;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 233;
+            datasetCount = 233;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 234;
+    expect reply.exportState.datasetCount == 234;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 234;
+            datasetCount = 234;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 235;
+    expect reply.exportState.datasetCount == 235;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 235;
+            datasetCount = 235;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 236;
+    expect reply.exportState.datasetCount == 236;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 236;
+            datasetCount = 236;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 237;
+    expect reply.exportState.datasetCount == 237;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-21" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 237;
+            datasetCount = 237;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 238;
+    expect reply.exportState.datasetCount == 238;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 238;
+            datasetCount = 238;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 239;
+    expect reply.exportState.datasetCount == 239;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 239;
+            datasetCount = 239;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 240;
+    expect reply.exportState.datasetCount == 240;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 240;
+            datasetCount = 240;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 241;
+    expect reply.exportState.datasetCount == 241;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 241;
+            datasetCount = 241;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 242;
+    expect reply.exportState.datasetCount == 242;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 242;
+            datasetCount = 242;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 243;
+    expect reply.exportState.datasetCount == 243;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 243;
+            datasetCount = 243;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 244;
+    expect reply.exportState.datasetCount == 244;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 244;
+            datasetCount = 244;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 245;
+    expect reply.exportState.datasetCount == 245;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 245;
+            datasetCount = 245;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 246;
+    expect reply.exportState.datasetCount == 246;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 246;
+            datasetCount = 246;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 247;
+    expect reply.exportState.datasetCount == 247;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 247;
+            datasetCount = 247;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 248;
+    expect reply.exportState.datasetCount == 248;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 248;
+            datasetCount = 248;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 249;
+    expect reply.exportState.datasetCount == 249;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "sequence_crosses_byte/part-22" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 249;
+            datasetCount = 249;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 250;
+    expect reply.exportState.datasetCount == 250;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 250;
+            datasetCount = 250;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 251;
+    expect reply.exportState.datasetCount == 251;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 251;
+            datasetCount = 251;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 252;
+    expect reply.exportState.datasetCount == 252;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 252;
+            datasetCount = 252;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 253;
+    expect reply.exportState.datasetCount == 253;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 253;
+            datasetCount = 253;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 254;
+    expect reply.exportState.datasetCount == 254;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 254;
+            datasetCount = 254;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 255;
+    expect reply.exportState.datasetCount == 255;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 255;
+            datasetCount = 255;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 256;
+    expect reply.exportState.datasetCount == 256;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 256;
+            datasetCount = 256;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 257;
+    expect reply.exportState.datasetCount == 257;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 257;
+            datasetCount = 257;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 257;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 257;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_00" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 2;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 2;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 2;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 3;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 4;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 2;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 4;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 5;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 6;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 6;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 2;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 6;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 7;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 7;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 1;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 7;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 8;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_00/part-2" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 8;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 9;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 9;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 2;
+}
+
+test "generated_01" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 2;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 3;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 4;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 5;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 6;
+    expect reply.exportState.datasetCount == 6;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 6;
+            datasetCount = 6;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 6;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 6;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 7;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 7;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 8;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 8;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 9;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 9;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 10;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 10;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 11;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_01/part-2" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 11;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 12;
+    expect reply.exportState.datasetCount == 6;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 12;
+            datasetCount = 6;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 6;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 12;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 13;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 13;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 14;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 14;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 15;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 15;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 16;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 16;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 17;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 17;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 18;
+    expect reply.exportState.datasetCount == 6;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 18;
+            datasetCount = 6;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 6;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 18;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 19;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 19;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 20;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 20;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 21;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_01/part-3" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 21;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 22;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 22;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 23;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 23;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 5;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 23;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 24;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 24;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 25;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 25;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 26;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 26;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 27;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 27;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 28;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 28;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 5;
+}
+
+test "generated_02" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 2;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 3;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 3;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 3;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 4;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 5;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 6;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 6;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 7;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 7;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "CrossReference";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 4;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 7;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 8;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 8;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 9;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 9;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 10;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_02/part-2" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 10;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 11;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "CrossReference";
+            sequence = 11;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Transaction";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 4;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 11;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 12;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 12;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 13;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 13;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 14;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 14;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 15;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 15;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 16;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Transaction";
+            sequence = 16;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Card";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 5;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 16;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 17;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 17;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 18;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 18;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 19;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 19;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 20;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}
+
+test "generated_02/part-3" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Card";
+            sequence = 20;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Done";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Done";
+    expect reply.exportPlan.closedCount == 4;
+}
+
+test "generated_03" scenario processExportRow {
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 0;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 1;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 1;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 2;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 2;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 3;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 3;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 4;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 4;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 5;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 5;
+            datasetCount = 5;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 6;
+    expect reply.exportState.datasetCount == 6;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "End";
+        };
+        exportState = {
+            dataset = "Customer";
+            sequence = 6;
+            datasetCount = 6;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.dataset == "Account";
+    expect reply.exportState.datasetCount == 0;
+    expect reply.exportPlan.outcome == "Advance";
+    expect reply.exportPlan.closedCount == 6;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 6;
+            datasetCount = 0;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 7;
+    expect reply.exportState.datasetCount == 1;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 7;
+            datasetCount = 1;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 8;
+    expect reply.exportState.datasetCount == 2;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 8;
+            datasetCount = 2;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 9;
+    expect reply.exportState.datasetCount == 3;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 9;
+            datasetCount = 3;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 10;
+    expect reply.exportState.datasetCount == 4;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+    request {
+        exportFacts = {
+            status = "Row";
+        };
+        exportState = {
+            dataset = "Account";
+            sequence = 10;
+            datasetCount = 4;
+        };
+        exportPlan = {};
+    };
+    expect accepted;
+    expect reply.exportState.sequence == 11;
+    expect reply.exportState.datasetCount == 5;
+    expect reply.exportPlan.outcome == "Emit";
+    expect reply.exportPlan.closedCount == 0;
+}

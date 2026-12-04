@@ -1,0 +1,441 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_58" scenario viewCardTransaction {
+    given CardJournalRow "0000000000000001" {
+        id = "0000000000000001";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 15292160122;
+        merchant = 940380804;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000002" {
+        id = "0000000000000002";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -14969637685;
+        merchant = 768297785;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    request {
+        cardJournalRow = {
+            id = "                ";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = false;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.transactionViewResult.outcome == "MissingId";
+}
+
+test "generated_59" scenario viewCardTransaction {
+    given CardJournalRow "0000000000000001" {
+        id = "0000000000000001";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 52181227305;
+        merchant = 530488522;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000002" {
+        id = "0000000000000002";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 31712356355;
+        merchant = 416238514;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000003" {
+        id = "0000000000000003";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -71535740003;
+        merchant = 188138836;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000004" {
+        id = "0000000000000004";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -7342781054;
+        merchant = 52399236;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000005" {
+        id = "0000000000000005";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -3942496615;
+        merchant = 143530575;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    request {
+        cardJournalRow = {
+            id = "0000000000000002";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = true;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.cardJournalRows.size == 1;
+    expect reply.cardJournalRows[0].id == "0000000000000002";
+    expect reply.cardJournalRows[0].card == "0000000000000001";
+    expect reply.cardJournalRows[0].type == "01";
+    expect reply.cardJournalRows[0].category == "0005";
+    expect reply.cardJournalRows[0].source == "Synthetic";
+    expect reply.cardJournalRows[0].description == "Public demo fixture";
+    expect reply.cardJournalRows[0].amount == 31712356355;
+    expect reply.cardJournalRows[0].original == "2024-02-29 14:32:00.000000";
+    expect reply.cardJournalRows[0].processed == "2026-01-20 03:04:05.000000";
+    expect reply.cardJournalRows[0].merchant == 416238514;
+    expect reply.cardJournalRows[0].name == "Sample store";
+    expect reply.cardJournalRows[0].city == "Sample city";
+    expect reply.cardJournalRows[0].zip == "00000";
+    expect reply.transactionViewResult.outcome == "Found";
+    expect reply.transactionViewResult.row.id == "0000000000000002";
+    expect reply.transactionViewResult.row.card == "0000000000000001";
+    expect reply.transactionViewResult.row.type == "01";
+    expect reply.transactionViewResult.row.category == "0005";
+    expect reply.transactionViewResult.row.source == "Synthetic";
+    expect reply.transactionViewResult.row.description == "Public demo fixture";
+    expect reply.transactionViewResult.row.amount == 31712356355;
+    expect reply.transactionViewResult.row.original == "2024-02-29 14:32:00.000000";
+    expect reply.transactionViewResult.row.processed == "2026-01-20 03:04:05.000000";
+    expect reply.transactionViewResult.row.merchant == 416238514;
+    expect reply.transactionViewResult.row.name == "Sample store";
+    expect reply.transactionViewResult.row.city == "Sample city";
+    expect reply.transactionViewResult.row.zip == "00000";
+}
+
+test "generated_60" scenario viewCardTransaction {
+    given CardJournalRow "0000000000000001" {
+        id = "0000000000000001";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -26868709725;
+        merchant = 613396752;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000002" {
+        id = "0000000000000002";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -59913687974;
+        merchant = 514934758;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000003" {
+        id = "0000000000000003";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -88005579741;
+        merchant = 60689683;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    request {
+        cardJournalRow = {
+            id = "0000000000000008";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = true;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.transactionViewResult.outcome == "MissingTransaction";
+}
+
+test "generated_61" scenario viewCardTransaction {
+    given CardJournalRow "0000000000000001" {
+        id = "0000000000000001";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 33891111071;
+        merchant = 959857475;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000002" {
+        id = "0000000000000002";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -19278861694;
+        merchant = 993306375;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000003" {
+        id = "0000000000000003";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 34826306486;
+        merchant = 457831937;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000004" {
+        id = "0000000000000004";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 86254698426;
+        merchant = 168942914;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000005" {
+        id = "0000000000000005";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -35240730514;
+        merchant = 813920748;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000006" {
+        id = "0000000000000006";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 51366661812;
+        merchant = 474516513;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    request {
+        cardJournalRow = {
+            id = "0000000000000008";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = true;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.transactionViewResult.outcome == "MissingTransaction";
+}
+
+test "generated_62" scenario viewCardTransaction {
+    given CardJournalRow "0000000000000001" {
+        id = "0000000000000001";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 25943592795;
+        merchant = 184422645;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000002" {
+        id = "0000000000000002";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = 96205181303;
+        merchant = 321333726;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000003" {
+        id = "0000000000000003";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -11156305674;
+        merchant = 540414016;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000004" {
+        id = "0000000000000004";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -85508390426;
+        merchant = 342618892;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    given CardJournalRow "0000000000000005" {
+        id = "0000000000000005";
+        type = "01";
+        category = "0005";
+        source = "Synthetic";
+        description = "Public demo fixture";
+        amount = -25773706853;
+        merchant = 831936245;
+        name = "Sample store";
+        city = "Sample city";
+        zip = "00000";
+        card = "0000000000000001";
+        original = "2024-02-29 14:32:00.000000";
+        processed = "2026-01-20 03:04:05.000000";
+    };
+    request {
+        cardJournalRow = {
+            id = "0000000000000006";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = true;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.transactionViewResult.outcome == "MissingTransaction";
+}
+
+test "generated_63" scenario viewCardTransaction {
+    request {
+        cardJournalRow = {
+            id = "0000000000000005";
+        };
+        cardJournalRows = [];
+        transactionViewFacts = {
+            referencePresent = true;
+            journalAvailable = true;
+        };
+        transactionViewResult = {};
+    };
+    expect accepted;
+    expect reply.transactionViewResult.outcome == "MissingTransaction";
+}

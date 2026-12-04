@@ -1,0 +1,703 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "blank" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = false;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "wildcard" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = false;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "nonnumeric" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "short_numeric" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "zero" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "found" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "no_cross_reference" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCrossReference";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "missing_cross_reference_file" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Failed";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "CrossReferenceError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "missing_master_defaults_account" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccount";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "missing_customer_keeps_account" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCustomer";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "missing_both_masters" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccount";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "account_file_unavailable" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Failed";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "AccountReadError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "customer_file_unavailable" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Failed";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "CustomerReadError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "customer_io_error_overrides_missing_account" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Failed";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "CustomerReadError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "customer_miss_retains_account_io_error" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Failed";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "AccountReadError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "later_customer_io_error_overrides_account_io_error" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Failed";
+            customer = "Failed";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "CustomerReadError";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "cross_reference_has_distinct_card_number" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "complete_response_widths" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "generated_00" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "generated_01" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCrossReference";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_02" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "generated_03" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = false;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_04" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCrossReference";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_05" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCustomer";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_06" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = false;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_07" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "Found";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}
+
+test "generated_08" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCrossReference";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_09" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_10" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = false;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_11" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCustomer";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_12" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_13" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = false;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_14" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Found";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingCrossReference";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_15" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = false;
+            nonzero = true;
+            crossReference = "Missing";
+            account = "Missing";
+            customer = "Missing";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "InvalidAccountId";
+    expect reply.accountViewPlan.clearAccountId == true;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == false;
+    expect reply.accountViewPlan.includeAccount == false;
+    expect reply.accountViewPlan.includeCustomer == false;
+}
+
+test "generated_16" scenario viewCardAccount {
+    request {
+        accountViewFacts = {
+            supplied = true;
+            numeric = true;
+            nonzero = true;
+            crossReference = "Found";
+            account = "Missing";
+            customer = "Found";
+        };
+        accountViewPlan = {};
+    };
+    expect accepted;
+    expect reply.accountViewPlan.outcome == "MissingAccount";
+    expect reply.accountViewPlan.clearAccountId == false;
+    expect reply.accountViewPlan.useCrossReferenceIdentity == true;
+    expect reply.accountViewPlan.includeAccount == true;
+    expect reply.accountViewPlan.includeCustomer == true;
+}

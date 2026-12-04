@@ -1,0 +1,948 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_059" scenario calculateCategoryInterest {
+    given InterestClose "00000000001/136" {
+        positionId = "00000000001/136";
+        balance = 46263;
+        cycleCredit = 43208;
+        cycleDebit = -369;
+    };
+    given InterestLegs "00000000001/136" {
+        positionId = "00000000001/136";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000002/137" {
+        positionId = "00000000002/137";
+        balance = 64554;
+        cycleCredit = 30527;
+        cycleDebit = -5631;
+    };
+    given InterestLegs "00000000002/137" {
+        positionId = "00000000002/137";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000003/138" {
+        positionId = "00000000003/138";
+        balance = 70357;
+        cycleCredit = 13204;
+        cycleDebit = -6482;
+    };
+    given InterestLegs "00000000003/138" {
+        positionId = "00000000003/138";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 4152220;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000001/136";
+            balance = 46263;
+            cycleCredit = 43208;
+            cycleDebit = -369;
+        };
+        interestSettlement = {
+            groupTotal = 0;
+        };
+        interestLegs = {
+            positionId = "00000000001/136";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.settledCredits == 43208;
+    expect reply.interestLegs.settledDebits == -369;
+    expect reply.interestSettlement.balanceDelta == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = -1928908;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 24111;
+    expect reply.interestPlan.groupTotal == 24111;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 7817458;
+            groupTotal = 24111;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 208465;
+    expect reply.interestPlan.groupTotal == 232576;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000002/137";
+            balance = 64554;
+            cycleCredit = 30527;
+            cycleDebit = -5631;
+        };
+        interestSettlement = {
+            groupTotal = 232576;
+        };
+        interestLegs = {
+            positionId = "00000000002/137";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == 297130;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == -232576;
+    expect reply.interestLegs.settledCredits == 30527;
+    expect reply.interestLegs.settledDebits == -5631;
+    expect reply.interestSettlement.balanceDelta == 232576;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 1904609;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 3218978;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 85839;
+    expect reply.interestPlan.groupTotal == 85839;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000003/138";
+            balance = 70357;
+            cycleCredit = 13204;
+            cycleDebit = -6482;
+        };
+        interestSettlement = {
+            groupTotal = 85839;
+        };
+        interestLegs = {
+            positionId = "00000000003/138";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == 156196;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == -85839;
+    expect reply.interestLegs.settledCredits == 13204;
+    expect reply.interestLegs.settledDebits == -6482;
+    expect reply.interestSettlement.balanceDelta == 85839;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 3653238;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == -45665;
+    expect reply.interestPlan.groupTotal == -45665;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = -281921;
+            groupTotal = -45665;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == -7517;
+    expect reply.interestPlan.groupTotal == -53182;
+}
+
+test "generated_060" scenario calculateCategoryInterest {
+    given InterestClose "00000000001/139" {
+        positionId = "00000000001/139";
+        balance = 131184;
+        cycleCredit = 42041;
+        cycleDebit = -7003;
+    };
+    given InterestLegs "00000000001/139" {
+        positionId = "00000000001/139";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000002/140" {
+        positionId = "00000000002/140";
+        balance = -179571;
+        cycleCredit = 437;
+        cycleDebit = -2079;
+    };
+    given InterestLegs "00000000002/140" {
+        positionId = "00000000002/140";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000003/141" {
+        positionId = "00000000003/141";
+        balance = 20077;
+        cycleCredit = 29563;
+        cycleDebit = -6331;
+    };
+    given InterestLegs "00000000003/141" {
+        positionId = "00000000003/141";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = -1752607;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000001/139";
+            balance = 131184;
+            cycleCredit = 42041;
+            cycleDebit = -7003;
+        };
+        interestSettlement = {
+            groupTotal = 0;
+        };
+        interestLegs = {
+            positionId = "00000000001/139";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.settledCredits == 42041;
+    expect reply.interestLegs.settledDebits == -7003;
+    expect reply.interestSettlement.balanceDelta == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 8308840;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 2467987;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 65812;
+    expect reply.interestPlan.groupTotal == 65812;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000002/140";
+            balance = -179571;
+            cycleCredit = 437;
+            cycleDebit = -2079;
+        };
+        interestSettlement = {
+            groupTotal = 65812;
+        };
+        interestLegs = {
+            positionId = "00000000002/140";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == -113759;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == -65812;
+    expect reply.interestLegs.settledCredits == 437;
+    expect reply.interestLegs.settledDebits == -2079;
+    expect reply.interestSettlement.balanceDelta == 65812;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 918076;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 5170765;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 137887;
+    expect reply.interestPlan.groupTotal == 137887;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000003/141";
+            balance = 20077;
+            cycleCredit = 29563;
+            cycleDebit = -6331;
+        };
+        interestSettlement = {
+            groupTotal = 137887;
+        };
+        interestLegs = {
+            positionId = "00000000003/141";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == 157964;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == -137887;
+    expect reply.interestLegs.settledCredits == 29563;
+    expect reply.interestLegs.settledDebits == -6331;
+    expect reply.interestSettlement.balanceDelta == 137887;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 3200;
+            categoryBalance = 2841271;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 75767;
+    expect reply.interestPlan.groupTotal == 75767;
+}
+
+test "generated_061" scenario calculateCategoryInterest {
+    given InterestClose "00000000001/142" {
+        positionId = "00000000001/142";
+        balance = -65832;
+        cycleCredit = 10078;
+        cycleDebit = -6806;
+    };
+    given InterestLegs "00000000001/142" {
+        positionId = "00000000001/142";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000002/143" {
+        positionId = "00000000002/143";
+        balance = 120096;
+        cycleCredit = 4625;
+        cycleDebit = -1984;
+    };
+    given InterestLegs "00000000002/143" {
+        positionId = "00000000002/143";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000003/144" {
+        positionId = "00000000003/144";
+        balance = -107723;
+        cycleCredit = 56760;
+        cycleDebit = -5898;
+    };
+    given InterestLegs "00000000003/144" {
+        positionId = "00000000003/144";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = -43;
+            defaultRate = -1500;
+            categoryBalance = 831398;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == -297;
+    expect reply.interestPlan.groupTotal == -297;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = 1745431;
+            groupTotal = -297;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == -297;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000001/142";
+            balance = -65832;
+            cycleCredit = 10078;
+            cycleDebit = -6806;
+        };
+        interestSettlement = {
+            groupTotal = -297;
+        };
+        interestLegs = {
+            positionId = "00000000001/142";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == -66129;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == 297;
+    expect reply.interestLegs.settledCredits == 10078;
+    expect reply.interestLegs.settledDebits == -6806;
+    expect reply.interestSettlement.balanceDelta == -297;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = 254002;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000002/143";
+            balance = 120096;
+            cycleCredit = 4625;
+            cycleDebit = -1984;
+        };
+        interestSettlement = {
+            groupTotal = 0;
+        };
+        interestLegs = {
+            positionId = "00000000002/143";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.settledCredits == 4625;
+    expect reply.interestLegs.settledDebits == -1984;
+    expect reply.interestSettlement.balanceDelta == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = -43;
+            defaultRate = -1500;
+            categoryBalance = 3308941;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == -1185;
+    expect reply.interestPlan.groupTotal == -1185;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000003/144";
+            balance = -107723;
+            cycleCredit = 56760;
+            cycleDebit = -5898;
+        };
+        interestSettlement = {
+            groupTotal = -1185;
+        };
+        interestLegs = {
+            positionId = "00000000003/144";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == -108908;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == 1185;
+    expect reply.interestLegs.settledCredits == 56760;
+    expect reply.interestLegs.settledDebits == -5898;
+    expect reply.interestSettlement.balanceDelta == -1185;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = -2756961;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 34462;
+    expect reply.interestPlan.groupTotal == 34462;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = 3448913;
+            groupTotal = 34462;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 34462;
+}
+
+test "generated_062" scenario calculateCategoryInterest {
+    given InterestClose "00000000001/145" {
+        positionId = "00000000001/145";
+        balance = 10356;
+        cycleCredit = 24368;
+        cycleDebit = -5684;
+    };
+    given InterestLegs "00000000001/145" {
+        positionId = "00000000001/145";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000002/146" {
+        positionId = "00000000002/146";
+        balance = 61612;
+        cycleCredit = 19051;
+        cycleDebit = -8321;
+    };
+    given InterestLegs "00000000002/146" {
+        positionId = "00000000002/146";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    given InterestClose "00000000003/147" {
+        positionId = "00000000003/147";
+        balance = -76416;
+        cycleCredit = 23213;
+        cycleDebit = -6766;
+    };
+    given InterestLegs "00000000003/147" {
+        positionId = "00000000003/147";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 1162533;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = -358937;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000001/145";
+            balance = 10356;
+            cycleCredit = 24368;
+            cycleDebit = -5684;
+        };
+        interestSettlement = {
+            groupTotal = 0;
+        };
+        interestLegs = {
+            positionId = "00000000001/145";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.settledCredits == 24368;
+    expect reply.interestLegs.settledDebits == -5684;
+    expect reply.interestSettlement.balanceDelta == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 7960327;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000002/146";
+            balance = 61612;
+            cycleCredit = 19051;
+            cycleDebit = -8321;
+        };
+        interestSettlement = {
+            groupTotal = 0;
+        };
+        interestLegs = {
+            positionId = "00000000002/146";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.settledCredits == 19051;
+    expect reply.interestLegs.settledDebits == -8321;
+    expect reply.interestSettlement.balanceDelta == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = -1500;
+            categoryBalance = 6763589;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == -84544;
+    expect reply.interestPlan.groupTotal == -84544;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000003/147";
+            balance = -76416;
+            cycleCredit = 23213;
+            cycleDebit = -6766;
+        };
+        interestSettlement = {
+            groupTotal = -84544;
+        };
+        interestLegs = {
+            positionId = "00000000003/147";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == -160960;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == 84544;
+    expect reply.interestLegs.settledCredits == 23213;
+    expect reply.interestLegs.settledDebits == -6766;
+    expect reply.interestSettlement.balanceDelta == -84544;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = 8960528;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+}
+
+test "generated_063" scenario calculateCategoryInterest {
+    given InterestClose "00000000001/148" {
+        positionId = "00000000001/148";
+        balance = 86685;
+        cycleCredit = 39755;
+        cycleDebit = -1411;
+    };
+    given InterestLegs "00000000001/148" {
+        positionId = "00000000001/148";
+        clearing = 0;
+        settledCredits = 0;
+        settledDebits = 0;
+    };
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 1525;
+            categoryBalance = 6779741;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Emit";
+    expect reply.interestPlan.interest == 86159;
+    expect reply.interestPlan.groupTotal == 86159;
+    request completeInterestGroup {
+        interestClose = {
+            positionId = "00000000001/148";
+            balance = 86685;
+            cycleCredit = 39755;
+            cycleDebit = -1411;
+        };
+        interestSettlement = {
+            groupTotal = 86159;
+        };
+        interestLegs = {
+            positionId = "00000000001/148";
+            clearing = 0;
+            settledCredits = 0;
+            settledDebits = 0;
+        };
+    };
+    expect accepted;
+    expect reply.interestClose.balance == 172844;
+    expect reply.interestClose.cycleCredit == 0;
+    expect reply.interestClose.cycleDebit == 0;
+    expect reply.interestLegs.clearing == -86159;
+    expect reply.interestLegs.settledCredits == 39755;
+    expect reply.interestLegs.settledDebits == -1411;
+    expect reply.interestSettlement.balanceDelta == 86159;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = true;
+            defaultFound = true;
+            specificRate = 0;
+            defaultRate = 1525;
+            categoryBalance = 1765793;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "Skip";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+    request {
+        interestFacts = {
+            accountFound = true;
+            cardFound = true;
+            specificFound = false;
+            defaultFound = false;
+            specificRate = 0;
+            defaultRate = 0;
+            categoryBalance = -2010107;
+            groupTotal = 0;
+        };
+        interestPlan = {};
+    };
+    expect accepted;
+    expect reply.interestPlan.outcome == "MissingRate";
+    expect reply.interestPlan.interest == 0;
+    expect reply.interestPlan.groupTotal == 0;
+}
