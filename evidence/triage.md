@@ -32,3 +32,13 @@ The 92-case first run had 11 differing cases. `leadkit triage COCRDLIC` reported
 ## COUSR00C
 
 The first complete run had one response difference. `leadkit triage COUSR00C` reported a missing native descriptor. Direct review traced the difference to the next-page branch, which attempts the skip-anchor read after STARTBR reports NOTFND. In the fallback, reading without an active browse produces the lookup-failure diagnostic and takes precedence over the earlier response. The S++ decision now matches that precedence. The named case `next_anchor_after_file` covers the same branch. [Oracle boundary](../tools/prepare_user_browse_oracle.py)
+
+## Round 10 Db2 program-level difftest
+
+`leadkit triage` returned an empty case list for the multi-call report envelope. The individual call differences were reviewed against the pinned paragraphs and stored values.
+
+| Program | Initial mismatches | Verified resolution |
+| --- | --- | --- |
+| COTRTLIC | Page-one and final-page notices, changed-filter confirmation, zero-row writes | Preserve the COBOL message branch order. Map OCESQL SQLCODE 0 and zero affected rows to Db2 +100. |
+| COTRTUPC | Trailing blanks lost in the candidate's pending draft, unchanged edits kept the draft | Preserve the fixed-width draft across calls. Clear the draft when an unchanged edit returns the original details. |
+| COPAUS2C | 0 first-run diffs | Compare all LINK bytes, row values, duplicate patch and failure responses. |

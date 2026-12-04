@@ -1,5 +1,6 @@
 """Compare the public Db2 programs' business responses and persisted after-images."""
 import argparse
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -9,6 +10,10 @@ import re
 import subprocess
 
 from candidate import Scenarios
+from authorization_fraud import (
+    CENT_FIELDS, FIELDS as FRAUD_FIELDS, candidate_fraud, cents_text,
+    fields_for_database, legacy_fraud, read_row as read_fraud_row,
+)
 from transaction_type_browse import candidate_browse, legacy_browse
 from transaction_type_maintenance import candidate_maintenance, legacy_maintenance
 
@@ -150,6 +155,127 @@ def maintenance_cases():
             request("Submit", code=code, description=f"Generated {i:02}"), request("ConfirmSave")]
 
 
+def fraud_input(**changes):
+    step = {
+        "originalDate": 20261205, "complementedTime": 999999999 - 43554123, "cicsDate": 20261204,
+        "cardNumber": "1234567890123456", "authorizationType": "BANK", "expiry": "2706",
+        "messageType": "000100", "messageSource": "CORE", "authorizationId": "123456",
+        "responseCode": "00", "responseReason": "0000", "processingCode": "006600",
+        "amountCents": -1356, "approvedCents": 123, "categoryCode": "0001", "countryCode": "USA",
+        "posMode": 1, "merchantId": "M01", "merchantName": "Demo Merchant", "merchantCity": "Demo City",
+        "merchantState": "ZZ", "merchantZip": "01234", "transactionId": "DEMO", "matchStatus": "P",
+        "fraudAction": "F", "accountId": 12345678901, "customerId": 123456789,
+    }
+    return step | changes
+
+
+def fraud_cases():
+    no_rows = {"rows": []}
+    yield "insert-then-update", no_rows, [
+        fraud_input(), fraud_input(fraudAction="R", merchantName="Must remain original", amountCents=99),
+    ]
+    yield "remove-missing", no_rows, [fraud_input(fraudAction="R")]
+    yield "unrecognized-action", no_rows, [fraud_input(fraudAction="Q")]
+    yield "blank-action", no_rows, [fraud_input(fraudAction=" ")]
+    yield "separate-identities", no_rows, [
+        fraud_input(), fraud_input(complementedTime=956445875),
+        fraud_input(cardNumber="1234567890123457"), fraud_input(originalDate=20261206),
+    ]
+    yield "timestamp-bounds", no_rows, [
+        fraud_input(originalDate=20000229, complementedTime=999999999),
+        fraud_input(originalDate=20991231, complementedTime=999999999 - 235959999),
+        fraud_input(originalDate=20260230), fraud_input(complementedTime=999999999 - 250000000),
+        fraud_input(complementedTime=999999999 - 5960000),
+    ]
+    yield "full-width-values", no_rows, [
+        fraud_input(amountCents=999999999999, approvedCents=-999999999999, accountId=99999999999,
+                    customerId=999999999, posMode=99, merchantName="O'Brien's Sample Store"),
+    ]
+    yield "insert-failure", {"rows": [], "rejectType": True}, [
+        fraud_input(authorizationType="FAIL"),
+        fraud_input(fraudAction="R"),
+    ]
+    yield "update-failure", {"rows": [], "rejectUpdate": True}, [
+        fraud_input(), fraud_input(fraudAction="X"),
+        fraud_input(fraudAction="R"),
+    ]
+    stale = fields_for_database(fraud_input()) | {"authorizationKey": 20261205043554123, "reportDate": 20250102}
+    yield "old-report-date", {"rows": [stale]}, [
+        fraud_input(fraudAction="R", merchantName="Replacement"),
+    ]
+    rng = random.Random(29)
+    for i in range(20):
+        time = rng.randrange(24) * 10_000_000 + rng.randrange(60) * 100_000 + rng.randrange(60) * 1000 + rng.randrange(1000)
+        inserted = fraud_input(complementedTime=999999999 - time, transactionId=f"TX{i:04}",
+                               amountCents=rng.randrange(-10000000, 10000000), approvedCents=rng.randrange(10000000))
+        yield f"generated-{i:02}", no_rows, [inserted, inserted | {"fraudAction": "R", "matchStatus": "M"}]
+
+
+def seed_fraud(fixture):
+    pg("""
+        TRUNCATE carddemo.authfrds;
+        ALTER TABLE carddemo.authfrds DROP CONSTRAINT IF EXISTS fixture_fraud_type;
+        DROP TRIGGER IF EXISTS fixture_fraud_reject ON carddemo.authfrds;
+    """)
+    for row in fixture["rows"]:
+        cols = [column for _, _, _, column in FRAUD_FIELDS] + ["auth_ts", "fraud_rpt_date"]
+        values = [sql_literal(cents_text(row[field]) if field in CENT_FIELDS else str(row[field]))
+                  for field, _, _, _ in FRAUD_FIELDS]
+        values.extend([f"to_timestamp('{row['authorizationKey']}', 'YYYYMMDDHH24MISSMS')",
+                       f"to_date('{row['reportDate']}', 'YYYYMMDD')"])
+        pg(f"INSERT INTO carddemo.authfrds ({','.join(cols)}) VALUES ({','.join(values)});")
+    if fixture.get("rejectType"):
+        pg("ALTER TABLE carddemo.authfrds ADD CONSTRAINT fixture_fraud_type CHECK (auth_type <> 'FAIL');")
+    if fixture.get("rejectUpdate"):
+        pg("""
+            CREATE OR REPLACE FUNCTION carddemo.fixture_fraud_reject() RETURNS trigger AS $$
+            BEGIN
+                IF NEW.auth_fraud = 'X' THEN
+                    RAISE EXCEPTION 'synthetic update rejected' USING ERRCODE = '23514';
+                END IF;
+                RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+            CREATE TRIGGER fixture_fraud_reject BEFORE UPDATE ON carddemo.authfrds
+                FOR EACH ROW EXECUTE PROCEDURE carddemo.fixture_fraud_reject();
+        """)
+
+
+def read_fraud():
+    fields = ", ".join(column for _, _, _, column in FRAUD_FIELDS)
+    values = pg(f"""
+        SELECT coalesce(json_agg(data ORDER BY card_num, auth_ts), '[]')
+        FROM (SELECT {fields}, to_char(auth_ts, 'YYYYMMDDHH24MISSMS') AS auth_ts,
+                     to_char(fraud_rpt_date, 'YYYYMMDD') AS fraud_rpt_date
+              FROM carddemo.authfrds) data;
+    """)
+    return [read_fraud_row(record) for record in json.loads(values, parse_float=Decimal)]
+
+
+def compare_fraud(executable, name, fixture, steps, scenarios):
+    seed_fraud(fixture)
+    database_date = int(pg("SELECT to_char(CURRENT_DATE, 'YYYYMMDD');"))
+    results = []
+    for index, step in enumerate(steps):
+        legacy = legacy_fraud(executable, step)
+        candidate, candidate_rows = candidate_fraud(scenarios, step, fixture, index == 0, database_date)
+        legacy["database"] = read_fraud()
+        candidate["database"] = candidate_rows
+        # The oracle and candidate share the synthetic date input for the DB clock.
+        # Remove today's date only from the deterministic report's fingerprint.
+        fingerprint = legacy | {"database": [
+            row | {"reportDate": "database-current-date" if row["reportDate"] == database_date else row["reportDate"]}
+            for row in legacy["database"]
+        ]}
+        results.append({
+            "step": f"Report {index + 1}",
+            "sha256": hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest(),
+            "differences": {field: {"oracle": value, "spp": candidate[field]}
+                            for field, value in legacy.items() if value != candidate[field]},
+        })
+    return {"case": name, "steps": results}
+
+
 def compare_types(executable, name, fixture, steps, scenarios, oracle, migrated):
     seed_types(fixture)
     oracle_state = None
@@ -174,19 +300,22 @@ def compare_types(executable, name, fixture, steps, scenarios, oracle, migrated)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=("COTRTLIC", "COTRTUPC"))
+    parser.add_argument("program", choices=("COTRTLIC", "COTRTUPC", "COPAUS2C"))
     parser.add_argument("oracle", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--case", action="append")
     args = parser.parse_args()
     if not os.environ.get("PGHOST", "").startswith("/"):
         parser.error("the oracle must use the isolated PostgreSQL Unix socket")
-    cases, oracle, migrated = ((browse_cases, legacy_browse, candidate_browse) if args.program == "COTRTLIC"
-                               else (maintenance_cases, legacy_maintenance, candidate_maintenance))
     with Scenarios() as scenarios:
-        results = [compare_types(args.oracle, name, fixture, steps, scenarios, oracle, migrated)
-                   for name, fixture, steps in cases()
-                   if not args.case or name in args.case]
+        if args.program == "COPAUS2C":
+            results = [compare_fraud(args.oracle, name, fixture, steps, scenarios)
+                       for name, fixture, steps in fraud_cases() if not args.case or name in args.case]
+        else:
+            cases, oracle, migrated = ((browse_cases, legacy_browse, candidate_browse) if args.program == "COTRTLIC"
+                                       else (maintenance_cases, legacy_maintenance, candidate_maintenance))
+            results = [compare_types(args.oracle, name, fixture, steps, scenarios, oracle, migrated)
+                       for name, fixture, steps in cases() if not args.case or name in args.case]
     if not results or (args.case and set(args.case) != {row["case"] for row in results}):
         parser.error("at least one named case was not found")
     args.report.write_text(json.dumps(results, indent=2) + "\n")

@@ -33,6 +33,7 @@ import demo.carddemo.carddemo.model.PlanCardListRequest;
 import demo.carddemo.carddemo.model.PlanReportSubmissionRequest;
 import demo.carddemo.carddemo.model.SaveCardAccountUpdateRequest;
 import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
+import demo.carddemo.carddemo.model.ReportAuthorizationFraudRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
 import demo.carddemo.carddemo.model.SignOnRequest;
@@ -84,6 +85,9 @@ public final class ScenarioRunner {
                 if (envelope.has("transactionTypeFixture")) {
                     TransactionTypeFixture.seed(datasource, envelope.required("transactionTypeFixture"));
                 }
+                if (envelope.has("authorizationFraudFixture")) {
+                    AuthorizationFraudFixture.seed(datasource, envelope.required("authorizationFraudFixture"));
+                }
                 Object request = switch (scenario) {
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
@@ -106,6 +110,7 @@ public final class ScenarioRunner {
                     case "validateStandardMenuOption" -> mapper.treeToValue(facts, ValidateStandardMenuOptionRequest.class);
                     case "settleBillPayment" -> mapper.treeToValue(facts, SettleBillPaymentRequest.class);
                     case "assessTransactionAdd" -> mapper.treeToValue(facts, AssessTransactionAddRequest.class);
+                    case "reportAuthorizationFraud" -> mapper.treeToValue(facts, ReportAuthorizationFraudRequest.class);
                     case "reportTransactionAdd" -> mapper.treeToValue(facts, ReportTransactionAddRequest.class);
                     case "routeTransactionAdd" -> mapper.treeToValue(facts, RouteTransactionAddRequest.class);
                     case "browseTransactionTypes" -> mapper.treeToValue(facts, BrowseTransactionTypesRequest.class);
@@ -144,6 +149,9 @@ public final class ScenarioRunner {
                 }
                 if (transactionTypes) {
                     response.set("transactionTypeFixture", TransactionTypeFixture.read(datasource, mapper));
+                }
+                if (scenario.equals("reportAuthorizationFraud")) {
+                    response.set("authorizationFraudFixture", AuthorizationFraudFixture.read(datasource, mapper));
                 }
                 System.out.println("@RESULT " + mapper.writeValueAsString(response));
             }

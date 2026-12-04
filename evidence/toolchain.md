@@ -22,3 +22,9 @@
 Lead accepted neither complete Qwen draft verbatim. Both final implementations were reviewed as corrected translations.
 
 Round 5 card-list and card-detail verification used the installed Basic CLI `1.0-SNAPSHOT` with jar SHA-256 `55e35ea4555bca6778ee60085c19d73f6150982b0d686b63b83e00b6be3d508d`, JDK 25 and H2 2.2.224. The drafts used production tag `qwen3-coder-spp-c:latest`, model ID `27680c3ecdd9`. [Oracle and APP review details](cics-oracle.md)
+
+Round 10 Db2 verification used the APP range-query-capable Basic CLI `1.0-SNAPSHOT`
+with SHA-256 `e9437bc48cf3a0db34b63949cc79fd990bfd8dec99011159c9e1b8e2726833af`,
+JDK 25 and H2 2.2.224. The independent original programs ran on GnuCOBOL 3.1.2,
+OCESQL 1.4.0 and PostgreSQL 14.24. The three production Qwen drafts were
+`lead-corrected`. [Program-level oracle details](cics-oracle.md#round-10-db2-converter-attempts)

@@ -56,7 +56,8 @@ class Scenarios:
             raise RuntimeError(f"Generated S++ runner exited {result}")
 
     def run(self, scenario, *, journal_fixture=None, account_update_fixture=None,
-            card_master_fixture=None, user_security_fixture=None, transaction_type_fixture=None, **request):
+            card_master_fixture=None, user_security_fixture=None, transaction_type_fixture=None,
+            authorization_fraud_fixture=None, **request):
         envelope = {"scenario": scenario, "request": request}
         if journal_fixture is not None:
             envelope["journalFixture"] = journal_fixture
@@ -68,6 +69,8 @@ class Scenarios:
             envelope["userSecurityFixture"] = user_security_fixture
         if transaction_type_fixture is not None:
             envelope["transactionTypeFixture"] = transaction_type_fixture
+        if authorization_fraud_fixture is not None:
+            envelope["authorizationFraudFixture"] = authorization_fraud_fixture
         self.process.stdin.write(json.dumps(envelope) + "\n")
         self.process.stdin.flush()
         for line in self.process.stdout:

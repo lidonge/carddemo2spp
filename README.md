@@ -27,3 +27,21 @@ python3 tools/inventory.py .pilot-scratch/upstream
 ## Db2 oracle probe
 
 安装 user-level Open COBOL ESQL 1.4.0 后，设置 `OCESQL_PREFIX` 指向安装目录，并把 PostgreSQL 14.24 的 `initdb`、`pg_ctl`、`psql` 加入 PATH。运行 `tools/probe-db2.sh`。脚本在 NVMe scratch 启动独立 PostgreSQL 实例，加载 pinned extension DDL，并通过 GnuCOBOL 执行从 COTRTLIC 提取的实际 SQL。探针覆盖游标、查询、修改和外键拒删，也运行原 COTRTLIC 正向翻页段，校验满页及不满页的 continuation。程序级差分另见 [Oracle 记录](evidence/cics-oracle.md#round-9-db2-oracle-probe)。
+
+## Db2 program-level differential tests
+
+Set the same PostgreSQL and OCESQL environment as the probe. Prepare the pinned
+upstream with `tools/setup-oracle.sh` and the generated JVM candidate with
+`tools/build-spp.sh`. Run the setup, build, and differential commands through
+the maintainer's NVMe job runner.
+
+```bash
+~/sppj/heavy.sh -- tools/difftest-db2.sh COTRTLIC COTRTLIC-results.json
+~/sppj/heavy.sh -- tools/difftest-db2.sh COTRTUPC COTRTUPC-results.json
+~/sppj/heavy.sh -- tools/difftest-db2.sh COPAUS2C COPAUS2C-results.json
+```
+
+Each run starts PostgreSQL on a private Unix socket, loads the pinned extension
+DDL, and compares the original program with the generated S++ service.
+`--case NAME` selects individual fixtures. These programs use the Basic CLI
+build with APP range-query support, as documented in the [oracle evidence](evidence/cics-oracle.md).

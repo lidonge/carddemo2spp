@@ -1,6 +1,9 @@
 domain carddemo;
 
 tables entities {
+    table AUTHFRDS(AuthorizationFraudRow) {
+        primarykey(AuthorizationFraudRow.cardNumber, AuthorizationFraudRow.authorizationKey);
+    }
     table USER_SECURITY(UserSecurityRow) {
         primarykey(UserSecurityRow.userId);
     }

@@ -117,7 +117,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COPAUA0C | 1026 | — | — | — | IMS 延后，SPEC 完成 | — |
 | COPAUS0C | 1032 | — | — | — | IMS 延后，SPEC 完成 | — |
 | COPAUS1C | 604 | — | — | — | IMS 延后，SPEC 完成 | — |
-| COPAUS2C | 244 | — | — | — | SPEC 完成，等待 Db2 oracle | — |
+| COPAUS2C | 244 | 128 | 30 | 0 | 重复键只变更 fraud action 和日期，撤销用 R 持久化。 | 采用状态和请求概念，重写时间、角色、事务及绑定 |
 | CORPT00C | 649 | 175 | 109 | 0 | 反向日期区间仍提交。写入失败保留已接受的前缀。 | 采用类型优先级、月末规则及写入结果，lead 修正确认范围、日期编辑和场景调用 |
 | COSGN00C | 260 | 79 | 79 | 0 | 大写仅作用于输入，只有精确类型 A 选择管理入口 | 采用凭据缺失优先级和阶段拆分，lead 修正查询绑定、错误分类和角色分流 |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
@@ -179,10 +179,16 @@ COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项
 
 COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。 [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
 
-下一项 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。原 COTRTLIC 正向浏览段已通过满页和不满页两个原始段 probe。全程序 oracle 仍需接入选项校验、反向翻页、确认、写入和业务响应，处理 SQLCODE 映射及事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
+Round 9 交接时下一项为 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。原 COTRTLIC 正向浏览段已通过满页和不满页两个原始段 probe。全程序 oracle 仍需接入选项校验、反向翻页、确认、写入和业务响应，处理 SQLCODE 映射及事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
 
 `tools/indexed.py` 在接手时已有一行新增的 `user-security` schema 别名。用户安全 oracle 使用已有的 `security` schema，该行保留在工作树中。
 
 COTRTLIC 完成 45 例、178 次调用、0 diffs。比较 PostgreSQL 原程序和 S++ 生成服务的业务响应、COMMAREA 与交易类型和分类两张表的 after-images。APP 生成查询、锁和写入。迁移侧将定长字段和 SQL LIKE 模式转成词法及匹配事实。APP review 拒绝 6 个无变更的提案，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。`leadkit triage` 对本仓库的多步报告返回空分类，逐步核对后修正了 SQLCODE、分页和诊断。 [差分](evidence/COTRTLIC-difftest.json) · [Oracle](evidence/cics-oracle.md#cotrtlic-transaction-type-browse-and-selected-row-maintenance)
 
 COTRTUPC 完成 33 例、115 次调用、0 diffs。覆盖查找、更新、缺失后新增、撤销、删除、外键拒删和大小写无变化。以 56 行 COBOL boundary、59 行 OCESQL 转换脚本和 87 行 Python 业务接口适配作为迁移 scaffolding。APP review 有 0 个 holes，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。COTRTLIC 的 45 例回归报告逐字节复现。 [差分](evidence/COTRTUPC-difftest.json) · [Oracle](evidence/cics-oracle.md#cotrtupc-transaction-type-maintenance)
+
+COPAUS2C 完成 30 例、61 次调用、0 diffs。比较完整的 272 字节 LINK COMMAREA、业务诊断与 AUTHFRDS 全部 26 列。S++ 还原授权时间，APP 生成复合键查询和写入，重复路径只修改状态与报告日。数据库日期和 CICS 报告日期分别对照。55 行 COBOL boundary、50 行转换脚本、106 行 Python codec 和 75 行 H2 fixture 单列为迁移 scaffolding。APP review 拒绝 1 个无变更提案，最终绑定经 Basic CLI、javac 和 H2 验证。`leadkit tests` 缺少 native descriptor。 [差分](evidence/COPAUS2C-difftest.json) · [Oracle](evidence/cics-oracle.md#copaus2c-authorization-fraud-persistence)
+
+Round 10 新增 108 例、354 次程序调用，0 diffs。累计完成 12 个 core batch 和 22 个在线流程，共 2,693 例、0 diffs。三个 IMS 程序的交付范围为已验证的 SPEC，停在本轮验收点，等待独立收尾任务。训练样本在本地 `~/sppj/lora-data/carddemo-pairs/`，harvest 待合入 master。 [新版 cb2j 失败记录](evidence/cics-oracle.md#round-10-db2-converter-attempts) · [Triage](evidence/triage.md#round-10-db2-program-level-difftest)
+
+最终复跑的三份 Db2 报告与提交证据逐字节一致。COTRN01C、COUSR01C、COUSR02C 和 CBTRN02C 的 319 例回归也逐字节复现。原始 Db2 SQL probe 再次通过，含原 COTRTLIC 满页和短页探针。

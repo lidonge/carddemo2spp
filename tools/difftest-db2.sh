@@ -9,7 +9,7 @@ program="${1:?usage: difftest-db2.sh PROGRAM REPORT}"
 report="${2:?usage: difftest-db2.sh PROGRAM REPORT}"
 shift 2
 case "$program" in
-    COTRTLIC|COTRTUPC) ;;
+    COTRTLIC|COTRTUPC|COPAUS2C) ;;
     *) printf 'Unsupported Db2 program %s\n' "$program" >&2; exit 2 ;;
 esac
 
@@ -35,7 +35,13 @@ fi
 extension="$upstream/app/app-transaction-type-db2"
 copy="$prefix/share/open-cobol-esql/copy"
 prepare=prepare_db2_browse_probe
-if [[ $program == COTRTUPC ]]; then prepare=prepare_db2_maintenance; fi
+case "$program" in
+    COTRTUPC) prepare=prepare_db2_maintenance ;;
+    COPAUS2C)
+        prepare=prepare_db2_fraud
+        extension="$upstream/app/app-authorization-ims-db2-mq"
+        ;;
+esac
 python3 "tools/$prepare.py" "$extension" "$prefix/bin/ocesql" "$work/pinned.cbl" "oracle/$program-boundary.cob"
 "${cobc[@]}" -std=ibm -I "$copy" -I "$upstream/app/cpy" -I "$extension/cpy" -I "$extension/cpy-bms" -x -o "$work/$program" "$work/pinned.cbl"
 
@@ -47,7 +53,11 @@ export USER="$PGUSER"
 pg_ctl -D "$work/pgdata" -l "$work/postgres.log" -o "-k '$work' -c listen_addresses='' -p $PGPORT" -w start
 psql=(psql -X -d postgres -v ON_ERROR_STOP=1)
 "${psql[@]}" -c 'CREATE SCHEMA carddemo;'
-"${psql[@]}" -f "$extension/ddl/TRNTYPE.ddl"
-sed 's/FOREIGN KEY TRC_TYPE_CODE (/CONSTRAINT TRC_TYPE_CODE FOREIGN KEY (/' \
-    "$extension/ddl/TRNTYCAT.ddl" | "${psql[@]}"
+if [[ $program == COPAUS2C ]]; then
+    "${psql[@]}" -f "$extension/ddl/AUTHFRDS.ddl"
+else
+    "${psql[@]}" -f "$extension/ddl/TRNTYPE.ddl"
+    sed 's/FOREIGN KEY TRC_TYPE_CODE (/CONSTRAINT TRC_TYPE_CODE FOREIGN KEY (/' \
+        "$extension/ddl/TRNTYCAT.ddl" | "${psql[@]}"
+fi
 python3 tools/difftest_db2.py "$program" "$work/$program" "$report" "$@"
