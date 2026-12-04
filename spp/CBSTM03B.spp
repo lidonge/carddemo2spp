@@ -1,0 +1,39 @@
+domain carddemo;
+
+Enum StatementFile { Transaction, CrossReference, Customer, Account, Unknown }
+Enum StatementFileOperation { Open, Close, ReadNext, ReadKey, Write, Rewrite, Unknown }
+Enum StatementFileAction { PreserveReply, ReturnStatus, OpenInput, CloseInput, ReadNext, ReadKey }
+
+Role StatementFileRequest {
+    StatementFile file;
+    StatementFileOperation operation;
+}
+
+Role StatementFilePlan {
+    StatementFileAction action;
+}
+
+atomic calculate planStatementFile(StatementFileRequest, StatementFilePlan) {
+    StatementFilePlan.action = StatementFileAction.ReturnStatus;
+    if (StatementFileRequest.file == StatementFile.Unknown) {
+        StatementFilePlan.action = StatementFileAction.PreserveReply;
+    } else if (StatementFileRequest.operation == StatementFileOperation.Open) {
+        StatementFilePlan.action = StatementFileAction.OpenInput;
+    } else if (StatementFileRequest.operation == StatementFileOperation.Close) {
+        StatementFilePlan.action = StatementFileAction.CloseInput;
+    } else if (StatementFileRequest.operation == StatementFileOperation.ReadNext) {
+        if (StatementFileRequest.file == StatementFile.Transaction ||
+            StatementFileRequest.file == StatementFile.CrossReference) {
+            StatementFilePlan.action = StatementFileAction.ReadNext;
+        }
+    } else if (StatementFileRequest.operation == StatementFileOperation.ReadKey) {
+        if (StatementFileRequest.file == StatementFile.Customer ||
+            StatementFileRequest.file == StatementFile.Account) {
+            StatementFilePlan.action = StatementFileAction.ReadKey;
+        }
+    }
+}
+
+readonly Scenario serial dispatchStatementFile(StatementFileRequest, StatementFilePlan) {
+    planStatementFile;
+}

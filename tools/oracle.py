@@ -22,6 +22,13 @@ REJECT = "original:350 reason:n4 description:76"
 TRAN_TYPE = "type:2 description:50 filler:8"
 TRAN_CATEGORY = "type:2 category:n4 description:50 filler:4"
 STATEMENT_TRANSACTION = "card:16 " + " ".join(field for field in TRAN.split() if field != "card:16")
+STATEMENT_INPUTS = {
+    "TRNXFILE": ("statement-transaction", STATEMENT_TRANSACTION, "transactions"),
+    "XREFFILE": ("xref-post", XREF, "xrefs"),
+    "CUSTFILE": ("customer", CUSTOMER, "customers"),
+    "ACCTFILE": ("account", ACCOUNT, "accounts"),
+}
+STATEMENT_REPLY_SIZE = 1002
 STATEMENT_OUTPUTS = {"STMTFILE": 80, "HTMLFILE": 100}
 REPORT_SIZE = 133
 REASONS = {
@@ -187,18 +194,25 @@ def oracle(program, case, work):
             raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{log!r}")
         return dict(exit=job.returncode, abend=abend, report=report.read_bytes())
 
-    if program == "CBSTM03A":
-        inputs = (
-            ("statement-transaction", "TRNXFILE", STATEMENT_TRANSACTION, "transactions"),
-            ("xref-post", "XREFFILE", XREF, "xrefs"),
-            ("customer", "CUSTFILE", CUSTOMER, "customers"),
-            ("account", "ACCTFILE", ACCOUNT, "accounts"),
-        )
-        for schema, dd, layout, name in inputs:
+    if program in ("CBSTM03A", "CBSTM03B"):
+        for dd, (schema, layout, name) in STATEMENT_INPUTS.items():
             if case.get("missing_dd") == dd:
                 sequential(dd)
             else:
                 load(schema, dd, layout, case[name])
+
+    if program == "CBSTM03B":
+        requests = sequential("REQUESTS")
+        requests.write_bytes(b"".join(
+            "{dd:8}{operation}{status:2}{key:25}{key_length:04d}{record:1000}".format(**row).encode("ascii")
+            for row in case["requests"]
+        ))
+        replies = sequential("REPLIES")
+        run = subprocess.run([BIN / "statement-file-job"], capture_output=True, env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(run.stdout + run.stderr)
+        return dict(exit=run.returncode, abend=None, REPLIES=replies.read_bytes())
+
+    if program == "CBSTM03A":
         paths = {dd: sequential(dd) for dd in STATEMENT_OUTPUTS}
         job = subprocess.run([BIN / program], capture_output=True, env=env, cwd=work)
         log = job.stdout + job.stderr

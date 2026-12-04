@@ -3,6 +3,7 @@ from collections import defaultdict
 
 from indexed_listing import templates
 from oracle import STATEMENT_OUTPUTS
+from statement_file import StatementFiles
 
 TEXT, HTML = STATEMENT_OUTPUTS
 
@@ -45,6 +46,7 @@ def formatted_header(customer, account):
 def statement(case, scenarios):
     output = {dd: bytearray() for dd in STATEMENT_OUTPUTS}
     state = {"total": 0}
+    files = StatementFiles(case, scenarios)
 
     def result(abend=None):
         return dict(exit=99 if abend else 0, abend=abend, **{dd: bytes(rows) for dd, rows in output.items()})
@@ -57,22 +59,30 @@ def statement(case, scenarios):
         state = reply["statementState"]
         return reply["statementPlan"]["outcome"]
 
-    missing = case.get("missing_dd")
-    if missing == "TRNXFILE":
+    if files.call("TRNXFILE", "O")[0] not in ("00", "04"):
         return result("OPENING TRNXFILE")
-    if decide("FirstTransaction", read_ok=bool(case["transactions"]), eof=not case["transactions"]) != "Ready":
+    status, row = files.call("TRNXFILE", "R")
+    if decide("FirstTransaction", read_ok=status in ("00", "04"), eof=status == "10") != "Ready":
         return result("READING TRNXFILE")
-    if missing:
-        return result(f"OPENING {missing}")
 
     transactions = defaultdict(list)
-    for row in sorted(case["transactions"], key=lambda row: (row["card"], row["id"])):
+    while status in ("00", "04"):
         transactions[row["card"]].append(row)
-    customers = {row["customer"]: row for row in case["customers"]}
-    accounts = {row["id"]: row for row in case["accounts"]}
+        status, row = files.call("TRNXFILE", "R")
+    if status != "10":
+        return result("READING TRNXFILE")
+    for dd in ("XREFFILE", "CUSTFILE", "ACCTFILE"):
+        if files.call(dd, "O")[0] != "00":
+            return result(f"OPENING {dd}")
 
-    for xref in sorted(case["xrefs"], key=lambda row: row["card"]):
-        customer, account = customers.get(xref["customer"]), accounts.get(xref["account"])
+    status, xref = files.call("XREFFILE", "R")
+    while status == "00":
+        customer_key = f"{xref['customer']:09d}"
+        _, customer = files.call("CUSTFILE", "K", customer_key, len(customer_key))
+        account = None
+        if customer is not None:
+            account_key = xref["account"]
+            _, account = files.call("ACCTFILE", "K", account_key, len(account_key))
         outcome = decide("CrossReference", customer_found=customer is not None, account_found=account is not None)
         if outcome != "Header":
             return result({"MissingCustomer": "READING CUSTFILE", "MissingAccount": "READING ACCTFILE",
@@ -93,6 +103,11 @@ def statement(case, scenarios):
         output[TEXT].extend(b"".join(records(TEXT, "statementTextFooter", total=edited_amount(state["total"]))))
         output[HTML].extend(b"".join(records(HTML, "statementHtmlFooter")))
 
-    if decide("CrossReference", read_ok=False, eof=True) != "Done":
-        raise ValueError("Statement scenario did not stop at cross-reference EOF")
+        status, xref = files.call("XREFFILE", "R")
+
+    if decide("CrossReference", read_ok=False, eof=status == "10") != "Done":
+        return result("READING XREFFILE")
+    for dd in ("TRNXFILE", "XREFFILE", "CUSTFILE", "ACCTFILE"):
+        if files.call(dd, "C")[0] != "00":
+            return result(f"CLOSING {dd}")
     return result()

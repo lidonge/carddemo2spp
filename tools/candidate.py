@@ -10,6 +10,7 @@ from daily_verification import verify_daily
 from indexed_listing import LISTINGS, listing_result
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
 from statement import statement
+from statement_file import statement_file_job
 
 DEFAULT_GROUP = "DEFAULT"
 INTEREST_TYPE = "01"
@@ -164,6 +165,8 @@ def candidate(program, case, scenarios):
         return verify_daily(case, scenarios)
     if program == "CBTRN03C":
         return daily_report(case, scenarios)
+    if program == "CBSTM03B":
+        return statement_file_job(case, scenarios)
     if program == "CBSTM03A":
         return statement(case, scenarios)
     if program in LISTINGS:

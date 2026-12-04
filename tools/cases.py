@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141}
+         "CBSTM03A": 29141, "CBSTM03B": 29142}
 GENERATED = 64
 
 
@@ -316,6 +316,46 @@ def generated_statement(rng, index):
                          xrefs=[xref(owner) for owner in owners if rng.random() < 0.8])
 
 
+def statement_request(dd, operation, key="", key_length=None):
+    return dict(dd=dd, operation=operation, key=key, key_length=len(key) if key_length is None else key_length,
+                status="?!", record="prior record")
+
+
+def statement_file_edges():
+    def call(dd, operations):
+        return [statement_request(dd, op) for op in operations]
+
+    for dd in ("TRNXFILE", "XREFFILE"):
+        yield statement_job(f"{dd.lower()}_cursor", requests=call(dd, "WRORKRRCRCOCRC"), transactions=[txn()])
+    for dd, key in (("CUSTFILE", "000000001"), ("ACCTFILE", account_id(1))):
+        yield statement_job(f"{dd.lower()}_lookup", requests=[
+            *call(dd, "WOK"), statement_request(dd, "K", key),
+            statement_request(dd, "K", key + "suffix", len(key)),
+            statement_request(dd, "K", key[:-1] + "9"),
+            statement_request(dd, "K", key[:-1]), *call(dd, "WRZCC"),
+        ])
+    for dd in ("TRNXFILE", "XREFFILE", "CUSTFILE", "ACCTFILE"):
+        yield statement_job(f"missing_{dd.lower()}", missing_dd=dd, requests=call(dd, "OWRKC"))
+    yield statement_job("unknown_dd_preserves_reply", requests=call("UNKNOWN", "ORKCWZ?"))
+    yield statement_job("interleaved_cursors", requests=[
+        *call("TRNXFILE", "OR"), *call("XREFFILE", "OR"), *call("TRNXFILE", "R"),
+        *call("XREFFILE", "R"), *call("TRNXFILE", "RC"), *call("XREFFILE", "RC"),
+    ])
+
+
+def generated_statement_file(rng, index):
+    name, job = generated_statement(rng, index)
+    requests = []
+    for dd in ("TRNXFILE", "XREFFILE", "CUSTFILE", "ACCTFILE"):
+        requests.append(statement_request(dd, "O"))
+        for _ in range(rng.randrange(2, 18)):
+            operation = rng.choice("RRKKOWZ?C")
+            key = f"{rng.randrange(1, 8):0{9 if dd == 'CUSTFILE' else 11}d}" if operation == "K" else ""
+            requests.append(statement_request(dd, operation, key))
+        requests.append(statement_request(dd, "C"))
+    return name, dict(job, requests=requests)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -327,6 +367,7 @@ def cases(program):
         "CBTRN01C": (daily_verification_edges, generated_daily_verification),
         "CBTRN03C": (daily_report_edges, generated_daily_report),
         "CBSTM03A": (statement_edges, generated_statement),
+        "CBSTM03B": (statement_file_edges, generated_statement_file),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

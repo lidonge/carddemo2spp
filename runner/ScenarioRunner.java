@@ -9,6 +9,7 @@ import demo.carddemo.carddemo.model.CalculateCategoryInterestRequest;
 import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
 import demo.carddemo.carddemo.model.CompileDailyReportRowRequest;
 import demo.carddemo.carddemo.model.CompileStatementStepRequest;
+import demo.carddemo.carddemo.model.DispatchStatementFileRequest;
 import demo.carddemo.carddemo.model.ExtractAccountRequest;
 import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
@@ -41,6 +42,7 @@ public final class ScenarioRunner {
                     case "verifyDailyTransaction" -> mapper.treeToValue(facts, VerifyDailyTransactionRequest.class);
                     case "compileDailyReportRow" -> mapper.treeToValue(facts, CompileDailyReportRowRequest.class);
                     case "compileStatementStep" -> mapper.treeToValue(facts, CompileStatementStepRequest.class);
+                    case "dispatchStatementFile" -> mapper.treeToValue(facts, DispatchStatementFileRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);

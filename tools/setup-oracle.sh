@@ -55,6 +55,7 @@ source="$dest/patched/CBSTM03A.CBL"
 patch --batch --forward --silent --output "$source" "$upstream/app/cbl/CBSTM03A.CBL" oracle/patches/CBSTM03A.patch
 "${cobc[@]}" -std=ibm -ftab-width=4 -I "$upstream/app/cpy" -x -o "$dest/CBSTM03A" "$source"
 "${cobc[@]}" -std=ibm -m -o "$dest/CBSTM03B.so" "$upstream/app/cbl/CBSTM03B.CBL"
+"${cobc[@]}" -std=ibm -free -x -o "$dest/statement-file-job" oracle/statement-file-job.cob
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

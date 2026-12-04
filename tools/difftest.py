@@ -9,7 +9,7 @@ from account_extract import FIXED_LENGTHS, count_variable_records
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from indexed_listing import LISTINGS
-from oracle import ACCOUNT, CATEGORY, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, TRAN, fields, oracle, unpack
+from oracle import ACCOUNT, CATEGORY, REJECT, REPORT_SIZE, SCRATCH, STATEMENT_OUTPUTS, STATEMENT_REPLY_SIZE, TRAN, fields, oracle, unpack
 
 LAYOUTS = dict(accounts=ACCOUNT, categories=CATEGORY, transactions=TRAN, rejects=REJECT)
 KEY_FIELDS = {
@@ -47,7 +47,7 @@ def compare(program, case_name, fixture, work, scenarios):
             differences.update(group_differences(key, legacy.get(key), spp.get(key)))
     counts = {name: len(unpack(layout, legacy[name]))
               for name, layout in LAYOUTS.items() if name in legacy}
-    for name, length in (FIXED_LENGTHS | STATEMENT_OUTPUTS).items():
+    for name, length in (FIXED_LENGTHS | STATEMENT_OUTPUTS | {"REPLIES": STATEMENT_REPLY_SIZE}).items():
         if name in legacy:
             count, remainder = divmod(len(legacy[name]), length)
             if remainder:

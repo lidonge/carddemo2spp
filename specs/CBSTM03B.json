@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CBSTM03B/0000-START",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CBSTM03B.CBL"
+  },
+  "purpose": "Dispatch statement input operations on four read-only indexed files.",
+  "inputs": [
+    {
+      "name": "StatementFileRequest",
+      "type_or_field": "Logical file, requested operation, and optional lookup key and key length."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatementFilePlan",
+      "type_or_field": "Operation to perform against the selected index."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Unknown file",
+      "then": "Leave response status and record untouched."
+    },
+    {
+      "when": "Open or close of a known file",
+      "then": "Open read-only or close, then use the selected file's status."
+    },
+    {
+      "when": "Sequential read of transactions or cross-references",
+      "then": "Read the next record in index order, and return the selected file's status."
+    },
+    {
+      "when": "Keyed read of customers or accounts",
+      "then": "Use the supplied key prefix and selected file's key width, and return the selected file's status."
+    },
+    {
+      "when": "Any unsupported operation against a known file",
+      "then": "Perform no I/O and return the last status of the selected file."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "The APP owns record bytes, lookup key representation, cursor position, and persistent per-file status.",
+    "An unsuccessful read preserves the input record payload.",
+    "Writes and rewrites perform no I/O."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "0000-START",
+    "paragraphs": [
+      {
+        "name": "0000-START",
+        "at": "CBSTM03B.CBL:116",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1000-TRNXFILE-PROC",
+          "2000-XREFFILE-PROC",
+          "3000-CUSTFILE-PROC",
+          "4000-ACCTFILE-PROC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9999-GOBACK",
+        "at": "CBSTM03B.CBL:130",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1000-TRNXFILE-PROC",
+        "at": "CBSTM03B.CBL:133",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1900-EXIT",
+        "at": "CBSTM03B.CBL:151",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1999-EXIT",
+        "at": "CBSTM03B.CBL:154",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-XREFFILE-PROC",
+        "at": "CBSTM03B.CBL:157",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2900-EXIT",
+        "at": "CBSTM03B.CBL:175",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2999-EXIT",
+        "at": "CBSTM03B.CBL:178",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3000-CUSTFILE-PROC",
+        "at": "CBSTM03B.CBL:181",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3900-EXIT",
+        "at": "CBSTM03B.CBL:200",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "3999-EXIT",
+        "at": "CBSTM03B.CBL:203",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "4000-ACCTFILE-PROC",
+        "at": "CBSTM03B.CBL:206",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "4900-EXIT",
+        "at": "CBSTM03B.CBL:225",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "4999-EXIT",
+        "at": "CBSTM03B.CBL:228",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}
