@@ -234,6 +234,26 @@ def oracle(program, case, work):
         after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
 
+    if program == "COACTUPC":
+        from account_update import FILES, oracle_arguments
+        from indexed_listing import CUSTOMER
+
+        missing_files = case["missing_files"]
+        for dd, schema, layout, name, _ in FILES:
+            if dd in missing_files:
+                sequential(dd)
+            else:
+                load(schema, dd, layout, case[name])
+        before_account, before_customer = case["before"]
+        sequential("IMAGEFILE").write_bytes(pack(ACCOUNT, before_account) + pack(CUSTOMER, before_customer))
+        job = subprocess.run([BIN / "COACTUPC-fallback", *oracle_arguments(case)],
+                             capture_output=True, env=env, cwd=work, check=True)
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        response, commarea, *details = job.stdout.split(b"\n")
+        response += b"".join(details)
+        after = {name: b"" if dd in missing_files else dump(schema, dd) for dd, schema, _, name, _ in FILES}
+        return dict(exit=job.returncode, abend=None, response=response, commarea=commarea, **after)
+
     if program in ("COTRN00C", "COTRN01C"):
         from transaction_browse import browse_arguments
         from transaction_view import view_arguments

@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COACTUPC account maintenance",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COACTUPC.cbl"
+  },
+  "purpose": "Load an account and its customer, validate a proposed change, and save the confirmed update only while the original business fields still match.",
+  "inputs": [
+    {
+      "name": "AccountUpdateRequest",
+      "type_or_field": "Load, review or confirm action, selected account number, proposed fields and the work date."
+    },
+    {
+      "name": "AccountUpdateImage",
+      "type_or_field": "Account and customer fields retained when details were loaded."
+    },
+    {
+      "name": "AccountUpdateCurrent",
+      "type_or_field": "Current rows read for update by selected account and session customer key."
+    },
+    {
+      "name": "AccountUpdateSession",
+      "type_or_field": "Business COMMAREA identity and confirmation state."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "AccountUpdateResponse",
+      "type_or_field": "Semantic result and affected field, account and customer details, validation/confirmation state and business COMMAREA."
+    },
+    {
+      "name": "Account and customer rows",
+      "type_or_field": "Replacement business data when both writes succeed."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Load with omitted account",
+      "then": "Blank, low-values and wildcard represent absence. Clear selected account and request a number. A supplied account must contain 11 digits and be nonzero."
+    },
+    {
+      "when": "Load with valid account",
+      "then": "Set selected account. Read cross-reference by account first and stop if it fails. Assign its customer and card. Read account then customer, including when the account read misses or fails. Project the master buffers including initialized fields for missing rows. A successful customer lookup moves the session into review. A customer read failure overrides an earlier account diagnostic, while a customer miss preserves one."
+    },
+    {
+      "when": "Review with unchanged proposal",
+      "then": "Compare account ID, five amounts and date parts exactly and compare status case-insensitively. Trim and case-fold group and designated customer text fields. Compare phone parts, SSN, DOB, EFT and FICO exactly. An unchanged proposal stays in review without revalidation or persistence."
+    },
+    {
+      "when": "Review with a changed proposal",
+      "then": "Run field edits in legacy order and retain the first diagnostic. The order is status, open date, credit limit, expiry date, cash limit, reissue date, balance, cycle credit, cycle debit, SSN, DOB, FICO, first name, middle name, last name, address line 1, state, ZIP, city, country, phone 1, phone 2, EFT, primary holder, state/ZIP combination."
+    },
+    {
+      "when": "Status or primary holder edited",
+      "then": "Only uppercase Y or N is valid. Missing, blank and zero values are reported as required."
+    },
+    {
+      "when": "A monetary field is edited",
+      "then": "Require a supplied currency-compatible decimal. Convert to signed integer cents with truncation to the receiving width. Amounts can be zero or negative."
+    },
+    {
+      "when": "A date is edited",
+      "then": "Require the year, month and day. The year is four digits in the 1900s or 2000s. Validate month and day ranges, then the calendar and leap year. A valid DOB must be strictly earlier than the work date."
+    },
+    {
+      "when": "SSN is edited",
+      "then": "Validate the three parts in order. Each must be nonblank, all digits and nonzero. The first part additionally excludes 666 and 900 through 999."
+    },
+    {
+      "when": "FICO, ZIP or EFT is edited",
+      "then": "Require nonzero digits. FICO range is inclusive 300 through 850. Validate five ZIP digits, then the state and ZIP-prefix pairing once those fields pass their earlier edits. EFT occupies ten digits."
+    },
+    {
+      "when": "Names, address, state, city or country are edited",
+      "then": "Require first name, last name, address line 1, state, city and country. Middle name is optional. For alphabetic edits allow ASCII letters and spaces. Validate state against the published CardDemo copybook values."
+    },
+    {
+      "when": "A phone is edited",
+      "then": "Treat the phone as optional when area and prefix are absent and either the area contains spaces or the line contains low-values. Otherwise validate area, prefix and line in that order, requiring numeric nonzero digits and checking the published general-purpose area list."
+    },
+    {
+      "when": "Changed and valid proposal",
+      "then": "Return awaiting confirmation. Leave the database rows as loaded."
+    },
+    {
+      "when": "Confirm an awaiting proposal",
+      "then": "Read the account and then the customer for update. Stop at the first unsuccessful lock/read. The account read uses the selected request number, the customer read uses the business session customer ID. A legacy customer lock failure leaves the rows unchanged and returns a customer-lock diagnostic with the completed phase code because the dispatcher only checks the account-lock diagnostic."
+    },
+    {
+      "when": "Both update reads succeed",
+      "then": "Compare current fields with the starting image. Compare status, money and date parts exactly. Case-fold group and specified customer text without the review trim. Compare stored phone fields, ZIP, SSN, DOB parts, EFT, primary and FICO exactly. A difference preserves both current rows and returns to review."
+    },
+    {
+      "when": "Original fields still match",
+      "then": "Construct account and customer replacements from the approved proposal. Rewrite account first. On any write error return failure. If the customer rewrite fails, roll back the account rewrite. Commit both on success."
+    },
+    {
+      "when": "Persist replacements",
+      "then": "The legacy account replacement omits the ZIP slot, so the input group occupies ZIP and the stored group is blank. Preserve the business row effects. Date and phone presentation and filler belong to the migration boundary."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Review never writes either record, and a failed or stale confirmation leaves both current rows intact.",
+    "A successful confirm updates both account and customer. Persistence revision handling belongs to APP.",
+    "Display messages and legacy textual formats belong to APP. Only semantic identifiers belong to S++."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Compare a direct business-action interface against indexed GnuCOBOL after cb2j failure. The oracle boundary substitutes keyed I/O and rollback and bypasses terminal navigation."
+    }
+  ],
+  "evidence": {
+    "entry": "1200-EDIT-MAP-INPUTS",
+    "paragraphs": [
+      {
+        "name": "1200-EDIT-MAP-INPUTS",
+        "at": "COACTUPC.cbl:1429",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1205-COMPARE-OLD-NEW",
+          "1210-EDIT-ACCOUNT",
+          "1215-EDIT-MANDATORY",
+          "1220-EDIT-YESNO",
+          "1225-EDIT-ALPHA-REQD",
+          "1235-EDIT-ALPHA-OPT",
+          "1245-EDIT-NUM-REQD",
+          "1250-EDIT-SIGNED-9V2",
+          "1260-EDIT-US-PHONE-NUM",
+          "1265-EDIT-US-SSN",
+          "1270-EDIT-US-STATE-CD",
+          "1275-EDIT-FICO-SCORE",
+          "1280-EDIT-US-STATE-ZIP-CD",
+          "EDIT-DATE-CCYYMMDD",
+          "EDIT-DATE-OF-BIRTH"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1205-COMPARE-OLD-NEW",
+        "at": "COACTUPC.cbl:1681",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1210-EDIT-ACCOUNT",
+        "at": "COACTUPC.cbl:1783",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1215-EDIT-MANDATORY",
+        "at": "COACTUPC.cbl:1824",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1220-EDIT-YESNO",
+        "at": "COACTUPC.cbl:1856",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1225-EDIT-ALPHA-REQD",
+        "at": "COACTUPC.cbl:1898",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1235-EDIT-ALPHA-OPT",
+        "at": "COACTUPC.cbl:2012",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1245-EDIT-NUM-REQD",
+        "at": "COACTUPC.cbl:2109",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1250-EDIT-SIGNED-9V2",
+        "at": "COACTUPC.cbl:2180",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1260-EDIT-US-PHONE-NUM",
+        "at": "COACTUPC.cbl:2225",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-AREA-CODE",
+        "at": "COACTUPC.cbl:2246",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-US-PHONE-PREFIX",
+        "at": "COACTUPC.cbl:2316",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-US-PHONE-LINENUM",
+        "at": "COACTUPC.cbl:2370",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1265-EDIT-US-SSN",
+        "at": "COACTUPC.cbl:2431",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "1245-EDIT-NUM-REQD"
+        ],
+        "calls": []
+      },
+      {
+        "name": "1270-EDIT-US-STATE-CD",
+        "at": "COACTUPC.cbl:2493",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1275-EDIT-FICO-SCORE",
+        "at": "COACTUPC.cbl:2514",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "1280-EDIT-US-STATE-ZIP-CD",
+        "at": "COACTUPC.cbl:2536",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "2000-DECIDE-ACTION",
+        "at": "COACTUPC.cbl:2562",
+        "roles": [],
+        "performs": [
+          "9000-READ-ACCT",
+          "9600-WRITE-PROCESSING",
+          "ABEND-ROUTINE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9000-READ-ACCT",
+        "at": "COACTUPC.cbl:3608",
+        "roles": [],
+        "performs": [
+          "9200-GETCARDXREF-BYACCT",
+          "9300-GETACCTDATA-BYACCT",
+          "9400-GETCUSTDATA-BYCUST",
+          "9500-STORE-FETCHED-DATA"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9200-GETCARDXREF-BYACCT",
+        "at": "COACTUPC.cbl:3650",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9300-GETACCTDATA-BYACCT",
+        "at": "COACTUPC.cbl:3701",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9400-GETCUSTDATA-BYCUST",
+        "at": "COACTUPC.cbl:3752",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9500-STORE-FETCHED-DATA",
+        "at": "COACTUPC.cbl:3801",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "9600-WRITE-PROCESSING",
+        "at": "COACTUPC.cbl:3888",
+        "roles": [],
+        "performs": [
+          "9700-CHECK-CHANGE-IN-REC"
+        ],
+        "calls": []
+      },
+      {
+        "name": "9700-CHECK-CHANGE-IN-REC",
+        "at": "COACTUPC.cbl:4109",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-DATE-CCYYMMDD",
+        "at": "CSUTLDPY.cpy:18",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-YEAR-CCYY",
+        "at": "CSUTLDPY.cpy:25",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-MONTH",
+        "at": "CSUTLDPY.cpy:91",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-DAY",
+        "at": "CSUTLDPY.cpy:150",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-DAY-MONTH-YEAR",
+        "at": "CSUTLDPY.cpy:209",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "EDIT-DATE-LE",
+        "at": "CSUTLDPY.cpy:284",
+        "roles": [
+          "external-call"
+        ],
+        "performs": [],
+        "calls": [
+          "CSUTLDTC"
+        ]
+      },
+      {
+        "name": "EDIT-DATE-OF-BIRTH",
+        "at": "CSUTLDPY.cpy:341",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CSUTLDTC",
+        "at": "CSUTLDPY.cpy:293"
+      },
+      {
+        "name": "CSUTLDTC",
+        "at": "CSUTLDPY.cpy:293"
+      },
+      {
+        "name": "CSUTLDTC",
+        "at": "CSUTLDPY.cpy:293"
+      },
+      {
+        "name": "CSUTLDTC",
+        "at": "CSUTLDPY.cpy:293"
+      }
+    ],
+    "segments": []
+  }
+}

@@ -74,6 +74,9 @@ source="$dest/patched/COACTVWC.cbl"
 sed 's/[[:space:]]\+$//' "$upstream/app/cbl/COACTVWC.cbl" > "$normalized"
 patch --batch --forward --silent --output "$source" "$normalized" oracle/patches/COACTVWC-account-query.patch
 "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COACTVWC-fallback" "$source"
+source="$dest/patched/COACTUPC.cbl"
+python3 tools/prepare_account_update_oracle.py "$upstream/app/cbl/COACTUPC.cbl" "$source"
+"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COACTUPC-fallback" "$source"
 python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"

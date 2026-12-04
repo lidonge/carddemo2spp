@@ -1,0 +1,353 @@
+domain carddemo;
+
+Enum AccountUpdateAction { Load, Review, Confirm }
+Enum AccountUpdateLookup { Found, Missing, Failed }
+Enum AccountUpdateOutcome {
+    Loaded, MissingAccountId, InvalidAccountId, MissingCrossReference, CrossReferenceError,
+    MissingAccount, AccountReadError, MissingCustomer, CustomerReadError,
+    NoChange, InvalidChange, AwaitingConfirmation, AccountLockFailed, CustomerLockFailed,
+    Stale, ReadyToSave, WriteFailed, Saved
+}
+Enum AccountUpdateState { Unloaded, Reviewing, Invalid, AwaitingConfirmation, AccountLockFailed, WriteFailed, Completed }
+Enum AccountUpdateField {
+    None, Status, OpenDate, CreditLimit, ExpiryDate, CashLimit, ReissueDate, Balance, CycleCredit, CycleDebit,
+    SsnArea, SsnGroup, SsnSerial, BirthDate, Fico, FirstName, MiddleName, LastName, Address, State,
+    Zip, City, Country, PhoneOne, PhoneTwo, Eft, PrimaryHolder, StateZip
+}
+Enum AccountUpdateCheck {
+    Required, YesNo, Money, Alpha, OptionalAlpha, Digits, SsnArea, Fico, State, StateZip,
+    DateYear, DateMonth, DateDay, DateCalendar, BirthDate, PhoneArea, PhonePrefix, PhoneLine
+}
+Enum AccountUpdateIssue {
+    None, Required, YesNo, Money, Alpha, Digits, Zero, SsnArea, Fico, State, StateZip,
+    YearRequired, YearDigits, Century, MonthRequired, MonthRange, DayRequired, DayRange,
+    MonthLength, FebruaryLength, LeapYear, BirthDate,
+    AreaRequired, AreaDigits, AreaZero, AreaCode, PrefixRequired, PrefixDigits, PrefixZero,
+    LineRequired, LineDigits, LineZero
+}
+
+Role AccountUpdateFacts {
+    AccountUpdateAction action;
+    boolean accountSupplied;
+    boolean accountNumeric;
+    boolean accountNonzero;
+    AccountUpdateLookup crossReference;
+    AccountUpdateLookup account;
+    AccountUpdateLookup customer;
+}
+Role AccountUpdateComparison {
+    String previous;
+    String proposed;
+    String original;
+    String current;
+}
+Role AccountUpdateEdit {
+    AccountUpdateField field;
+    AccountUpdateCheck rule;
+    boolean supplied;
+    boolean validShape;
+    boolean inReferenceData;
+    int number;
+    int year;
+    int month;
+    int day;
+}
+Contract AccountUpdatePlan {
+    AccountUpdateOutcome outcome;
+    AccountUpdateState state;
+    AccountUpdateField field;
+    AccountUpdateIssue issue;
+    boolean different;
+    boolean stale;
+    boolean useCrossReference;
+    boolean projectMasters;
+    boolean persist;
+}
+
+atomic calculate loadAccountUpdate(AccountUpdateFacts, AccountUpdatePlan) {
+    AccountUpdatePlan.state = AccountUpdateState.Unloaded;
+    if (!AccountUpdateFacts.accountSupplied) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.MissingAccountId;
+    } else if (!AccountUpdateFacts.accountNumeric || !AccountUpdateFacts.accountNonzero) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.InvalidAccountId;
+    } else if (AccountUpdateFacts.crossReference == AccountUpdateLookup.Failed) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.CrossReferenceError;
+    } else if (AccountUpdateFacts.crossReference == AccountUpdateLookup.Missing) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.MissingCrossReference;
+    } else {
+        AccountUpdatePlan.useCrossReference = true;
+        AccountUpdatePlan.projectMasters = true;
+        if (AccountUpdateFacts.customer == AccountUpdateLookup.Found) {
+            AccountUpdatePlan.state = AccountUpdateState.Reviewing;
+        }
+        if (AccountUpdateFacts.customer == AccountUpdateLookup.Failed) {
+            AccountUpdatePlan.outcome = AccountUpdateOutcome.CustomerReadError;
+        } else if (AccountUpdateFacts.account == AccountUpdateLookup.Failed) {
+            AccountUpdatePlan.outcome = AccountUpdateOutcome.AccountReadError;
+        } else if (AccountUpdateFacts.account == AccountUpdateLookup.Missing) {
+            AccountUpdatePlan.outcome = AccountUpdateOutcome.MissingAccount;
+        } else if (AccountUpdateFacts.customer == AccountUpdateLookup.Missing) {
+            AccountUpdatePlan.outcome = AccountUpdateOutcome.MissingCustomer;
+        } else {
+            AccountUpdatePlan.outcome = AccountUpdateOutcome.Loaded;
+        }
+    }
+}
+
+atomic calculate compareAccountUpdate(AccountUpdateComparison[], AccountUpdatePlan) {
+    AccountUpdatePlan.different = false;
+    AccountUpdatePlan.stale = false;
+    for (AccountUpdateComparison field : AccountUpdateComparison[]) {
+        if (field.previous != field.proposed) {
+            AccountUpdatePlan.different = true;
+        }
+        if (field.original != field.current) {
+            AccountUpdatePlan.stale = true;
+        }
+    }
+}
+
+atomic calculate editAccountUpdate(AccountUpdateEdit[], AccountUpdatePlan) {
+    for (AccountUpdateEdit edit : AccountUpdateEdit[]) {
+        if (AccountUpdatePlan.issue != AccountUpdateIssue.None) {
+            break;
+        }
+        AccountUpdateIssue issue = AccountUpdateIssue.None;
+        if (edit.rule == AccountUpdateCheck.DateYear) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.YearRequired;
+            } else if (!edit.validShape) {
+                issue = AccountUpdateIssue.YearDigits;
+            } else if (edit.number < 1900 || edit.number > 2099) {
+                issue = AccountUpdateIssue.Century;
+            }
+        } else if (edit.rule == AccountUpdateCheck.DateMonth) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.MonthRequired;
+            } else if (!edit.validShape || edit.number < 1 || edit.number > 12) {
+                issue = AccountUpdateIssue.MonthRange;
+            }
+        } else if (edit.rule == AccountUpdateCheck.DateDay) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.DayRequired;
+            } else if (!edit.validShape || edit.number < 1 || edit.number > 31) {
+                issue = AccountUpdateIssue.DayRange;
+            }
+        } else if (edit.rule == AccountUpdateCheck.DateCalendar) {
+            int month = edit.month;
+            if (edit.day == 31 && (month == 2 || month == 4 || month == 6 || month == 9 || month == 11)) {
+                issue = AccountUpdateIssue.MonthLength;
+            } else if (month == 2 && edit.day == 30) {
+                issue = AccountUpdateIssue.FebruaryLength;
+            } else if (month == 2 && edit.day == 29
+                       && (edit.year % 4 != 0 || (edit.year % 100 == 0 && edit.year % 400 != 0))) {
+                issue = AccountUpdateIssue.LeapYear;
+            }
+        } else if (edit.rule == AccountUpdateCheck.BirthDate) {
+            if (edit.number >= edit.year) {
+                issue = AccountUpdateIssue.BirthDate;
+            }
+        } else if (edit.rule == AccountUpdateCheck.PhoneArea) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.AreaRequired;
+            } else if (!edit.validShape) {
+                issue = AccountUpdateIssue.AreaDigits;
+            } else if (edit.number == 0) {
+                issue = AccountUpdateIssue.AreaZero;
+            } else if (!edit.inReferenceData) {
+                issue = AccountUpdateIssue.AreaCode;
+            }
+        } else if (edit.rule == AccountUpdateCheck.PhonePrefix) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.PrefixRequired;
+            } else if (!edit.validShape) {
+                issue = AccountUpdateIssue.PrefixDigits;
+            } else if (edit.number == 0) {
+                issue = AccountUpdateIssue.PrefixZero;
+            }
+        } else if (edit.rule == AccountUpdateCheck.PhoneLine) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.LineRequired;
+            } else if (!edit.validShape) {
+                issue = AccountUpdateIssue.LineDigits;
+            } else if (edit.number == 0) {
+                issue = AccountUpdateIssue.LineZero;
+            }
+        } else if (edit.rule == AccountUpdateCheck.StateZip) {
+            if (!edit.inReferenceData) {
+                issue = AccountUpdateIssue.StateZip;
+            }
+        } else if (edit.supplied || edit.rule != AccountUpdateCheck.OptionalAlpha) {
+            if (!edit.supplied) {
+                issue = AccountUpdateIssue.Required;
+            } else if (edit.rule == AccountUpdateCheck.YesNo) {
+                if (edit.number == 0 && edit.inReferenceData) {
+                    issue = AccountUpdateIssue.Required;
+                } else if (!edit.validShape) {
+                    issue = AccountUpdateIssue.YesNo;
+                }
+            } else if (edit.rule == AccountUpdateCheck.Money) {
+                if (!edit.validShape) {
+                    issue = AccountUpdateIssue.Money;
+                }
+            } else if (edit.rule == AccountUpdateCheck.Alpha || edit.rule == AccountUpdateCheck.OptionalAlpha
+                       || edit.rule == AccountUpdateCheck.State) {
+                if (!edit.validShape) {
+                    issue = AccountUpdateIssue.Alpha;
+                } else if (edit.rule == AccountUpdateCheck.State && !edit.inReferenceData) {
+                    issue = AccountUpdateIssue.State;
+                }
+            } else if (edit.rule != AccountUpdateCheck.Required) {
+                if (!edit.validShape) {
+                    issue = AccountUpdateIssue.Digits;
+                } else if (edit.number == 0) {
+                    issue = AccountUpdateIssue.Zero;
+                } else if (edit.rule == AccountUpdateCheck.SsnArea && (edit.number == 666 || edit.number >= 900)) {
+                    issue = AccountUpdateIssue.SsnArea;
+                } else if (edit.rule == AccountUpdateCheck.Fico && (edit.number < 300 || edit.number > 850)) {
+                    issue = AccountUpdateIssue.Fico;
+                }
+            }
+        }
+        if (issue != AccountUpdateIssue.None) {
+            AccountUpdatePlan.field = edit.field;
+            AccountUpdatePlan.issue = issue;
+        }
+    }
+}
+
+atomic calculate finishAccountUpdate(AccountUpdateFacts, AccountUpdatePlan) {
+    if (!AccountUpdatePlan.different) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.NoChange;
+        AccountUpdatePlan.state = AccountUpdateState.Reviewing;
+    } else if (AccountUpdatePlan.issue != AccountUpdateIssue.None) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.InvalidChange;
+        AccountUpdatePlan.state = AccountUpdateState.Invalid;
+    } else if (AccountUpdateFacts.action == AccountUpdateAction.Review) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.AwaitingConfirmation;
+        AccountUpdatePlan.state = AccountUpdateState.AwaitingConfirmation;
+    } else if (AccountUpdateFacts.account != AccountUpdateLookup.Found) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.AccountLockFailed;
+        AccountUpdatePlan.state = AccountUpdateState.AccountLockFailed;
+    } else if (AccountUpdateFacts.customer != AccountUpdateLookup.Found) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.CustomerLockFailed;
+        AccountUpdatePlan.state = AccountUpdateState.Completed;
+    } else if (AccountUpdatePlan.stale) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.Stale;
+        AccountUpdatePlan.state = AccountUpdateState.Reviewing;
+    } else {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.ReadyToSave;
+        AccountUpdatePlan.state = AccountUpdateState.AwaitingConfirmation;
+        AccountUpdatePlan.persist = true;
+    }
+}
+
+atomic calculate initializeAccountUpdate(AccountUpdatePlan) {
+    AccountUpdatePlan.field = AccountUpdateField.None;
+    AccountUpdatePlan.issue = AccountUpdateIssue.None;
+    AccountUpdatePlan.useCrossReference = false;
+    AccountUpdatePlan.projectMasters = false;
+    AccountUpdatePlan.persist = false;
+}
+
+readonly Scenario serial planCardAccountUpdate(AccountUpdateFacts, AccountUpdateComparison[], AccountUpdateEdit[], AccountUpdatePlan) {
+    initializeAccountUpdate;
+    if (AccountUpdateFacts.action == AccountUpdateAction.Load) {
+        loadAccountUpdate;
+    } else {
+        compareAccountUpdate;
+        if (AccountUpdatePlan.different) {
+            editAccountUpdate;
+        }
+        finishAccountUpdate;
+    }
+}
+
+Entity CardAccountUpdateRow {
+    business("Card account number") String id;
+    String active;
+    long balance;
+    long creditLimit;
+    long cashLimit;
+    String opened;
+    String expires;
+    String reissued;
+    long credit;
+    long debit;
+    String zip;
+    String accountGroup;
+}
+
+Entity CardCustomerUpdateRow {
+    int customer;
+    String first;
+    String middle;
+    String last;
+    String address1;
+    String address2;
+    String address3;
+    String state;
+    String country;
+    String zip;
+    String phone1;
+    String phone2;
+    int ssn;
+    business("Government-issued customer identifier") String governmentId;
+    String birthDate;
+    String eftAccount;
+    String primaryHolder;
+    int fico;
+}
+
+Contract CardAccountUpdateImages {
+    CardAccountUpdateRow observedAccount;
+    CardCustomerUpdateRow observedCustomer;
+    CardAccountUpdateRow proposedAccount;
+    CardCustomerUpdateRow proposedCustomer;
+}
+
+atomic query lockCardAccountUpdateRow(CardAccountUpdateRow);
+atomic query lockCardCustomerUpdateRow(CardCustomerUpdateRow);
+atomic update writeUpdatedCardAccount(CardAccountUpdateRow);
+atomic update writeUpdatedCardCustomer(CardCustomerUpdateRow);
+
+atomic calculate checkLockedAccountUpdate(CardAccountUpdateRow, CardCustomerUpdateRow,
+                                           CardAccountUpdateImages, AccountUpdatePlan) {
+    if (CardAccountUpdateRow != CardAccountUpdateImages.observedAccount
+        || CardCustomerUpdateRow != CardAccountUpdateImages.observedCustomer
+        || CardAccountUpdateRow.id != CardAccountUpdateImages.proposedAccount.id
+        || CardCustomerUpdateRow.customer != CardAccountUpdateImages.proposedCustomer.customer) {
+        AccountUpdatePlan.outcome = AccountUpdateOutcome.Stale;
+        AccountUpdatePlan.state = AccountUpdateState.Reviewing;
+        AccountUpdatePlan.persist = false;
+    }
+}
+
+atomic calculate reportAccountUpdateWriteFailure(AccountUpdatePlan) {
+    AccountUpdatePlan.outcome = AccountUpdateOutcome.WriteFailed;
+    AccountUpdatePlan.state = AccountUpdateState.WriteFailed;
+    AccountUpdatePlan.persist = false;
+}
+
+atomic calculate reportAccountUpdateSaved(AccountUpdatePlan) {
+    AccountUpdatePlan.outcome = AccountUpdateOutcome.Saved;
+    AccountUpdatePlan.state = AccountUpdateState.Completed;
+}
+
+Scenario serial saveCardAccountUpdate(CardAccountUpdateRow, CardCustomerUpdateRow,
+                                      CardAccountUpdateImages, AccountUpdatePlan) {
+    if (AccountUpdatePlan.persist) {
+        transaction {
+            lockCardAccountUpdateRow;
+            lockCardCustomerUpdateRow;
+            checkLockedAccountUpdate;
+            if (AccountUpdatePlan.persist) {
+                writeUpdatedCardAccount(CardAccountUpdateImages.proposedAccount);
+                writeUpdatedCardCustomer(CardAccountUpdateImages.proposedCustomer);
+                reportAccountUpdateSaved;
+            }
+        } fail(AccountUpdatePlan) {
+            reportAccountUpdateWriteFailure;
+        }
+    }
+}

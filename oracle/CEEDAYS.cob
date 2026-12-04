@@ -24,6 +24,16 @@ procedure division using input-date mask-argument lilian-date feedback.
     move 0 to lilian-date
     move 3 to feedback-severity
     evaluate true
+        when mask-length >= 8 and mask-text(1:8) = 'YYYYMMDD'
+            evaluate true
+                when input-length < 8
+                    move 2507 to feedback-code
+                when input-text(1:8) is not numeric
+                    move 2520 to feedback-code
+                when other
+                    move input-text(1:8) to calendar-date
+                    perform validate-calendar
+            end-evaluate
         when mask-length not = 10 or mask-text not = 'YYYY-MM-DD'
             move 2518 to feedback-code
         when input-length < 10

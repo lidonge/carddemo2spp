@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150}
 GENERATED = 64
 
 
@@ -687,6 +687,112 @@ def generated_account_view(rng, index):
                                 accounts=accounts, customers=customers, xrefs=xrefs)
 
 
+def account_update_fixture(name, *, action="Review", request=None, account_change=None,
+                           customer_change=None, missing_rows=(), missing_files=(), fail_write=" "):
+    acct = account(1, balance=1200, limit=100000, cashLimit=20000, opened="2020-02-29",
+                   expires="2028-02-29", reissued="2022-01-20", credit=300, debit=200,
+                   zip="10001", group="STANDARD")
+    cust = dict(customer=7, first="Jane", middle="Alice", last="Demo", address1="25 Main St",
+                address2="Unit 2", address3="New York", state="NY", country="USA", zip="10001",
+                phone1="(212)555-0100", phone2="(212)555-0101", ssn=123456789, governmentId="DEMO",
+                birthDate="1980-03-03", eftAccount="0000000001", primary="Y", fico=650, filler="fixture")
+    proposal = dict(id=acct["id"], active="Y", limit="1000.00", cashLimit="200.00", balance="12.00",
+                    credit="3.00", debit="2.00", openedYear="2020", openedMonth="02", openedDay="29",
+                    expiresYear="2028", expiresMonth="02", expiresDay="29", reissuedYear="2022",
+                    reissuedMonth="01", reissuedDay="20", group="STANDARD", customer="000000007",
+                    ssnArea="123", ssnGroup="45", ssnSerial="6789", birthDateYear="1980",
+                    birthDateMonth="03", birthDateDay="03", fico="650", first="Jane", middle="Alice",
+                    last="Demo", address1="25 Main St", address2="Unit 2", address3="New York", state="NY",
+                    country="USA", zip="10001", phone1Area="212", phone1Prefix="555", phone1Line="0100",
+                    phone2Area="212", phone2Prefix="555", phone2Line="0101", governmentId="DEMO",
+                    eftAccount="0000000001", primary="Y")
+    proposal.update(request or {})
+    rows = dict(accounts=[acct | (account_change or {}), account(2)],
+                customers=[cust | (customer_change or {}), dict(cust, customer=8)],
+                xrefs=[dict(xref(9, 1), customer=7), dict(xref(8, 2), customer=8)])
+    for name_ in missing_rows:
+        rows[name_] = []
+    return name, dict(action=action, request=proposal, before=[acct, cust], **rows,
+                      session=("DEMOUSER", "000000077", "00000000033", "0000000000000088"),
+                      missing_files=list(missing_files), fail_write=fail_write, work_date=20260120)
+
+
+def account_update_edges():
+    for name, reference in (("load", account_id(1)), ("blank", ""), ("wildcard", "*"),
+                            ("zero", account_id(0)), ("nondigits", "not numeric"),
+                            ("short_id", "1"), ("xref_missing", account_id(9))):
+        yield account_update_fixture(name, action="Load", request=dict(id=reference))
+    for name in ("accounts", "customers", "xrefs"):
+        yield account_update_fixture(name + "_missing", action="Load", missing_rows=(name,))
+    for dd in ("ACCTFILE", "CUSTFILE", "XREFFILE"):
+        yield account_update_fixture(dd + "_failed", action="Load", missing_files=(dd,))
+    yield account_update_fixture("account_miss_and_customer_io_error", action="Load",
+                                 missing_rows=("accounts",), missing_files=("CUSTFILE",))
+    yield account_update_fixture("unchanged")
+    yield account_update_fixture("trim_case_fold", request=dict(first=" jAnE ", group=" standard "))
+    yield account_update_fixture("valid_review", request=dict(credit="4.00"))
+    yield account_update_fixture("saves_both_rows", action="Confirm",
+                                 request=dict(credit="4.00", first="Alison", address2="Suite 15"))
+    yield account_update_fixture("optional_fields", action="Confirm",
+                                 request=dict(middle="", phone2Area="", phone2Prefix="", phone2Line=""))
+    yield account_update_fixture("negative_amount", action="Confirm", request=dict(debit="-27.98"))
+    yield account_update_fixture("money_with_grouping", action="Confirm", request=dict(credit="$1,243.28"))
+    yield account_update_fixture("money_truncates_extra_fraction", action="Confirm", request=dict(credit="0.019"))
+    for name, settings in (
+        ("account_lock", dict(missing_rows=("accounts",))),
+        ("customer_lock", dict(missing_rows=("customers",))),
+        ("account_write_failure", dict(fail_write="A")),
+        ("customer_write_rolls_back", dict(fail_write="C")),
+        ("account_stale", dict(account_change=dict(balance=4200))),
+        ("customer_stale", dict(customer_change=dict(last="Different"))),
+        ("case_only_customer_reread", dict(customer_change=dict(first="JANE"))),
+        ("different_phone_spacing", dict(customer_change=dict(phone1="(212)555 0100"))),
+        ("account_address_is_not_compared", dict(account_change=dict(zip="89411"))),
+    ):
+        yield account_update_fixture(name, action="Confirm", request=dict(balance="17.50"), **settings)
+    for name, changes in (
+        ("status_required", dict(active="")), ("status_invalid", dict(active="Q", openedYear="")),
+        ("status_zero", dict(active="0")), ("first_error_wins", dict(active="Q", fico="100", first="2")),
+        ("year_required", dict(openedYear="")), ("year_letters", dict(openedYear="20AA")),
+        ("year_century", dict(openedYear="1899")), ("month_required", dict(openedMonth="")),
+        ("month_range", dict(openedMonth="13")), ("day_required", dict(openedDay="")),
+        ("day_range", dict(openedDay="00")), ("month_length", dict(openedMonth="04", openedDay="31")),
+        ("february_length", dict(openedDay="30")), ("leap_valid", dict(openedYear="2000")),
+        ("leap_invalid", dict(openedYear="1900")), ("future_birth", dict(birthDateYear="2099")),
+        ("today_birth", dict(birthDateYear="2026", birthDateMonth="01", birthDateDay="20")),
+        ("money_required", dict(limit="")), ("money_invalid", dict(limit="no")),
+        ("ssn_area_zero", dict(ssnArea="000")), ("ssn_area_reserved", dict(ssnArea="666")),
+        ("ssn_group_nonnumeric", dict(ssnGroup="AA")), ("ssn_serial_zero", dict(ssnSerial="0000")),
+        ("fico_low", dict(fico="299")), ("fico_min", dict(fico="300")),
+        ("fico_max", dict(fico="850")), ("fico_high", dict(fico="851")),
+        ("first_required", dict(first="")), ("middle_optional_blank", dict(middle="")),
+        ("last_nonalpha", dict(last="D3mo")), ("address_required", dict(address1="")),
+        ("state_unknown", dict(state="ZZ")), ("state_lowercase", dict(state="ny", credit="4.00")),
+        ("zip_zero", dict(zip="00000")), ("zip_mismatch", dict(zip="90210")),
+        ("city_nonalpha", dict(address3="NY2")), ("country_required", dict(country="")),
+        ("phone_area_required", dict(phone1Area="")), ("phone_area_unlisted", dict(phone1Area="000")),
+        ("phone_prefix_nonnumeric", dict(phone2Prefix="abc")), ("phone_line_zero", dict(phone2Line="0000")),
+        ("phone_unlisted_area", dict(phone1Area="999")), ("phone_prefix_required", dict(phone1Prefix="")),
+        ("phone_line_required", dict(phone2Line="")), ("eft_zero", dict(eftAccount="0000000000")),
+        ("eft_nonnumeric", dict(eftAccount="000000000A")), ("primary_bad", dict(primary="0")),
+    ):
+        yield account_update_fixture(name, request=changes)
+
+
+def generated_account_update(rng, index):
+    changes = rng.choice((
+        dict(credit=f"{rng.randint(-10000, 10000)}.25"),
+        dict(openedDay=rng.choice(("01", "29", "30", "31"))),
+        dict(fico=str(rng.randint(290, 860))),
+        dict(state="CA", zip=str(rng.randrange(90000, 97000))),
+        dict(active=rng.choice(("Y", "N", "X"))),
+        dict(phone2Prefix=str(rng.randint(0, 999)).zfill(3)),
+    ))
+    action = rng.choice(("Confirm", "Review"))
+    fail_write = rng.choice((" ", " ", "A", "C")) if action == "Confirm" else " "
+    return account_update_fixture(f"generated_{index:02d}", action=action, request=changes, fail_write=fail_write)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -706,6 +812,7 @@ def cases(program):
         "COTRN00C": (transaction_browse_edges, generated_transaction_browse),
         "COTRN01C": (transaction_view_edges, generated_transaction_view),
         "COACTVWC": (account_view_edges, generated_account_view),
+        "COACTUPC": (account_update_edges, generated_account_update),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

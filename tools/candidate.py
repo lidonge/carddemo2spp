@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from account_extract import extract_accounts
+from account_update import account_update_job
 from account_view import account_view_job
 from billing import bill_job
 from daily_report import daily_report
@@ -42,10 +43,12 @@ class Scenarios:
         if not exc_type and result:
             raise RuntimeError(f"Generated S++ runner exited {result}")
 
-    def run(self, scenario, *, journal_fixture=None, **request):
+    def run(self, scenario, *, journal_fixture=None, account_update_fixture=None, **request):
         envelope = {"scenario": scenario, "request": request}
         if journal_fixture is not None:
             envelope["journalFixture"] = journal_fixture
+        if account_update_fixture is not None:
+            envelope["accountUpdateFixture"] = account_update_fixture
         self.process.stdin.write(json.dumps(envelope) + "\n")
         self.process.stdin.flush()
         for line in self.process.stdout:
@@ -177,6 +180,8 @@ def candidate(program, case, scenarios):
         return daily_report(case, scenarios)
     if program == "COACTVWC":
         return account_view_job(case, scenarios)
+    if program == "COACTUPC":
+        return account_update_job(case, scenarios)
 
     if program == "COTRN00C":
         return transaction_browse_job(case, scenarios)

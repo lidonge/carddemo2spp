@@ -115,3 +115,34 @@ TransactionAddPlan.transactionId = (TransactionAddFacts.previousId + 1) % modulu
 ```
 
 After `9999999999999999`, the new ID is `0000000000000000`. If zero already exists, the original leaves every transaction row intact and returns the draft with a duplicate response. All 112 cases matched the indexed oracle, including this wrap, calendar checks, and copying the last transaction's details to a different card. [Transaction-add evidence](evidence/COTRN02C-difftest.json)
+
+## Before and after · account changes and rollback
+
+COACTUPC rereads the account and the customer at confirmation, compares their business fields with the retained values, and rewrites the account first. If the customer rewrite fails, CICS rolls back the account write. [COACTUPC, AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L3888-L4105)
+
+```cobol
+EXEC CICS REWRITE FILE(LIT-CUSTFILENAME)
+          FROM(CUST-UPDATE-RECORD)
+          RESP(WS-RESP-CD)
+END-EXEC
+IF WS-RESP-CD NOT EQUAL DFHRESP(NORMAL)
+   EXEC CICS SYNCPOINT ROLLBACK END-EXEC
+END-IF
+```
+
+```spp
+transaction {
+    lockCardAccountUpdateRow;
+    lockCardCustomerUpdateRow;
+    checkLockedAccountUpdate;
+    if (AccountUpdatePlan.persist) {
+        writeUpdatedCardAccount(CardAccountUpdateImages.proposedAccount);
+        writeUpdatedCardCustomer(CardAccountUpdateImages.proposedCustomer);
+        reportAccountUpdateSaved;
+    }
+} fail(AccountUpdatePlan) {
+    reportAccountUpdateWriteFailure;
+}
+```
+
+One case raises cycle credit from $3.00 to $4.00 and changes the customer's first name to Alison. Another rejects the customer write at the database and verifies that both rows retain their original bytes. All 142 cases matched the indexed GnuCOBOL oracle, including the response and COMMAREA business fields. [Account-update evidence](evidence/COACTUPC-difftest.json)

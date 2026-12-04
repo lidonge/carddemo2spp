@@ -106,7 +106,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COBIL00C | 572 | 77 | 80 | 0 | 重复交易写失败后仍扣余额，缺 XREF 仍写交易 | 采用确认、账户和余额 guard，lead 修正金额宽度、序号及 quantum transfer |
 | COTRN02C | 783 | 206 | 112 | 0 | 交易 ID 回绕到 0，保留重复写入时的草稿和上一条流水的 filler | 采用字段检查顺序及写入结果分流，lead 修正确认、序号、查找顺序和语法 |
 | COACCT01 | 620 | — | — | — | — | — |
-| COACTUPC | 4236 | — | — | — | — | — |
+| COACTUPC | 4236 | 353 | 142 | 0 | 客户锁失败返回完成状态及错误消息，成功写入把 group 存入原 ZIP 字段 | 草稿混入 Java、码表和状态转移有误，lead 重写 |
 | COACTVWC | 941 | 62 | 82 | 0 | Account master miss 后仍查 customer，后者 I/O 错误可覆盖前者 | 采用输入 guard，lead 补齐两级主档结果、响应投影与错误优先级 |
 | COADM01C | 288 | — | — | — | — | — |
 | COCRDLIC | 1459 | — | — | — | — | — |
@@ -141,6 +141,8 @@ COTRN01C 的 76 例比较交易详情、消息、COMMAREA 和查询后的全部�
 
 COACTVWC 的 82 例比较账户和客户明细、消息、COMMAREA，以及 3 个只读数据集的完整行。GnuCOBOL fallback 保留原程序的 lookup 和金额编辑。金额格式、SSN 标点、定长消息和字段宽度由 APP locale 与 78 行迁移 codec 处理。APP review 有 0 个 holes，部署采用编译并执行验证的 shared testing resource。 `leadkit tests` 缺少该程序的 descriptor。 [COACTVWC SPEC](specs/COACTVWC.json) · [差分明细](evidence/COACTVWC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-累计完成 12 项 core batch 与 5 项 CICS，1,313 例、0 diffs。Round 3 完成 4 个程序，已按程序提交并写入经差分验证的 `lead-corrected` 训练样本。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+COACTUPC 的 142 例比较业务 response、COMMAREA 及完整账户、客户和 XREF 行。确认保存由 APP 生成的 H2 服务在一个 transaction 内锁定并复核两行，再写入两条记录。第二次写入的测试故障由 H2 约束触发，第一行随事务回滚。旧系统的固定宽度、诊断、group 在 ZIP 槽中的历史布局和定长 filler 在迁移边界重现。Scaffolding 单列为 Python codec 294 行、Java DB fixture 97 行、GnuCOBOL boundary generator 179 行。生产 Qwen 生成的草稿混入 Java，且误用州和区号码表，未采用其代码。APP skeleton 的绑定审查过程见 oracle 记录。`leadkit tests` 和 `leadkit triage` 报缺少程序 descriptor，手写差分补足覆盖。初轮 3 例均为候选侧必填诊断差异，已逐例修正。COTRN02C、COTRN01C 和 COACTVWC 回归共 270 例，结果文件与已提交版本逐字节一致。 [COACTUPC SPEC](specs/COACTUPC.json) · [差分明细](evidence/COACTUPC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-后续有 20 项 CICS。下一项是 **COACTUPC**，随后处理卡片列表、详情和更新。COACTUPC 已有独立 cb2j 失败记录，后续按本轮规则先复核该证据，再接 indexed fallback。
+累计完成 12 项 core batch 与 6 项 CICS，1,455 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+
+后续有 19 项 CICS。下一项是 **COCRDLIC**（卡片列表），随后处理 **COCRDSLC**（卡片详情）和 **COCRDUPC**（卡片更新）。

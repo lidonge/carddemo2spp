@@ -19,6 +19,8 @@ import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
 import demo.carddemo.carddemo.model.ProcessExportRowRequest;
 import demo.carddemo.carddemo.model.ProcessImportRowRequest;
+import demo.carddemo.carddemo.model.PlanCardAccountUpdateRequest;
+import demo.carddemo.carddemo.model.SaveCardAccountUpdateRequest;
 import demo.carddemo.carddemo.model.ReportTransactionAddRequest;
 import demo.carddemo.carddemo.model.RouteTransactionAddRequest;
 import demo.carddemo.carddemo.model.SettleBillPaymentRequest;
@@ -48,6 +50,10 @@ public final class ScenarioRunner {
                 if (seedJournal) {
                     TransactionViewFixture.seed(datasource, envelope.required("journalFixture"));
                 }
+                boolean seedMasters = envelope.has("accountUpdateFixture");
+                if (seedMasters) {
+                    AccountUpdateFixture.seed(datasource, envelope.required("accountUpdateFixture"));
+                }
                 Object request = switch (scenario) {
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
@@ -68,12 +74,17 @@ public final class ScenarioRunner {
                     case "browseCardTransactions" -> mapper.treeToValue(facts, BrowseCardTransactionsRequest.class);
                     case "viewCardTransaction" -> mapper.treeToValue(facts, ViewCardTransactionRequest.class);
                     case "viewCardAccount" -> mapper.treeToValue(facts, ViewCardAccountRequest.class);
+                    case "planCardAccountUpdate" -> mapper.treeToValue(facts, PlanCardAccountUpdateRequest.class);
+                    case "saveCardAccountUpdate" -> mapper.treeToValue(facts, SaveCardAccountUpdateRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
                 runtime.executeGeneratedService("carddemo." + scenario, request);
                 ObjectNode response = mapper.valueToTree(request);
                 if (seedJournal) {
                     response.set("journalFixture", TransactionViewFixture.read(datasource, mapper));
+                }
+                if (seedMasters) {
+                    response.set("accountUpdateFixture", AccountUpdateFixture.read(datasource, mapper));
                 }
                 System.out.println("@RESULT " + mapper.writeValueAsString(response));
             }

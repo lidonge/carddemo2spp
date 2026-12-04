@@ -1,6 +1,12 @@
 domain carddemo;
 
 tables entities {
+    table CARD_ACCOUNT_MASTER(CardAccountUpdateRow) {
+        primarykey(CardAccountUpdateRow.id);
+    }
+    table CARD_CUSTOMER_MASTER(CardCustomerUpdateRow) {
+        primarykey(CardCustomerUpdateRow.customer);
+    }
     table CARD_JOURNAL_ROWS(CardJournalRow) {
         primarykey(CardJournalRow.id);
     }
