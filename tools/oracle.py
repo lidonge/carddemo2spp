@@ -121,6 +121,25 @@ def oracle(program, case, work):
     work.mkdir()
     env = environment()
 
+    if program == "CORPT00C":
+        from report_submission import report_fixture_bytes
+
+        request, jobs = work / "REQUEST", work / "JOBS"
+        request.write_bytes(report_fixture_bytes(case))
+        env.update(DD_REQUEST=str(request), DD_JOBS=str(jobs),
+                   COB_CURRENT_DATE=case["today"].replace("-", "/") + " 03:04:05.00")
+        run = subprocess.run([BIN / "CORPT00C-fallback"], capture_output=True, env=env, cwd=work)
+        (work / "job.log").write_bytes(run.stdout + run.stderr)
+        result = {}
+        for line in run.stdout.split(b"\n"):
+            if line.startswith(b"@RESPONSE "):
+                result["response"] = line[len(b"@RESPONSE "):]
+            if line.startswith(b"@COMMAREA "):
+                result["commarea"] = line[len(b"@COMMAREA "):]
+        if len(result) != 2:
+            raise RuntimeError(f"Missing CORPT00C result: {run.stdout!r} {run.stderr!r}")
+        return dict(exit=run.returncode, abend=None, JOBS=jobs.read_bytes(), **result)
+
     def index(mode, schema, dd, raw):
         keyed = work / dd
         env[f"DD_{dd}"] = str(keyed)

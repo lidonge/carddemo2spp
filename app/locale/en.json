@@ -363,5 +363,46 @@
       "LineDigits": "{field}: Line number code must be A 4 digit number.",
       "LineZero": "{field}: Line number code cannot be zero"
     }
+  },
+  "reportSubmission": {
+    "response": {
+      "ChooseType": "Select a report type to print report...",
+      "StartMonthMissing": "Start Date - Month can NOT be empty...",
+      "StartDayMissing": "Start Date - Day can NOT be empty...",
+      "StartYearMissing": "Start Date - Year can NOT be empty...",
+      "EndMonthMissing": "End Date - Month can NOT be empty...",
+      "EndDayMissing": "End Date - Day can NOT be empty...",
+      "EndYearMissing": "End Date - Year can NOT be empty...",
+      "StartMonthInvalid": "Start Date - Not a valid Month...",
+      "StartDayInvalid": "Start Date - Not a valid Day...",
+      "EndMonthInvalid": "End Date - Not a valid Month...",
+      "EndDayInvalid": "End Date - Not a valid Day...",
+      "StartDateInvalid": "Start Date - Not a valid date...",
+      "EndDateInvalid": "End Date - Not a valid date...",
+      "NeedsConfirmation": "Please confirm to print the {period} report...",
+      "Cancelled": "",
+      "InvalidConfirmation": "\"{confirmation}\" is not a valid value to confirm...",
+      "Submitted": "{period} report submitted for printing ...",
+      "QueueFailed": "Unable to Write TDQ (JOBS)..."
+    },
+    "job": [
+      "//TRNRPT00 JOB 'TRAN REPORT',CLASS=A,MSGCLASS=0,",
+      "// NOTIFY=&SYSUID",
+      "//*",
+      "//JOBLIB JCLLIB ORDER=('AWS.M2.CARDDEMO.PROC')",
+      "//*",
+      "//STEP10 EXEC PROC=TRANREPT",
+      "//*",
+      "//STEP05R.SYMNAMES DD *",
+      "TRAN-CARD-NUM,263,16,ZD",
+      "TRAN-PROC-DT,305,10,CH",
+      "PARM-START-DATE,C'{start}'",
+      "PARM-END-DATE,C'{end}'",
+      "/*",
+      "//STEP10R.DATEPARM DD *",
+      "{start} {end}",
+      "/*",
+      "/*EOF"
+    ]
   }
 }

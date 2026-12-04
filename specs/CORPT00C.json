@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "CORPT00C/MAIN-PARA",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "CORPT00C.cbl"
+  },
+  "purpose": "Validate and submit a transaction report job for a selected period.",
+  "inputs": [
+    {
+      "name": "Report selection",
+      "type_or_field": "Monthly, yearly and custom selection indicators. A blank or low-value indicator is absent."
+    },
+    {
+      "name": "Business date",
+      "type_or_field": "Current calendar year and month from the application clock."
+    },
+    {
+      "name": "Custom dates",
+      "type_or_field": "Six raw input components, in start month/day/year then end month/day/year order. Presence is captured separately from unsigned fixed-width number decoding."
+    },
+    {
+      "name": "Confirmation",
+      "type_or_field": "Absent, accepted, cancelled or invalid. Y/y accepts and N/n cancels."
+    },
+    {
+      "name": "Queue acknowledgement",
+      "type_or_field": "Whether the job sink accepted every record."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Plan",
+      "type_or_field": "Report type, inclusive start and end dates, semantic result code, and indication whether request fields are reset."
+    },
+    {
+      "name": "Job effect",
+      "type_or_field": "On confirmation only, application submits fixed 80-byte JCL records to the JOBS sink in order, including the terminator. On failure only the accepted prefix survives."
+    },
+    {
+      "name": "Session",
+      "type_or_field": "Business COMMAREA identity retained across submission."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Multiple selections",
+      "then": "Use monthly before yearly before custom. A selected indicator can be any nonblank non-low byte."
+    },
+    {
+      "when": "No selection",
+      "then": "Return ChooseType without an effect."
+    },
+    {
+      "when": "Monthly",
+      "then": "Use the first through the last day of the current month. February follows Gregorian leap-year rules and December ends on the 31st of the current year."
+    },
+    {
+      "when": "Yearly",
+      "then": "Use January 1 through December 31 of the current year."
+    },
+    {
+      "when": "Custom",
+      "then": "Check missing components in start month, start day, start year, end month, end day, end year order. Return immediately on the first missing component."
+    },
+    {
+      "when": "Custom components present",
+      "then": "Use NUMVAL-C decoded into unsigned two or four digit slots. Invalid numeric text normalizes to zero. Check start month greater than 12, start day greater than 31, end month greater than 12, end day greater than 31 in that order before calendar checks."
+    },
+    {
+      "when": "Calendar validation",
+      "then": "Validate the start then the end date for valid Gregorian month, day and nonzero year. Accept otherwise valid historical dates with date service code 2513. A reversed date interval is accepted."
+    },
+    {
+      "when": "Valid range, confirmation absent",
+      "then": "Return NeedsConfirmation with the selected type and no job effect."
+    },
+    {
+      "when": "Valid range, cancelled",
+      "then": "Return Cancelled and reset inputs, with an empty diagnostic and no job effect."
+    },
+    {
+      "when": "Valid range, invalid confirmation",
+      "then": "Return InvalidConfirmation and pass the offending raw byte to application formatting."
+    },
+    {
+      "when": "Valid range, accepted",
+      "then": "Return Ready to hand the period to the application job sink."
+    },
+    {
+      "when": "Queue write result",
+      "then": "Stop on the first failed queue write. Report QueueFailed without resetting inputs. After the last record succeeds, report Submitted and reset inputs."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Screen and navigation transport are out of scope.",
+    "S++ uses semantic outcomes and calendar fields. APP owns JCL layout and response text.",
+    "The write to an external job sink may succeed only in part and is never retried implicitly."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "The fallback injects a deterministic queue response and observes accepted 80-byte payloads. JES execution and CICS transient-data recovery are outside this unit."
+    }
+  ],
+  "evidence": {
+    "entry": "MAIN-PARA",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "CORPT00C.cbl:163",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-TRNRPT-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-TRNRPT-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "CORPT00C.cbl:208",
+        "roles": [
+          "external-call",
+          "computation",
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-TRNRPT-SCREEN",
+          "SUBMIT-JOB-TO-INTRDR"
+        ],
+        "calls": [
+          "CSUTLDTC"
+        ]
+      },
+      {
+        "name": "SUBMIT-JOB-TO-INTRDR",
+        "at": "CORPT00C.cbl:462",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-TRNRPT-SCREEN",
+          "WIRTE-JOBSUB-TDQ"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WIRTE-JOBSUB-TDQ",
+        "at": "CORPT00C.cbl:515",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-TRNRPT-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "CORPT00C.cbl:540",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-TRNRPT-SCREEN",
+        "at": "CORPT00C.cbl:556",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-CICS",
+        "at": "CORPT00C.cbl:585",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-TRNRPT-SCREEN",
+        "at": "CORPT00C.cbl:596",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "CORPT00C.cbl:609",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "CORPT00C.cbl:633",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [
+      {
+        "name": "CSUTLDTC",
+        "at": "CORPT00C.cbl:392"
+      },
+      {
+        "name": "CSUTLDTC",
+        "at": "CORPT00C.cbl:412"
+      }
+    ],
+    "segments": []
+  }
+}

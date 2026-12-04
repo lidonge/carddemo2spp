@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154}
 GENERATED = 64
 
 
@@ -992,6 +992,75 @@ def generated_card_update(rng, index):
                                missing_file=index % 19 == 0, fail_write=index % 17 == 0)
 
 
+def report_submission_fixture(name, **changes):
+    fixture = dict(today="2024-02-20", custom="X", confirm="Y",
+                   startMonth="02", startDay="01", startYear="2024",
+                   endMonth="02", endDay="29", endYear="2024",
+                   session=["REPORT01", "U", "000000010", "00000000011", "4000000000000012"])
+    return name, fixture | changes
+
+
+def report_submission_edges():
+    edge = report_submission_fixture
+    yield edge("no_selection", custom=" ")
+    yield edge("low_selection", monthly="\0", yearly="\0", custom="\0")
+    yield edge("monthly_beats_yearly_and_custom", monthly="?", yearly="1", startYear="")
+    yield edge("yearly_beats_custom", yearly="N", startYear="")
+    yield edge("monthly_non_leap_century", monthly="X", today="2100-02-14")
+    yield edge("monthly_leap_century", monthly="X", today="2000-02-14")
+    yield edge("monthly_december_rollover", monthly="X", today="2026-12-19")
+    yield edge("monthly_thirty_days", monthly="X", today="2026-04-19")
+    yield edge("confirm_monthly", monthly="X", confirm="")
+    yield edge("confirm_yearly", yearly="X", confirm="\0")
+    yield edge("confirm_custom", confirm="")
+    yield edge("cancel_monthly", monthly="X", confirm="n")
+    yield edge("cancel_custom", confirm="N")
+    yield edge("confirm_lowercase", confirm="y")
+    yield edge("confirm_bad", confirm="X")
+    yield edge("confirm_controls", confirm="?")
+    for field in ("startMonth", "startDay", "startYear", "endMonth", "endDay", "endYear"):
+        yield edge(f"missing_{field}", **{field: ""})
+    yield edge("missing_low_year", endYear="\0" * 4)
+    yield edge("missing_precedes_bad_component", startMonth="99", endYear="")
+    yield edge("start_month_bounds", startMonth="13")
+    yield edge("start_day_bounds", startDay="32")
+    yield edge("end_month_bounds", endMonth="13")
+    yield edge("end_day_bounds", endDay="32")
+    yield edge("component_bounds_precede_calendar", startYear="0000", endDay="32")
+    yield edge("bad_start_beats_bad_end", startDay="00", endMonth="00")
+    yield edge("start_non_leap", startDay="29", startYear="2100")
+    yield edge("end_non_leap", endYear="2100")
+    yield edge("day_thirty_one_in_april", endMonth="04", endDay="31")
+    yield edge("custom_year_zero", startYear="0000")
+    yield edge("historical_warn_allowed", startYear="1500", endYear="1500", endDay="28")
+    yield edge("custom_reverse_range_allowed", startMonth="12", endDay="01")
+    yield edge("legacy_single_digits", startMonth="2", startDay="1")
+    yield edge("legacy_sign_and_currency", startMonth="$2", startDay="-1", startYear="2,24")
+    yield edge("legacy_bad_number_to_zero", startYear="2#4")
+    yield edge("legacy_decimal", startYear="24.9")
+    yield edge("legacy_credit_suffix_ends_number", startYear="2CR4")
+    yield edge("queue_reject_first_line", fail_at=1)
+    yield edge("queue_reject_midstream", fail_at=10)
+    yield edge("queue_reject_terminator", fail_at=17)
+    yield edge("queue_accept_full_deck", fail_at=18)
+
+
+def generated_report_submission(rng, index):
+    year = rng.choice((1582, 1899, 1900, 1999, 2000, 2024, 2099, 2100, 2400))
+    today = f"{max(year, 1601):04}-{rng.randint(1, 12):02}-15"
+    start_month, end_month = (rng.randint(1, 12) for _ in range(2))
+    start_day, end_day = (rng.randint(1, 31) for _ in range(2))
+    return report_submission_fixture(
+        f"generated_{index:03d}", today=today,
+        monthly="X" if index % 9 == 0 else " ", yearly="x" if index % 7 == 0 else " ",
+        startMonth=f"{start_month:02}", endMonth=f"{end_month:02}",
+        startDay=f"{start_day:02}", endDay=f"{end_day:02}",
+        startYear=f"{year:04}", endYear=f"{year:04}",
+        confirm=rng.choice(("Y", "Y", "Y", "N", "?", " ")),
+        fail_at=rng.randint(0, 18) if index % 4 == 0 else 0,
+    )
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1015,6 +1084,7 @@ def cases(program):
         "COCRDLIC": (online_card_list_edges, generated_online_card_list),
         "COCRDSLC": (card_view_edges, generated_card_view),
         "COCRDUPC": (card_update_edges, generated_card_update),
+        "CORPT00C": (report_submission_edges, generated_report_submission),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

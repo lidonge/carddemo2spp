@@ -17,6 +17,7 @@ from indexed_listing import LISTINGS, listing_result
 from migration_export import export_job
 from migration_import import import_job
 from oracle import ACCOUNT, CATEGORY, JOB_DATE, REASONS, REJECT, ROOT, SCRATCH, STAMP, TRAN, pack
+from report_submission import report_submission_job
 from statement import statement
 from statement_file import statement_file_job
 from transaction_add import transaction_add_job
@@ -178,6 +179,8 @@ def interest(case, scenarios, accounts, categories):
 
 
 def candidate(program, case, scenarios):
+    if program == "CORPT00C":
+        return report_submission_job(case, scenarios)
     if program == "CBACT01C":
         return extract_accounts(case, scenarios)
     if program == "CBTRN01C":

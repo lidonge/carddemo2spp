@@ -118,7 +118,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COPAUS0C | 1032 | — | — | — | — | — |
 | COPAUS1C | 604 | — | — | — | — | — |
 | COPAUS2C | 244 | — | — | — | — | — |
-| CORPT00C | 649 | — | — | — | — | — |
+| CORPT00C | 649 | 175 | 109 | 0 | 反向日期区间仍提交。写入失败保留已接受的前缀。 | 采用类型优先级、月末规则及写入结果，lead 修正确认范围、日期编辑和场景调用 |
 | COSGN00C | 260 | — | — | — | — | — |
 | COTRN00C | 699 | 108 | 91 | 0 | 无效搜索仍重置页码，倒查短页保留上页页码及首键 | 采用页上限、lookahead 与状态概念，lead 修正校验、计数、边界和游标 |
 | COTRN01C | 330 | 57 | 76 | 0 | 按文本精确查找，保留字母键与金额和描述字段的 legacy 输出宽度 | 采用 guard 顺序，lead 改用编译器支持的 APP repository 和结果投影 |
@@ -149,6 +149,8 @@ COCRDSLC 的 87 例比较持卡人、到期月份与年份、卡状态、业务�
 
 COCRDUPC 的 108 例比较响应、COMMAREA 的身份、主键、阶段及 before-image / draft 字段，以及每条 150 字节卡记录的 after-image。S++ 在一次 transaction 内读取并锁定卡主档，比较 before-image，再由锁定行扮演 patch Role 并写入。legacy 验证字段和 filler 的空格写入得到保留。同一 H2 主档连续确认两次后，卡片详情查询返回第二次更新的姓名。共享卡主档新增三个属性。Scaffolding 单列为 Python codec 112 行、GnuCOBOL boundary 143 行和共用 Java fixture 60 行。cb2j 的 G1–G10 继续阻止 DB oracle，本轮复现了 28 条未解析的 `EIBAID` 和 4 条 javac 语法错误。APP review 拒绝了无变更的查询提案，最终 bindings 由 Basic CLI 和 H2 验证。`leadkit tests` 和 `leadkit triage` 缺少 COCRDUPC descriptor。COCRDLIC、COCRDSLC 和 COACTUPC 的 322 例回归报告与已提交证据逐字节一致。 [规则卡](specs/COCRDUPC.json) · [差分明细](evidence/COCRDUPC-difftest.json) · [Oracle 限制](evidence/cics-oracle.md)
 
-累计完成 12 项 core batch 与 9 项 CICS，共 1,743 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
+CORPT00C 比较 JOBS 队列的全部 80 字节记录、响应诊断与字段重置标记，以及 COMMAREA 的用户、用户类型、客户、账户和卡号。成功提交写入 17 条记录，含 `/*EOF`。月报选项优先，反向日期区间仍提交，部分写入失败保留已接受的记录。APP locale 渲染 JCL 和响应文案，77 行请求／格式适配与 101 行 oracle boundary 单独计为 scaffolding。APP 草稿没有持久化 holes，两项场景沿用已验证的 shared testing application。`leadkit tests` 缺少 native descriptor，未生成 `.spptest`。 [CORPT00C SPEC](specs/CORPT00C.json) · [差分明细](evidence/CORPT00C-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#corpt00c-report-submission)
+
+累计完成 12 项 core batch 与 10 项 CICS，共 1,852 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 
 剩余 16 项 CICS。下一项为 **CORPT00C**（交易报表提交），优先对照日期校验、提交参数和作业请求的业务结果。
