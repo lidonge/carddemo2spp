@@ -17,6 +17,7 @@ import demo.carddemo.carddemo.model.CompleteReportSubmissionRequest;
 import demo.carddemo.carddemo.model.CompleteCardListRequest;
 import demo.carddemo.carddemo.model.CompileDailyReportRowRequest;
 import demo.carddemo.carddemo.model.CompileStatementStepRequest;
+import demo.carddemo.carddemo.model.DeleteSecurityUserRequest;
 import demo.carddemo.carddemo.model.DispatchStatementFileRequest;
 import demo.carddemo.carddemo.model.ExtractAccountRequest;
 import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
@@ -88,6 +89,7 @@ public final class ScenarioRunner {
                     case "processImportRow" -> mapper.treeToValue(facts, ProcessImportRowRequest.class);
                     case "assessBillPayment" -> mapper.treeToValue(facts, AssessBillPaymentRequest.class);
                     case "updateSecurityUser" -> mapper.treeToValue(facts, UpdateSecurityUserRequest.class);
+                    case "deleteSecurityUser" -> mapper.treeToValue(facts, DeleteSecurityUserRequest.class);
                     case "addSecurityUser" -> mapper.treeToValue(facts, AddSecurityUserRequest.class);
                     case "browseSecurityUsers" -> mapper.treeToValue(facts, BrowseSecurityUsersRequest.class);
                     case "signOn" -> mapper.treeToValue(facts, SignOnRequest.class);

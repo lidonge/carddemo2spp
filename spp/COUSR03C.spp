@@ -1,0 +1,75 @@
+domain carddemo;
+Enum UserDeleteOutcome { Lookup, Delete, MissingUserId, Found, UserNotFound, LookupFailed, Deleted, WriteFailed }
+Role UserDeleteRequest {
+    business("Exact user security key") String userId;
+    boolean deleteRequested;
+    boolean userIdMissing;
+    boolean securityAvailable;
+}
+Contract UserDeleteResult {
+    UserDeleteOutcome outcome;
+    String firstName;
+    String lastName;
+    String userType;
+}
+atomic delete deleteUserSecurityRow(UserSecurityRow);
+
+atomic calculate assessUserDelete(UserDeleteRequest, UserSecurityRow, UserDeleteResult) {
+    UserSecurityRow.userId = UserDeleteRequest.userId;
+    if (UserDeleteRequest.userIdMissing) {
+        UserDeleteResult.outcome = UserDeleteOutcome.MissingUserId;
+    } else if (UserDeleteRequest.deleteRequested) {
+        UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
+        if (UserDeleteRequest.securityAvailable) {
+            UserDeleteResult.outcome = UserDeleteOutcome.Delete;
+        }
+    } else {
+        UserDeleteResult.outcome = UserDeleteOutcome.LookupFailed;
+        if (UserDeleteRequest.securityAvailable) {
+            UserDeleteResult.outcome = UserDeleteOutcome.Lookup;
+        }
+    }
+}
+
+atomic calculate reportUserDeleteLookup(UserSecurityRow[], UserDeleteResult) {
+    UserDeleteResult.outcome = UserDeleteOutcome.UserNotFound;
+    for (UserSecurityRow user : UserSecurityRow[]) {
+        UserDeleteResult.outcome = UserDeleteOutcome.Found;
+        UserDeleteResult.firstName = user.firstName;
+        UserDeleteResult.lastName = user.lastName;
+        UserDeleteResult.userType = user.userType;
+    }
+}
+
+atomic calculate requireLockedUserForDelete(UserSecurityRow, UserDeleteResult) {
+    if (!UserSecurityRow) {
+        UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
+    }
+}
+
+atomic calculate reportUserDeleted(UserDeleteResult) {
+    UserDeleteResult.outcome = UserDeleteOutcome.Deleted;
+}
+
+atomic calculate reportUserDeleteFailure(UserDeleteResult) {
+    UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
+}
+
+Scenario serial deleteSecurityUser(UserDeleteRequest, UserSecurityRow, UserSecurityRow[], UserDeleteResult) {
+    assessUserDelete;
+    if (UserDeleteResult.outcome == UserDeleteOutcome.Lookup) {
+        findSignOnUser;
+        reportUserDeleteLookup;
+    } else if (UserDeleteResult.outcome == UserDeleteOutcome.Delete) {
+        transaction {
+            lockUserSecurityRow;
+            requireLockedUserForDelete;
+            if (UserDeleteResult.outcome == UserDeleteOutcome.Delete) {
+                deleteUserSecurityRow;
+                reportUserDeleted;
+            }
+        } fail(UserDeleteResult) {
+            reportUserDeleteFailure;
+        }
+    }
+}

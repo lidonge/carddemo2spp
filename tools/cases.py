@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161}
 GENERATED = 64
 
 
@@ -1285,6 +1285,39 @@ def generated_user_update(rng, index):
                                userType=rng.choice(("A", "U", "x")))
 
 
+def user_delete_fixture(name, *, delete=True, **options):
+    label, payload = user_update_fixture(name, **options)
+    del payload["save"]
+    return label, payload | {"delete": delete}
+
+
+def user_delete_edges():
+    case = user_delete_fixture
+    yield case("lookup_existing", delete=False)
+    yield case("lookup_missing", delete=False, users=[])
+    yield case("lookup_unavailable", delete=False, missing_file=True)
+    yield case("lookup_blank_key", delete=False, userId="")
+    yield case("lookup_low_key", delete=False, userId="\0" * 8)
+    yield case("delete_existing")
+    yield case("delete_exact_case", userId="NEWUSER")
+    yield case("delete_missing", users=[])
+    yield case("delete_unavailable", missing_file=True)
+    yield case("delete_blank_key", userId="")
+    yield case("delete_low_key", userId="\0" * 8)
+    yield case("delete_embedded_key_space", userId="A USER", users=[dict(userId="A USER")])
+    yield case("delete_leading_key_space", userId=" USER", users=[dict(userId=" USER")])
+    yield case("delete_failed", userId="BlockMe", users=[dict(userId="BlockMe")], fail_write=True)
+
+
+def generated_user_delete(rng, index):
+    key = f"u{rng.randrange(1000000):06}"
+    rows = [dict(userId="OTHER", filler="independent row")]
+    if index % 3:
+        rows.append(dict(userId=key, firstName="Old", lastName=f"Profile {index}",
+                         userType=rng.choice(("A", "U", "x")), filler=f"fixture {index}"))
+    return user_delete_fixture(f"generated_{index:03d}", delete=index % 4 != 0, users=rows, userId=key)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1315,6 +1348,7 @@ def cases(program):
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),
         "COUSR02C": (user_update_edges, generated_user_update),
+        "COUSR03C": (user_delete_edges, generated_user_delete),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

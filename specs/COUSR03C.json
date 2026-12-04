@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "COUSR03C/PROCESS-ENTER-KEY",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "COUSR03C.cbl"
+  },
+  "purpose": "Look up a user security profile or delete an existing user by the exact submitted key.",
+  "inputs": [
+    {
+      "name": "Operation",
+      "type_or_field": "Lookup or delete; first entry can select a lookup key from the calling directory."
+    },
+    {
+      "name": "User ID",
+      "type_or_field": "Exact eight-byte key with no case folding; all spaces or all low values mean omitted."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Result",
+      "type_or_field": "Business outcome, profile on successful lookup and business COMMAREA."
+    }
+  ],
+  "rules": [
+    {
+      "when": "User ID is omitted",
+      "then": "Return missing ID and preserve fields and master records."
+    },
+    {
+      "when": "Lookup uses a nonempty key",
+      "then": "Clear the editable profile first. Return the stored profile when found, missing ID in the index on NOTFND, or lookup failure for other CICS responses."
+    },
+    {
+      "when": "Lookup finds a row",
+      "then": "Return its first name, last name and type."
+    },
+    {
+      "when": "Delete uses a nonempty key",
+      "then": "Attempt DELETE after READ UPDATE even if READ failed, and use the final DELETE result. Without a successful READ UPDATE, keyed deletion is unavailable and the terminal-free response is WriteFailed."
+    },
+    {
+      "when": "DELETE succeeds",
+      "then": "Remove the row and clear the editable response. APP formats the message using the ID up to its first space."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "UserNotFound",
+      "when": "The keyed operation returns NOTFND."
+    },
+    {
+      "code": "LookupFailed",
+      "when": "A lookup fails for any other reason."
+    },
+    {
+      "code": "WriteFailed",
+      "when": "The maintenance write fails for any other reason."
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "User security master",
+      "key": "Exact submitted user ID",
+      "lock": "CICS READ UPDATE for maintenance",
+      "when": "Valid request"
+    },
+    {
+      "operation": "delete",
+      "entity": "User security master",
+      "key": "Locked user ID",
+      "lock": "Same transaction as the read",
+      "when": "Valid maintenance request"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Preserve the business COMMAREA for lookup and maintenance.",
+    "Only the exact keyed row can change."
+  ],
+  "differences": [
+    {
+      "kind": "expected-difference",
+      "detail": "Plain request operations and business response fields replace the terminal boundary. APP locale owns message text and user ID formatting."
+    }
+  ],
+  "evidence": {
+    "entry": "PROCESS-ENTER-KEY",
+    "paragraphs": [
+      {
+        "name": "MAIN-PARA",
+        "at": "COUSR03C.cbl:82",
+        "roles": [],
+        "performs": [
+          "CLEAR-CURRENT-SCREEN",
+          "DELETE-USER-INFO",
+          "PROCESS-ENTER-KEY",
+          "RECEIVE-USRDEL-SCREEN",
+          "RETURN-TO-PREV-SCREEN",
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "PROCESS-ENTER-KEY",
+        "at": "COUSR03C.cbl:142",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "READ-USER-SEC-FILE",
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "DELETE-USER-INFO",
+        "at": "COUSR03C.cbl:174",
+        "roles": [],
+        "performs": [
+          "DELETE-USER-SEC-FILE",
+          "READ-USER-SEC-FILE",
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RETURN-TO-PREV-SCREEN",
+        "at": "COUSR03C.cbl:197",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "SEND-USRDEL-SCREEN",
+        "at": "COUSR03C.cbl:213",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "POPULATE-HEADER-INFO"
+        ],
+        "calls": []
+      },
+      {
+        "name": "RECEIVE-USRDEL-SCREEN",
+        "at": "COUSR03C.cbl:230",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "POPULATE-HEADER-INFO",
+        "at": "COUSR03C.cbl:243",
+        "roles": [
+          "computation"
+        ],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "READ-USER-SEC-FILE",
+        "at": "COUSR03C.cbl:267",
+        "roles": [
+          "control/dispatch"
+        ],
+        "performs": [
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "DELETE-USER-SEC-FILE",
+        "at": "COUSR03C.cbl:305",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLEAR-CURRENT-SCREEN",
+        "at": "COUSR03C.cbl:341",
+        "roles": [],
+        "performs": [
+          "INITIALIZE-ALL-FIELDS",
+          "SEND-USRDEL-SCREEN"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INITIALIZE-ALL-FIELDS",
+        "at": "COUSR03C.cbl:349",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

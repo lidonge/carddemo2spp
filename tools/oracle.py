@@ -244,16 +244,21 @@ def oracle(program, case, work):
         (work / "job.log").write_bytes(job.stdout + job.stderr)
         return dict(exit=job.returncode, abend=None, systemDateReply=job.stdout.removesuffix(b"\n"))
 
-    if program in ("COSGN00C", "COUSR00C", "COUSR01C", "COUSR02C"):
+    if program in ("COSGN00C", "COUSR00C", "COUSR01C", "COUSR02C", "COUSR03C"):
         from sign_on import REQUEST as SIGN_ON_REQUEST, USER_SECURITY
         from user_add import REQUEST as USER_ADD_REQUEST
         from user_browse import REQUEST as USER_BROWSE_REQUEST
         from user_update import REQUEST as USER_UPDATE_REQUEST
+        from user_delete import REQUEST as USER_DELETE_REQUEST
 
         if program == "COSGN00C":
             request = pack(SIGN_ON_REQUEST, case["submission"])
         elif program == "COUSR00C":
             request = pack(USER_BROWSE_REQUEST, case["request"])
+        elif program == "COUSR03C":
+            request = pack(USER_DELETE_REQUEST, case["submission"] | {
+                "delete": "Y" if case["delete"] else "N", "fail": "Y" if case["fail_write"] else "N",
+            })
         elif program == "COUSR02C":
             request = pack(USER_UPDATE_REQUEST, case["submission"] | {
                 "save": "Y" if case["save"] else "N", "fail": "Y" if case["fail_write"] else "N",

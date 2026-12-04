@@ -109,6 +109,8 @@ python3 tools/indexed.py "$dest"
 for source in "$dest"/indexed-*.cob; do
     "${cobc[@]}" -std=ibm -free -x -o "${source%.cob}" "$source"
 done
-source="$dest/patched/COUSR02C.cbl"
-python3 tools/prepare_user_update_oracle.py "$upstream/app/cbl/COUSR02C.cbl" "$source"
-"${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/COUSR02C-fallback" "$source"
+for program in COUSR02C COUSR03C; do
+    source="$dest/patched/$program.cbl"
+    python3 tools/prepare_user_maintenance_oracle.py "$upstream/app/cbl/$program.cbl" "$source"
+    "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/$program-fallback" "$source"
+done

@@ -24,6 +24,8 @@ final class UserSecurityFixture {
             reset.executeUpdate("ALTER TABLE USER_SECURITY DROP CONSTRAINT IF EXISTS FIXTURE_USER_ADD_FAILURE");
             reset.executeUpdate("ALTER TABLE USER_SECURITY DROP CONSTRAINT IF EXISTS FIXTURE_USER_UPDATE_FAILURE");
             reset.executeUpdate("DELETE FROM spp_object_snapshot WHERE object_type = 'UserSecurityRow'");
+
+            reset.executeUpdate("DROP TABLE IF EXISTS FIXTURE_USER_DELETE_GUARD");
             reset.executeUpdate("DELETE FROM USER_SECURITY");
             for (JsonNode row : users) {
                 for (int i = 0; i < FIELDS.size(); i++) {
@@ -33,6 +35,12 @@ final class UserSecurityFixture {
             }
             insert.executeBatch();
             connection.commit();
+            if (fixtures.path("failDelete").asBoolean()) {
+                reset.executeUpdate("CREATE TABLE FIXTURE_USER_DELETE_GUARD ("
+                        + "userId VARCHAR(8) REFERENCES USER_SECURITY(userId))");
+                reset.executeUpdate("INSERT INTO FIXTURE_USER_DELETE_GUARD VALUES ('BlockMe ')");
+                connection.commit();
+            }
             if (fixtures.path("failUpdate").asBoolean()) {
                 reset.executeUpdate("ALTER TABLE USER_SECURITY ADD CONSTRAINT FIXTURE_USER_UPDATE_FAILURE "
                         + "CHECK (firstName <> 'Disallowed fixture  ')");
