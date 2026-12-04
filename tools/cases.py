@@ -1,7 +1,7 @@
 """Deterministic synthetic CardDemo job inputs."""
 from random import Random
 
-SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101}
+SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101, "CBACT02C": 29112}
 GENERATED = 64
 
 
@@ -144,11 +144,35 @@ def generated_account_extract(rng, idx):
     return job(f"generated_{idx:03d}", accounts)
 
 
+def card_row(number, **fields):
+    return dict({"card": card(number), "account": number, "name": "DEMO CARDHOLDER",
+                 "expires": "2030-01-01", "active": "Y"}, **fields)
+
+
+def card_listing_edges():
+    yield "empty", dict(rows=[])
+    yield "missing_input", dict(rows=[], missing_input=True)
+    yield "record_bytes_and_order", dict(rows=[
+        card_row(42, name="A  Z", filler="KEEP TRAILING  "), card_row(2, active="N", cvv=7),
+        card_row(1, name=""),
+    ])
+
+
+def generated_card_listing(rng, idx):
+    numbers = rng.sample(range(1, 50), rng.randrange(1, 9))
+    return f"generated_{idx:03d}", dict(rows=[
+        card_row(number, cvv=rng.randrange(1000), active=rng.choice(["Y", "N", " "]),
+                 name=rng.choice(["KIM  J", "", "DOE/L"]), filler=rng.choice(["", "CARD  PADDING"]))
+        for number in numbers
+    ])
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
         "CBACT04C": (interest_edges, generated_interest),
         "CBACT01C": (account_extract_edges, generated_account_extract),
+        "CBACT02C": (card_listing_edges, generated_card_listing),
     }[program]
     yield from edges()
     rng = Random(SEEDS[program])

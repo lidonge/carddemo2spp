@@ -1,0 +1,26 @@
+domain carddemo;
+
+Enum ListingReadStatus { Record, EndOfFile, IoError }
+
+Role ListingRead {
+    ListingReadStatus status;
+}
+
+Role ListingPlan {
+    int copies;
+    boolean finished;
+}
+
+const int CardRecordCopies = 1;
+
+atomic calculate planCardListing(ListingRead, ListingPlan) {
+    ListingPlan.finished = ListingRead.status != ListingReadStatus.Record;
+    ListingPlan.copies = 0;
+    if (!ListingPlan.finished) {
+        ListingPlan.copies = CardRecordCopies;
+    }
+}
+
+readonly Scenario serial listCardRecord(ListingRead, ListingPlan) {
+    planCardListing;
+}

@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import subprocess
 
+from indexed_listing import LISTINGS
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = ROOT / ".pilot-scratch"
 BIN = SCRATCH / "oracle"
@@ -112,6 +114,21 @@ def oracle(program, case, work):
         path = work / dd
         env[f"DD_{dd}"] = str(path)
         return path
+
+    if program in LISTINGS:
+        listing = LISTINGS[program]
+        if case.get("missing_input"):
+            sequential(listing.dd)
+        else:
+            load(listing.index, listing.dd, listing.layout, case["rows"])
+        job = subprocess.run([BIN / program], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             env=env, cwd=work)
+        (work / "job.log").write_bytes(job.stdout)
+        if job.returncode == 99 and b"ERROR OPENING" in job.stdout and b"CEE3ABD=" in job.stdout:
+            return dict(exit=99, abend="InputOpen", listing=job.stdout)
+        if job.returncode:
+            raise RuntimeError(f"{program}: unexpected exit {job.returncode}\n{job.stdout!r}")
+        return dict(exit=0, abend=None, listing=job.stdout)
 
     if not case.get("missing_account_file"):
         load("account", "ACCTFILE", ACCOUNT, case["accounts"])

@@ -54,7 +54,7 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 | Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects / 兼容行为 | Qwen |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | CBACT01C | 430 | 40 | 69 | 0 | 首次零借方之前保留 7 个零字节，之后非零借方沿用 2525.00 | 采用零值 guard 和数组赋值，lead 修正参与者名、状态保留和常量 |
-| CBACT02C | 178 | — | — | — | 待转换 | — |
+| CBACT02C | 178 | 26 | 67 | 0 | APP 诊断最初少一位前导零，已修正 | 采用状态分流和单次输出，lead 修正参与者、常量并合并终止分支 |
 | CBACT03C | 178 | — | — | — | 待转换 | — |
 | CBCUS01C | 178 | — | — | — | 待转换 | — |
 | CBTRN01C | 494 | — | — | — | 待转换 | — |
@@ -67,3 +67,5 @@ GnuCOBOL 3.1.2.0（Ubuntu 包 `3.1.2-5`，`-std=ibm`，Berkeley DB）直接编�
 CBACT01C 的 64 个生成用例和 5 个边界用例覆盖 107 字节 OUTFILE、110 字节 ARRYFILE、12/39 字节 VBRCFILE payload、原生 GnuCOBOL 变长 framing、退出码和缺失输入文件 abend。COBDATFT shim 依据公开汇编的 type 2 → type 2 分支复制日期字符，涵盖非标准分隔符。Octet 比较采用 ASCII DISPLAY 与 GnuCOBOL 的 4 字节记录头。z/OS BDW/RDW、DISPLAY 诊断和未注入的 I/O 故障仍待验证。 [差分明细](evidence/CBACT01C-difftest.json) · [公开 assembler](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/COBDATFT.asm)
 
 CBACT01C 先完成 SPEC，再用生产 tag `qwen3-coder-spp-c:latest` 起草。APP review 产生 0 个 holes，默认草稿缺少 testing transaction resource；共用 pilot APP 的 resource 通过 Basic CLI 和生成服务验证。编译后、手写作业级边界用例前运行 `leadkit tests CBACT01C`，工具报告缺少 native binding，未生成 `.spptest`。 [规则卡](specs/CBACT01C.json)
+
+CBACT02C 逐字节比较完整 listing，包括 start/end、150 字节记录的尾部填充、主键顺序和缺失输入 abend。APP 文本来自 `app/locale/en.json`，由 pilot 风格的文件适配器渲染。APP review 有 0 个 holes，部署沿用已验证的 testing transaction resource。Native suite 工具报告缺少 binding。 [差分明细](evidence/CBACT02C-difftest.json) · [规则卡](specs/CBACT02C.json)
