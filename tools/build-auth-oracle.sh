@@ -46,7 +46,10 @@ EOF
 "$JAVA_HOME/bin/java" -Xmx6g -jar "$jar" -c "$work/cb2j.conf" -r "$work" > "$work/convert.log" 2>&1 || { tail -20 "$work/convert.log"; exit 1; }
 # the generated external stubs are replaced by the in-repo runtime (same package and class names)
 rm -f "$work"/gen/free/carddemo/external/*.java
+cp -r "$work/gen" "$work/gen.orig"
 python3 tools/patch_auth_oracle.py "$program" "$work/gen"
+mkdir -p evidence/auth-oracle-patches
+(cd "$work" && diff -ru gen.orig gen) > "evidence/auth-oracle-patches/$program.diff" || true
 main=AuthRequestOracle
 [[ $program == COPAUS0C ]] && main=ScreenOracle
 [[ $program == COPAUS1C ]] && main=ScreenOracle

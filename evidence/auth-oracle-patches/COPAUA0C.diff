@@ -1,0 +1,70 @@
+diff -ru gen.orig/free/carddemo/Copaua0c.java gen/free/carddemo/Copaua0c.java
+--- gen.orig/free/carddemo/Copaua0c.java	2026-12-07 06:49:13.167365058 +0800
++++ gen/free/carddemo/Copaua0c.java	2026-12-07 06:49:13.220364928 +0800
+@@ -789,10 +789,10 @@
+             // PA-RQ-MERCHANT-ZIP
+             // PA-RQ-TRANSACTION-ID
+             // END-UNSTRING *<407>
+-            StringUtil.unstring(Copaua0c.this.w01GetBuffer.getSlice(1,Copaua0c.this.w01Datalen.get()),",",new UnstringInto((value)->{pendingAuthRequest.paRqAuthDate = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAuthTime = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqCardNum = CobolString.fixed(CobolString.fixed(value,16), 16);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAuthType = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqCardExpiryDate = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMessageType = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMessageSource = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.getPaRqProcessingCode()=value;}, null,null),new UnstringInto((value)->{wsVariables.wsTransactionAmtAn=value;}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantCatagoryCode = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAcqrCountryCode = CobolString.fixed(CobolString.fixed(value,3), 3);}, null,null),new UnstringInto((value)->{pendingAuthRequest.getPaRqPosEntryMode()=value;}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantId = CobolString.fixed(CobolString.fixed(value,15), 15);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantName = CobolString.fixed(CobolString.fixed(value,22), 22);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantCity = CobolString.fixed(CobolString.fixed(value,13), 13);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantState = CobolString.fixed(CobolString.fixed(value,2), 2);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantZip = CobolString.fixed(CobolString.fixed(value,9), 9);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqTransactionId = CobolString.fixed(CobolString.fixed(value,15), 15);}, null,null));
++            StringUtil.unstring(Copaua0c.this.w01GetBuffer.getSlice(1,Copaua0c.this.w01Datalen.get()),",",new UnstringInto((value)->{pendingAuthRequest.paRqAuthDate = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAuthTime = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqCardNum = CobolString.fixed(CobolString.fixed(value,16), 16);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAuthType = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqCardExpiryDate = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMessageType = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMessageSource = CobolString.fixed(CobolString.fixed(value,6), 6);}, null,null),new UnstringInto((value)->{pendingAuthRequest.setPaRqProcessingCode(CobolNumeric.toInteger(value));}, null,null),new UnstringInto((value)->{wsVariables.wsTransactionAmtAn=value;}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantCatagoryCode = CobolString.fixed(CobolString.fixed(value,4), 4);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqAcqrCountryCode = CobolString.fixed(CobolString.fixed(value,3), 3);}, null,null),new UnstringInto((value)->{pendingAuthRequest.setPaRqPosEntryMode(CobolNumeric.toInteger(value));}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantId = CobolString.fixed(CobolString.fixed(value,15), 15);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantName = CobolString.fixed(CobolString.fixed(value,22), 22);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantCity = CobolString.fixed(CobolString.fixed(value,13), 13);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantState = CobolString.fixed(CobolString.fixed(value,2), 2);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqMerchantZip = CobolString.fixed(CobolString.fixed(value,9), 9);}, null,null),new UnstringInto((value)->{pendingAuthRequest.paRqTransactionId = CobolString.fixed(CobolString.fixed(value,15), 15);}, null,null));
+             // COBOL: COMPUTE PA-RQ-TRANSACTION-AMT =
+             // FUNCTION NUMVAL(WS-TRANSACTION-AMT-AN) *<429>
+-            pendingAuthRequest.paRqTransactionAmt=Function.numval(wsVariables.wsTransactionAmtAn);
++            pendingAuthRequest.paRqTransactionAmt=free.carddemo.oracle.Patch.editSigned(Function.numval(wsVariables.wsTransactionAmtAn),10,2);
+             // COBOL: MOVE PA-RQ-TRANSACTION-AMT  TO WS-TRANSACTION-AMT *<432>
+             wsVariables.wsTransactionAmt=CobolNumeric.toBigDecimal(pendingAuthRequest.paRqTransactionAmt);
+         }
+@@ -914,7 +914,7 @@
+                     VsamRecordOperations.unavailableRead(wsVariables.wsCcxrefFile, cvact03y.xrefCardNum, false, accessStatus);
+                     cicsVsamRecord = null;
+                 } else {
+-                    cicsVsamRecord = wsvariablesWsccxreffileRepository.readRecord(wsVariables.wsCcxrefFile, cvact03y.xrefCardNum, false, accessStatus);
++                    cicsVsamRecord = wsvariablesWsccxreffileRepository.readRecord(wsVariables.wsCcxrefFile, cvact03y.cardXrefRecord.xrefCardNum, false, accessStatus);
+                 }
+                 if (accessStatus.status() == 0 && cicsVsamRecord != null) {
+                     Util.writeBackReference(cicsVsamRecord, cvact03y);
+@@ -1124,7 +1124,7 @@
+             // COBOL: MOVE XREF-ACCT-ID                    TO PA-ACCT-ID *<672>
+             pendingAuthSummary.paAcctId=cvact03y.cardXrefRecord.xrefAcctId;
+             // COBOL: MOVE PA-ACCT-ID TO DLI-SSA4-1-VAL *<673>
+-            dliSsa4_1.dliSsa4_1Val=CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6);
++            dliSsa4_1.dliSsa4_1Val=free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId);
+             // COBOL: MOVE 'GU  ' TO DLI-FUNC-CODE *<674>
+             dliFuncCode="GU  ";
+             // COBOL: CALL 'CBLTDLI' USING DLI-FUNC-CODE
+@@ -1264,7 +1264,7 @@
+                 }
+             }
+             // COBOL: MOVE WS-APPROVED-AMT        TO WS-APPROVED-AMT-DIS *<775>
+-            wsVariables.wsApprovedAmtDis=CobolString.fixed(CobolString.value(wsVariables.wsApprovedAmt),14);
++            wsVariables.wsApprovedAmtDis=free.carddemo.oracle.Patch.editMinusZ(wsVariables.wsApprovedAmt,10,2);
+             // COBOL: STRING PA-RL-CARD-NUM         ','
+             // PA-RL-TRANSACTION-ID   ','
+             // PA-RL-AUTH-ID-CODE     ','
+@@ -1445,7 +1445,7 @@
+             {
+                 int cicsRespCode = 0;
+                 int cicsResp2Code = 0;
+-                wsVariables.wsAbsTime=(System.currentTimeMillis() / 1000L);
++                wsVariables.wsAbsTime=free.carddemo.oracle.Runtime.seconds();
+             }
+             {
+                 int cicsRespCode = 0;
+@@ -1529,7 +1529,7 @@
+             // COBOL: MOVE XREF-ACCT-ID                TO PA-ACCT-ID *<970>
+             pendingAuthSummary.paAcctId=cvact03y.cardXrefRecord.xrefAcctId;
+             // COBOL: MOVE PA-ACCT-ID TO DLI-SSA7-1-VAL *<972>
+-            dliSsa7_1.dliSsa7_1Val=CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6);
++            dliSsa7_1.dliSsa7_1Val=free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId);
+             // COBOL: MOVE 'ISRT' TO DLI-FUNC-CODE *<973>
+             dliFuncCode="ISRT";
+             // COBOL: CALL 'CBLTDLI' USING DLI-FUNC-CODE
+@@ -1622,7 +1622,7 @@
+             {
+                 int cicsRespCode = 0;
+                 int cicsResp2Code = 0;
+-                wsVariables.wsAbsTime=(System.currentTimeMillis() / 1000L);
++                wsVariables.wsAbsTime=free.carddemo.oracle.Runtime.seconds();
+             }
+             {
+                 int cicsRespCode = 0;

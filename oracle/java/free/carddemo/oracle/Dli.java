@@ -73,13 +73,12 @@ public final class Dli {
     private record Ssa(String segment, String value) {}
 
     private static Ssa ssa(Object o) throws IllegalAccessException {
-        return new Ssa(str(field(o, "Seg")).trim(), field(o, "Val") == null ? null : str(field(o, "Val")).trim());
+        return new Ssa(str(field(o, "Seg")).trim(), field(o, "Val") == null ? null : str(field(o, "Val")));
     }
 
-    /** Key image the program builds for an account id: digits left-aligned, cut to the 6-byte SSA value. */
+    /** Key image the program builds for an account id: MOVE of PIC S9(11) COMP-3 to PIC X(6), the six packed bytes. */
     static String accountImage(String acct) {
-        String digits = acct.replaceFirst("^0+(?=.)", "");
-        return digits.length() > 6 ? digits.substring(0, 6) : digits;
+        return Patch.packedAccount(acct);
     }
 
     private static void status(Object pcb, String code, String seg) throws Exception {

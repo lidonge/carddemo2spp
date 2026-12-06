@@ -1,0 +1,57 @@
+diff -ru gen.orig/free/carddemo/Copaus0c.java gen/free/carddemo/Copaus0c.java
+--- gen.orig/free/carddemo/Copaus0c.java	2026-12-07 06:49:35.757310851 +0800
++++ gen/free/carddemo/Copaus0c.java	2026-12-07 06:49:35.815310714 +0800
+@@ -556,7 +556,7 @@
+             }
+             else {
+                 // COBOL: MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA *<252>
+-                carddemoCommarea.copy(CobolString.value(CobolString.subvalue(CobolGroup.stringValue(dfhcommarea),1,cics_eibCalen())));
++                free.carddemo.oracle.Runtime.restoreCommarea(carddemoCommarea);
+                 // COBOL: IF NOT CDEMO-PGM-REENTER *<254>
+                 if (!(CdemoGeneralInfo.CdemopgmcontextEnum.CDEMO_PGM_REENTER.matches(carddemoCommarea.carddemoCommarea.cdemoGeneralInfo.cdemoPgmContext))){
+                     // COBOL: SET CDEMO-PGM-REENTER     TO TRUE *<255>
+@@ -742,7 +742,7 @@
+                             {
+                                 int cicsRespCode = 0;
+                                 int cicsResp2Code = 0;
+-                                CicsRuntime.Response<?> cicsResponse = CicsRuntime.link(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
++                                CicsRuntime.Response<?> cicsResponse = free.carddemo.oracle.Runtime.xctl(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
+                                 cicsRespCode = cicsResponse.resp();
+                                 cicsResp2Code = cicsResponse.resp2();
+                                 if (CicsRuntime.dispatchHandle(cicsRespCode)) {
+@@ -1239,7 +1239,7 @@
+             {
+                 int cicsRespCode = 0;
+                 int cicsResp2Code = 0;
+-                CicsRuntime.Response<?> cicsResponse = CicsRuntime.link(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
++                CicsRuntime.Response<?> cicsResponse = free.carddemo.oracle.Runtime.xctl(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
+                 cicsRespCode = cicsResponse.resp();
+                 cicsResp2Code = cicsResponse.resp2();
+                 if (CicsRuntime.dispatchHandle(cicsRespCode)) {
+@@ -1320,7 +1320,7 @@
+         public void populateHeaderInfo(){
+             // **************************************************************** *<783>
+             // COBOL: MOVE FUNCTION CURRENT-DATE  TO WS-CURDATE-DATA *<785>
+-            csdat01y.wsCurdateData.copy(CobolString.value(Function.currentDate()));
++            csdat01y.wsCurdateData.copy(CobolString.value(free.carddemo.oracle.Runtime.currentDate()));
+             // COBOL: MOVE CCDA-TITLE01           TO TITLE01O OF COPAU0AO *<787>
+             copau00.copau0ai.copau0ai.characters(30, 40, cottl01y.ccdaScreenTitle.ccdaTitle01, false);
+             // COBOL: MOVE CCDA-TITLE02           TO TITLE02O OF COPAU0AO *<788>
+@@ -1672,7 +1672,7 @@
+             pendingAuthSummary.paAcctId=carddemoCommarea.cdemoAccountInfo.cdemoAcctId;
+             //     MOVE XREF-ACCT-ID                    TO PA-ACCT-ID *<1028>
+             // COBOL: MOVE PA-ACCT-ID TO DLI-SSA3-1-VAL *<1029>
+-            dliSsa3_1.dliSsa3_1Val=CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6);
++            dliSsa3_1.dliSsa3_1Val=free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId);
+             // COBOL: MOVE 'GU  ' TO DLI-FUNC-CODE *<1030>
+             dliFuncCode="GU  ";
+             // COBOL: CALL 'CBLTDLI' USING DLI-FUNC-CODE
+@@ -1797,7 +1797,7 @@
+         if (copau0ai == null) {
+             copau0ai = new free.carddemo.models.Copau0ai();
+         }
+-        this.copau00.copau0ai.copy(copau0ai);
++        this.copau00.copau0ai.copau0ai.$cobolBytes(copau0ai.copau0ai.$cobolBytes());
+         Copaus0cHandler handler = new Copaus0cHandler(dfhcommarea,dibstat,dliFuncCode,dliPsbName,dliPcbAddr,dliIoLen,pautbpcb,dliSsa1_1,dliSsa2_1,dliSsa3_1);
+         try {
+             handler.mainPara();

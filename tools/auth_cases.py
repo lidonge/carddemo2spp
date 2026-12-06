@@ -98,6 +98,11 @@ def a0c_edges():
     yield job("amount_large", [request(amount="9999999999.99")])
     yield job("card_not_in_xref", [request(number=9)], xrefs=[xref(1)])
     yield job("account_missing_declines_3100", one, accounts=(), xrefs=[xref(1)], customers=[customer(1)])
+    yield job("account_eleven_digits", [request(1)], accounts=(account(12345678901),), xrefs=[xref(1, account_number=12345678901)],
+              customers=[customer(1)])
+    yield job("accounts_share_first_six_digits", [request(1), request(2, txn="TX0000000000002")],
+              accounts=(account(12345600001), account(12345600002)),
+              xrefs=[xref(1, account_number=12345600001), xref(2, account_number=12345600002)], customers=[customer(1), customer(2)])
     yield job("customer_missing_still_approves", one, customers=[])
     yield job("account_and_customer_missing", one, accounts=(), customers=[])
     yield job("account_missing_but_summary_present", one, accounts=(), xrefs=[xref(1)],
@@ -193,7 +198,7 @@ def screen_case(steps, accounts=(1,), details=(), summaries=None, customers=None
         "xrefs": xrefs if xrefs is not None else [xref(n) for n in numbers],
         "accounts": accts,
         "customers": customers if customers is not None else [dict(customer(n), custFirstName="Ann", custLastName=f"Lee{n}") for n in numbers],
-        "summaries": summaries if summaries is not None else [summary(n) for n in numbers],
+        "summaries": summaries if summaries is not None else [summary(n, cust=n if n < 10**9 else 1) for n in numbers],
         "details": list(details),
         "steps": steps,
     }
@@ -258,6 +263,12 @@ def s0_edges():
         details=rows(1, 5))
     yield "s0_select_on_page_two", screen_case(
         [first, s0_enter(1), {"aid": "PF8"}, s0_enter(1, (2, "S"))], details=rows(1, 9))
+    for big in (12345678901, 12345600002, 99999999999):
+        yield f"s0_long_account_{big}", screen_case(
+            [first, s0_enter(big)], accounts=(12345600001, 12345600002, 12345678901, 99999999999),
+            xrefs=[xref(1, account_number=n) for n in (12345600001, 12345600002, 12345678901, 99999999999)],
+            customers=[customer(1)],
+            details=[dict(r, paCardNum=card(1)) for n in (12345600001, 12345600002, 12345678901, 99999999999) for r in rows(n, 2)])
     yield "s0_pf3_leaves", screen_case([first, {"aid": "PF3"}])
     yield "s0_invalid_key_pf5", screen_case([first, {"aid": "PF5"}])
     yield "s0_invalid_key_clear", screen_case([first, {"aid": "CLEAR"}])

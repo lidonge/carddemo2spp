@@ -26,6 +26,10 @@ COMM = ("carddemoCommarea.copy(CobolString.value(CobolString.subvalue(CobolGroup
         "free.carddemo.oracle.Runtime.restoreCommarea(carddemoCommarea);")
 CURRENT_DATE = ("Function.currentDate()", "free.carddemo.oracle.Runtime.currentDate()")
 
+# D12: MOVE of a PIC S9(11) COMP-3 item to PIC X(6) is emitted as the decimal text cut to 6 characters.
+ACCT_SSA = ("CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6)",
+            "free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId)")
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -48,10 +52,11 @@ PATCHES = {
         # D5: the READ key reads the stale alias copy of the COPY item instead of the live record field.
         ("readRecord(wsVariables.wsCcxrefFile, cvact03y.xrefCardNum,",
          "readRecord(wsVariables.wsCcxrefFile, cvact03y.cardXrefRecord.xrefCardNum,"),
+        (*ACCT_SSA, 2),
     ],
-    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM],
+    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1)],
     "COPAUS1C": [
-        CURRENT_DATE, XCTL, MAP1, COMM,
+        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1),
         # D6: the SEARCH index of WS-DECLINE-REASON-TAB is declared twice in the same class.
         ("        public int wsDeclRsnIdx = 1;\n", "", 1),
         # D7: an open-ended reference modification FIELD(n:) is emitted with a null length argument.

@@ -1,0 +1,83 @@
+diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
+--- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 06:49:52.369272146 +0800
++++ gen/free/carddemo/Copaus1c.java	2026-12-07 06:49:52.416272038 +0800
+@@ -136,7 +136,6 @@
+     }//End model;
+     public static class WsTables implements CobolGroup {
+         // COBOL: 05 WS-DECLINE-REASON-TABLE. *<57>
+-        public int wsDeclRsnIdx = 1;
+         @RecordFormat(width=20)
+         public static final class WsDeclineReasonTabValue extends StructuredRecord {
+             @RecordField(offset=0, width=4, kind=RecordField.Kind.CHARACTERS)
+@@ -478,7 +477,7 @@
+             }
+             else {
+                 // COBOL: MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA *<218>
+-                carddemoCommarea.copy(CobolString.value(CobolString.subvalue(CobolGroup.stringValue(dfhcommarea),1,cics_eibCalen())));
++                free.carddemo.oracle.Runtime.restoreCommarea(carddemoCommarea);
+                 // COBOL: MOVE SPACES                  TO CDEMO-CPVD-FRAUD-DATA *<219>
+                 carddemoCommarea.cdemoCpvdInfo.cdemoCpvdFraudData=CobolString.init(true, 100, CobolString.value(CobolConstant.SPACES));
+                 // COBOL: IF NOT CDEMO-PGM-REENTER *<220>
+@@ -703,7 +702,7 @@
+                             // COBOL: MOVE '-'                        TO AUTHRSNO(5:1) *<373>
+                             copau01.copau1ai.copau1ai.slice(234, 20, 5, 1, "-");
+                             // COBOL: MOVE DECL-DESC(WS-DECL-RSN-IDX) TO AUTHRSNO(6:) *<374>
+-                            copau01.copau1ai.copau1ai.slice(234, 20, 6, null, wsTables.wsDeclineReasonTable.state(4 + java.util.Objects.checkIndex(wsTables.wsDeclRsnIdx - 1, 10) * 20, 16));
++                            copau01.copau1ai.copau1ai.slice(234, 20, 6, 15, wsTables.wsDeclineReasonTable.state(4 + java.util.Objects.checkIndex(wsTables.wsDeclRsnIdx - 1, 10) * 20, 16));
+                         }
+                         return ret;
+                     }
+@@ -714,7 +713,7 @@
+                         // COBOL: MOVE '-'                        TO AUTHRSNO(5:1) *<369>
+                         copau01.copau1ai.copau1ai.slice(234, 20, 5, 1, "-");
+                         // COBOL: MOVE 'ERROR'                    TO AUTHRSNO(6:) *<370>
+-                        copau01.copau1ai.copau1ai.slice(234, 20, 6, null, "ERROR");
++                        copau01.copau1ai.copau1ai.slice(234, 20, 6, 15, "ERROR");
+                     }
+                 }
+                 // COBOL: MOVE PA-PROCESSING-CODE        TO AUTHCDO *<378>
+@@ -744,7 +743,7 @@
+                     // COBOL: MOVE '-'                    TO AUTHFRDO(2:1) *<393>
+                     copau01.copau1ai.copau1ai.slice(395, 10, 2, 1, "-");
+                     // COBOL: MOVE PA-FRAUD-RPT-DATE      TO AUTHFRDO(3:) *<394>
+-                    copau01.copau1ai.copau1ai.slice(395, 10, 3, null, pendingAuthDetails.paFraudRptDate);
++                    copau01.copau1ai.copau1ai.slice(395, 10, 3, 8, pendingAuthDetails.paFraudRptDate);
+                 }
+                 else {
+                     // COBOL: MOVE '-'                    TO AUTHFRDO *<396>
+@@ -774,7 +773,7 @@
+             {
+                 int cicsRespCode = 0;
+                 int cicsResp2Code = 0;
+-                CicsRuntime.Response<?> cicsResponse = CicsRuntime.link(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
++                CicsRuntime.Response<?> cicsResponse = free.carddemo.oracle.Runtime.xctl(carddemoCommarea.cdemoGeneralInfo.cdemoToProgram, carddemoCommarea, null);
+                 cicsRespCode = cicsResponse.resp();
+                 cicsResp2Code = cicsResponse.resp2();
+                 if (CicsRuntime.dispatchHandle(cicsRespCode)) {
+@@ -834,7 +833,7 @@
+         }
+         public void populateHeaderInfo(){
+             // COBOL: MOVE FUNCTION CURRENT-DATE  TO WS-CURDATE-DATA *<458>
+-            csdat01y.wsCurdateData.copy(CobolString.value(Function.currentDate()));
++            csdat01y.wsCurdateData.copy(CobolString.value(free.carddemo.oracle.Runtime.currentDate()));
+             // COBOL: MOVE CCDA-TITLE01           TO TITLE01O OF COPAU1AO *<460>
+             copau01.copau1ai.copau1ai.characters(30, 40, cottl01y.ccdaScreenTitle.ccdaTitle01, false);
+             // COBOL: MOVE CCDA-TITLE02           TO TITLE02O OF COPAU1AO *<461>
+@@ -880,7 +879,7 @@
+             // COBOL: MOVE WS-AUTH-KEY               TO PA-AUTHORIZATION-KEY *<484>
+             GroupAccessCodec.write(pendingAuthDetails.paAuthorizationKey, GroupAccessCodec.owned("PaAuthorizationKey", GroupAccessCodec.layout(8, GroupAccessCodec.packed("paAuthDate9c", 0, 3, 0, 5, 0, GroupAccessCodec.NumberType.INTEGER, true) , GroupAccessCodec.packed("paAuthTime9c", 3, 5, 0, 9, 0, GroupAccessCodec.NumberType.INTEGER, true) )) , CobolUtf8Codec.encodeState(wsVariables.wsAuthKey), 1, 8 - (1) + 1);
+             // COBOL: MOVE PA-ACCT-ID TO DLI-SSA1-1-VAL *<486>
+-            dliSsa1_1.dliSsa1_1Val=CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6);
++            dliSsa1_1.dliSsa1_1Val=free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId);
+             // COBOL: MOVE 'GU  ' TO DLI-FUNC-CODE *<487>
+             dliFuncCode="GU  ";
+             // COBOL: CALL 'CBLTDLI' USING DLI-FUNC-CODE
+@@ -1149,7 +1148,7 @@
+         if (copau1ai == null) {
+             copau1ai = new free.carddemo.models.Copau1ai();
+         }
+-        this.copau01.copau1ai.copy(copau1ai);
++        this.copau01.copau1ai.copau1ai.$cobolBytes(copau1ai.copau1ai.$cobolBytes());
+         Copaus1cHandler handler = new Copaus1cHandler(dfhcommarea,dibstat,dliFuncCode,dliPsbName,dliPcbAddr,dliIoLen,pautbpcb,dliSsa1_1,dliSsa2_1,dliSsa3_1,dliSsa4_1);
+         try {
+             handler.mainPara();
