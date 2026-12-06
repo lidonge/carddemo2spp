@@ -1,0 +1,2 @@
+          10 MQGMO-OPTIONS           PIC S9(9) BINARY.
+          10 MQGMO-WAITINTERVAL      PIC S9(9) BINARY.
