@@ -12,8 +12,8 @@ from pathlib import Path
 from auth_cases import cases
 
 ROOT = Path(__file__).resolve().parent.parent
-MAINS = {"COPAUA0C": "free.carddemo.oracle.AuthRequestOracle", "COPAUS0C": "free.carddemo.oracle.AuthSummaryOracle",
-         "COPAUS1C": "free.carddemo.oracle.AuthDetailOracle"}
+MAINS = {"COPAUA0C": ["free.carddemo.oracle.AuthRequestOracle"], "COPAUS0C": ["free.carddemo.oracle.ScreenOracle", "COPAUS0C"],
+         "COPAUS1C": ["free.carddemo.oracle.ScreenOracle", "COPAUS1C"]}
 
 
 def run_oracle(program, selected):
@@ -21,7 +21,7 @@ def run_oracle(program, selected):
     work = ROOT / ".pilot-scratch/auth" / program
     classpath = (work / "classpath").read_text().strip()
     payload = "".join(json.dumps({"name": name, "case": case}) + "\n" for name, case in selected)
-    done = subprocess.run([str(java), "-Duser.timezone=UTC", "-cp", classpath, MAINS[program]], input=payload,
+    done = subprocess.run([str(java), "-Duser.timezone=UTC", "-cp", classpath, *MAINS[program]], input=payload,
                           capture_output=True, text=True, cwd=ROOT)
     if done.returncode:
         raise RuntimeError(f"oracle exited {done.returncode}: {done.stderr[-2000:]}")

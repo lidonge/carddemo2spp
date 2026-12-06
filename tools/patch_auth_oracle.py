@@ -11,6 +11,21 @@ from pathlib import Path
 
 CLOCK = ("(System.currentTimeMillis() / 1000L)", "free.carddemo.oracle.Runtime.seconds()")
 
+# D1b: FUNCTION CURRENT-DATE feeds the screen header; the oracle needs the fixed case clock.
+# D8: EXEC CICS XCTL is emitted as a LINK that returns, so the statements after it still run.
+XCTL = ("CicsRuntime.link(", "free.carddemo.oracle.Runtime.xctl(")
+# D9: the service wrapper copies the received BMS map into working storage with a group copy that
+# transfers nothing for a CellValue-backed map, so every field arrives blank.
+MAP0 = ("this.copau00.copau0ai.copy(copau0ai);",
+        "this.copau00.copau0ai.copau0ai.$cobolBytes(copau0ai.copau0ai.$cobolBytes());")
+MAP1 = ("this.copau01.copau1ai.copy(copau1ai);",
+        "this.copau01.copau1ai.copau1ai.$cobolBytes(copau1ai.copau1ai.$cobolBytes());")
+# D10: DFHCOMMAREA is decoded with a group stringValue image that loses numeric and alias fields;
+# the oracle restores the COMMAREA fields the previous RETURN passed instead.
+COMM = ("carddemoCommarea.copy(CobolString.value(CobolString.subvalue(CobolGroup.stringValue(dfhcommarea),1,cics_eibCalen())));",
+        "free.carddemo.oracle.Runtime.restoreCommarea(carddemoCommarea);")
+CURRENT_DATE = ("Function.currentDate()", "free.carddemo.oracle.Runtime.currentDate()")
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -34,8 +49,15 @@ PATCHES = {
         ("readRecord(wsVariables.wsCcxrefFile, cvact03y.xrefCardNum,",
          "readRecord(wsVariables.wsCcxrefFile, cvact03y.cardXrefRecord.xrefCardNum,"),
     ],
-    "COPAUS0C": COMMON,
-    "COPAUS1C": COMMON,
+    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM],
+    "COPAUS1C": [
+        CURRENT_DATE, XCTL, MAP1, COMM,
+        # D6: the SEARCH index of WS-DECLINE-REASON-TAB is declared twice in the same class.
+        ("        public int wsDeclRsnIdx = 1;\n", "", 1),
+        # D7: an open-ended reference modification FIELD(n:) is emitted with a null length argument.
+        ("copau1ai.slice(234, 20, 6, null,", "copau1ai.slice(234, 20, 6, 15,"),
+        ("copau1ai.slice(395, 10, 3, null,", "copau1ai.slice(395, 10, 3, 8,"),
+    ],
 }
 
 
@@ -43,10 +65,10 @@ def main():
     program, root = sys.argv[1], Path(sys.argv[2])
     target = next(root.rglob(f"{program.capitalize()}.java"))
     text = target.read_text()
-    for old, new in PATCHES[program]:
+    for old, new, *count in PATCHES[program]:
         if old not in text:
             raise SystemExit(f"patch did not match in {target.name}: {old[:70]}")
-        text = text.replace(old, new)
+        text = text.replace(old, new, *count)
     target.write_text(text)
     print(f"patched {target.name}: {len(PATCHES[program])} replacements")
 

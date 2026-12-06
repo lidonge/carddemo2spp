@@ -6,6 +6,8 @@ import free.cobol2java.cics.DuplicateKeyException;
 import free.cobol2java.cics.RecordNotFoundException;
 import free.cobol2java.java.AccessStatusSink;
 import free.cobol2java.java.CicsCommandStatus;
+import free.cobol2java.java.CicsRuntime;
+import free.cobol2java.java.IService;
 import free.cobol2java.java.CicsTransactionService;
 import free.cobol2java.java.ProgramControlService;
 import free.cobol2java.java.QueueAccessService;
@@ -28,9 +30,48 @@ public final class Runtime {
 
     public static final List<Map<String, Object>> TD_RECORDS = new ArrayList<>();
     public static final List<String> EVENTS = new ArrayList<>();
+    public static final List<Map<String, Object>> XCTL = new ArrayList<>();
+    public static final List<Map<String, Object>> FRAUD_CALLS = new ArrayList<>();
+    public static Map<String, Object> fraudResponse;
+    /** COMMAREA handed over by the previous interaction; EXEC CICS RETURN COMMAREA state, as field values. */
+    public static Map<String, Object> pendingCommarea;
+
+    public static void restoreCommarea(Object target) {
+        if (pendingCommarea != null) Reflect.fill(target, pendingCommarea);
+    }
+
+    /** EXEC CICS XCTL: control never returns to the caller; record the target and the COMMAREA passed. */
+    public static CicsRuntime.Response<Void> xctl(String program, Object commarea, Integer length) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("program", program.trim());
+        row.put("commarea", Reflect.dump(commarea));
+        XCTL.add(row);
+        EVENTS.add("XCTL " + program.trim());
+        throw new TaskReturn();
+    }
+
+    /** The linked-to fraud service (COPAUS2C): records the LINK area and applies the case response. */
+    private static final IService FRAUD = new IService() {
+        @Override public Object invoke(Object... a) { return execute(a); }
+        @Override public Object execute(Object... a) {
+            Map<String, Object> call = new LinkedHashMap<>();
+            call.putAll(Reflect.dump(a[0]));
+            FRAUD_CALLS.add(call);
+            EVENTS.add("LINK COPAUS2C");
+            if (fraudResponse != null) Reflect.fill(a[0], fraudResponse);
+            return null;
+        }
+    };
+
     public static long clockSeconds = 1796515200L; // 2026-12-06T00:00:00Z
 
     public static long seconds() { return clockSeconds; }
+
+    /** FUNCTION CURRENT-DATE image (21 characters) for the fixed case clock, UTC. */
+    public static String currentDate() {
+        return java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss").format(
+                java.time.LocalDateTime.ofEpochSecond(clockSeconds, 0, java.time.ZoneOffset.UTC)) + "00+0000";
+    }
 
     /** In-memory keyed file; records come back as fresh instances of the generated record class. */
     public static final class MapRepo implements CicsCrudRepository<Object, Object> {
@@ -85,7 +126,7 @@ public final class Runtime {
                 if (type == QueueAccessService.class) return (T) QUEUES;
                 return null;
             }
-            @Override public Object getService(String name) { return null; }
+            @Override public Object getService(String name) { return name != null && name.trim().equals("COPAUS2C") ? FRAUD : null; }
             @Override public String getServiceName(Class<?> type) { return type.getName(); }
         });
     }
@@ -130,5 +171,8 @@ public final class Runtime {
         TD_RECORDS.clear();
         EVENTS.clear();
         ServiceManager.clearRepositoryMappings();
+        XCTL.clear();
+        FRAUD_CALLS.clear();
+        fraudResponse = null;
     }
 }

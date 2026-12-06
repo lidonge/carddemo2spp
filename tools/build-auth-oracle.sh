@@ -47,7 +47,12 @@ EOF
 # the generated external stubs are replaced by the in-repo runtime (same package and class names)
 rm -f "$work"/gen/free/carddemo/external/*.java
 python3 tools/patch_auth_oracle.py "$program" "$work/gen"
-find "$work/gen" oracle/java -name '*.java' > "$work/files"
+main=AuthRequestOracle
+[[ $program == COPAUS0C ]] && main=ScreenOracle
+[[ $program == COPAUS1C ]] && main=ScreenOracle
+# each program compiles only its own oracle driver; the runtime classes are shared
+find "$work/gen" oracle/java -name '*.java' | grep -v -E "/Auth(Request|Screen)Oracle.java" > "$work/files"
+[[ ! -f oracle/java/free/carddemo/oracle/$main.java ]] || echo "oracle/java/free/carddemo/oracle/$main.java" >> "$work/files"
 "$JAVA_HOME/bin/javac" -nowarn -cp "$jar:$h2" -d "$work/classes" @"$work/files"
 printf '%s\n' "$work/classes:$jar:$h2" > "$work/classpath"
 echo "built $program oracle: $work/classes"

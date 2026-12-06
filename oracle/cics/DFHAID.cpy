@@ -2,7 +2,7 @@
       * Written for the CardDemo online trial; values follow the
       * documented 3270 AID characters. Only the names CardDemo uses.
        01  DFHAID.
-           02  DFHENTER  PIC X  VALUE ''''.
+           02  DFHENTER  PIC X  VALUE '^'.
            02  DFHCLEAR  PIC X  VALUE '_'.
            02  DFHPA1    PIC X  VALUE '%'.
            02  DFHPA2    PIC X  VALUE '>'.
