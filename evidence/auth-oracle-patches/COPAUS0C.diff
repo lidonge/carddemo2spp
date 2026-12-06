@@ -1,6 +1,15 @@
 diff -ru gen.orig/free/carddemo/Copaus0c.java gen/free/carddemo/Copaus0c.java
---- gen.orig/free/carddemo/Copaus0c.java	2026-12-07 07:12:37.120727263 +0800
-+++ gen/free/carddemo/Copaus0c.java	2026-12-07 07:12:37.167727205 +0800
+--- gen.orig/free/carddemo/Copaus0c.java	2026-12-07 07:35:41.793053557 +0800
++++ gen/free/carddemo/Copaus0c.java	2026-12-07 07:35:41.846053457 +0800
+@@ -542,7 +542,7 @@
+             // COBOL: IF EIBCALEN = 0 *<242>
+             if (Integer.compare(cics_eibCalen(),0)==0){
+                 // COBOL: INITIALIZE CARDDEMO-COMMAREA *<243>
+-                carddemoCommarea=new CarddemoCommarea_Ext();
++                carddemoCommarea=new CarddemoCommarea_Ext(); carddemoCommarea.cdemoCpvsInfo.cdemoCpvsNextPageFlg=" ";
+                 // COBOL: MOVE WS-PGM-AUTH-SMRY    TO CDEMO-TO-PROGRAM *<244>
+                 carddemoCommarea.carddemoCommarea.cdemoGeneralInfo.cdemoToProgram = CobolString.fixed(wsVariables.wsPgmAuthSmry, 8);
+                 // COBOL: SET CDEMO-PGM-REENTER    TO TRUE *<246>
 @@ -556,7 +556,7 @@
              }
              else {
@@ -10,6 +19,17 @@ diff -ru gen.orig/free/carddemo/Copaus0c.java gen/free/carddemo/Copaus0c.java
                  // COBOL: IF NOT CDEMO-PGM-REENTER *<254>
                  if (!(CdemoGeneralInfo.CdemopgmcontextEnum.CDEMO_PGM_REENTER.matches(carddemoCommarea.carddemoCommarea.cdemoGeneralInfo.cdemoPgmContext))){
                      // COBOL: SET CDEMO-PGM-REENTER     TO TRUE *<255>
+@@ -567,8 +567,8 @@
+                     if (CobolNumeric.isNumeric(carddemoCommarea.cdemoAccountInfo.cdemoAcctId)){
+                         // COBOL: MOVE CDEMO-ACCT-ID     TO WS-ACCT-ID
+                         // ACCTIDO OF COPAU0AO *<260>
+-                        wsVariables.wsAcctId=CobolString.value(carddemoCommarea.cdemoAccountInfo.cdemoAcctId);
+-                        copau00.copau0ai.copau0ai.characters(169, 11, carddemoCommarea.cdemoAccountInfo.cdemoAcctId, true);
++                        wsVariables.wsAcctId=String.format(java.util.Locale.ROOT, "%011d", carddemoCommarea.cdemoAccountInfo.cdemoAcctId);
++                        copau00.copau0ai.copau0ai.characters(169, 11, String.format(java.util.Locale.ROOT, "%011d", carddemoCommarea.cdemoAccountInfo.cdemoAcctId), true);
+                     }
+                     else {
+                         // COBOL: MOVE SPACE             TO ACCTIDO OF COPAU0AO *<263>
 @@ -742,7 +742,7 @@
                              {
                                  int cicsRespCode = 0;
@@ -19,6 +39,15 @@ diff -ru gen.orig/free/carddemo/Copaus0c.java gen/free/carddemo/Copaus0c.java
                                  cicsRespCode = cicsResponse.resp();
                                  cicsResp2Code = cicsResponse.resp2();
                                  if (CicsRuntime.dispatchHandle(cicsRespCode)) {
+@@ -985,7 +985,7 @@
+         public void populateAuthList(){
+             // **************************************************************** *<579>
+             // COBOL: MOVE PA-APPROVED-AMT           TO WS-AUTH-AMT *<581>
+-            wsVariables.wsAuthAmt=CobolString.value(pendingAuthDetails.paApprovedAmt);
++            wsVariables.wsAuthAmt=free.carddemo.oracle.Patch.editMinusZ(pendingAuthDetails.paApprovedAmt,8,2);
+             // COBOL: MOVE PA-AUTH-ORIG-TIME(1:2)    TO WS-AUTH-TIME(1:2) *<583>
+             setWsAuthTimeSlice(TextFieldCodec.readSlice(pendingAuthDetails.paAuthOrigTime, 6, 1, 2),1,2);
+             // COBOL: MOVE PA-AUTH-ORIG-TIME(3:2)    TO WS-AUTH-TIME(4:2) *<584>
 @@ -1239,7 +1239,7 @@
              {
                  int cicsRespCode = 0;
@@ -37,6 +66,108 @@ diff -ru gen.orig/free/carddemo/Copaus0c.java gen/free/carddemo/Copaus0c.java
              // COBOL: MOVE CCDA-TITLE01           TO TITLE01O OF COPAU0AO *<787>
              copau00.copau0ai.copau0ai.characters(30, 40, cottl01y.ccdaScreenTitle.ccdaTitle01, false);
              // COBOL: MOVE CCDA-TITLE02           TO TITLE02O OF COPAU0AO *<788>
+@@ -1393,11 +1393,11 @@
+             // COBOL: MOVE CUST-PHONE-NUM-1       TO PHONE1O *<835>
+             copau00.copau0ai.copau0ai.characters(307, 13, cvcus01y.customerRecord.custPhoneNum_1, false);
+             // COBOL: MOVE ACCT-CREDIT-LIMIT      TO WS-DISPLAY-AMT12 *<836>
+-            wsVariables.wsDisplayAmt12=CobolString.value(cvact01y.accountRecord.acctCreditLimit);
++            wsVariables.wsDisplayAmt12=free.carddemo.oracle.Patch.editMinusZ(cvact01y.accountRecord.acctCreditLimit,8,2);
+             // COBOL: MOVE WS-DISPLAY-AMT12       TO CREDLIMO *<837>
+             copau00.copau0ai.copau0ai.characters(347, 12, wsVariables.wsDisplayAmt12, false);
+             // COBOL: MOVE ACCT-CASH-CREDIT-LIMIT TO WS-DISPLAY-AMT9 *<838>
+-            wsVariables.wsDisplayAmt9=CobolString.fixed(CobolString.value(cvact01y.accountRecord.acctCashCreditLimit),9);
++            wsVariables.wsDisplayAmt9=free.carddemo.oracle.Patch.editMinusZ(cvact01y.accountRecord.acctCashCreditLimit,5,2);
+             // COBOL: MOVE WS-DISPLAY-AMT9        TO CASHLIMO *<839>
+             copau00.copau0ai.copau0ai.characters(366, 9, wsVariables.wsDisplayAmt9, false);
+             // COBOL: PERFORM GET-AUTH-SUMMARY *<841>
+@@ -1405,27 +1405,27 @@
+             // COBOL: IF FOUND-PAUT-SMRY-SEG *<843>
+             if (WsSwitches.WspautsmrysegflgEnum.FOUND_PAUT_SMRY_SEG.matches(wsSwitches.wsPautSmrySegFlg)){
+                 // COBOL: MOVE PA-APPROVED-AUTH-CNT   TO WS-DISPLAY-COUNT *<844>
+-                wsVariables.wsDisplayCount=pendingAuthSummary.paApprovedAuthCnt;
++                wsVariables.wsDisplayCount=Math.abs(pendingAuthSummary.paApprovedAuthCnt) % 1000;
+                 // COBOL: MOVE WS-DISPLAY-COUNT       TO APPRCNTO *<845>
+                 copau00.copau0ai.copau0ai.characters(327, 3, String.format(java.util.Locale.ROOT, "%03d", wsVariables.wsDisplayCount), false);
+                 // COBOL: MOVE PA-DECLINED-AUTH-CNT   TO WS-DISPLAY-COUNT *<846>
+-                wsVariables.wsDisplayCount=pendingAuthSummary.paDeclinedAuthCnt;
++                wsVariables.wsDisplayCount=Math.abs(pendingAuthSummary.paDeclinedAuthCnt) % 1000;
+                 // COBOL: MOVE WS-DISPLAY-COUNT       TO DECLCNTO *<847>
+                 copau00.copau0ai.copau0ai.characters(337, 3, String.format(java.util.Locale.ROOT, "%03d", wsVariables.wsDisplayCount), false);
+                 // COBOL: MOVE PA-CREDIT-BALANCE      TO WS-DISPLAY-AMT12 *<848>
+-                wsVariables.wsDisplayAmt12=CobolString.fixed(CobolString.value(pendingAuthSummary.paCreditBalance),12);
++                wsVariables.wsDisplayAmt12=free.carddemo.oracle.Patch.editMinusZ(pendingAuthSummary.paCreditBalance,8,2);
+                 // COBOL: MOVE WS-DISPLAY-AMT12       TO CREDBALO *<849>
+                 copau00.copau0ai.copau0ai.characters(399, 12, wsVariables.wsDisplayAmt12, false);
+                 // COBOL: MOVE PA-CASH-BALANCE        TO WS-DISPLAY-AMT9 *<850>
+-                wsVariables.wsDisplayAmt9=CobolString.fixed(CobolString.value(pendingAuthSummary.paCashBalance),9);
++                wsVariables.wsDisplayAmt9=free.carddemo.oracle.Patch.editMinusZ(pendingAuthSummary.paCashBalance,5,2);
+                 // COBOL: MOVE WS-DISPLAY-AMT9        TO CASHBALO *<851>
+                 copau00.copau0ai.copau0ai.characters(418, 9, wsVariables.wsDisplayAmt9, false);
+                 // COBOL: MOVE PA-APPROVED-AUTH-AMT   TO WS-DISPLAY-AMT9 *<852>
+-                wsVariables.wsDisplayAmt9=CobolString.fixed(CobolString.value(pendingAuthSummary.paApprovedAuthAmt),9);
++                wsVariables.wsDisplayAmt9=free.carddemo.oracle.Patch.editMinusZ(pendingAuthSummary.paApprovedAuthAmt,5,2);
+                 // COBOL: MOVE WS-DISPLAY-AMT9        TO APPRAMTO *<853>
+                 copau00.copau0ai.copau0ai.characters(382, 10, wsVariables.wsDisplayAmt9, false);
+                 // COBOL: MOVE PA-DECLINED-AUTH-AMT   TO WS-DISPLAY-AMT9 *<854>
+-                wsVariables.wsDisplayAmt9=CobolString.fixed(CobolString.value(pendingAuthSummary.paDeclinedAuthAmt),9);
++                wsVariables.wsDisplayAmt9=free.carddemo.oracle.Patch.editMinusZ(pendingAuthSummary.paDeclinedAuthAmt,5,2);
+                 // COBOL: MOVE WS-DISPLAY-AMT9        TO DECLAMTO *<855>
+                 copau00.copau0ai.copau0ai.characters(434, 10, wsVariables.wsDisplayAmt9, false);
+             }
+@@ -1492,7 +1492,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<892>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsAcctId,Integer.MAX_VALUE) + StringUtil.substring(" not found in XREF file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsAcctId,Integer.MAX_VALUE) + StringUtil.substring(" not found in XREF file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<900>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<901>
+@@ -1513,7 +1513,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<907>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading XREF file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading XREF file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<915>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<916>
+@@ -1564,7 +1564,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<942>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" not found in ACCT file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" not found in ACCT file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<950>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<951>
+@@ -1585,7 +1585,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<957>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading ACCT file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Account:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidAcctId.state(0, 11),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading ACCT file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<965>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<966>
+@@ -1636,7 +1636,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<993>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Customer:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidCustId.state(0, 9),Integer.MAX_VALUE) + StringUtil.substring(" not found in CUST file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Customer:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidCustId.state(0, 9),Integer.MAX_VALUE) + StringUtil.substring(" not found in CUST file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<1001>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<1002>
+@@ -1657,7 +1657,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<1008>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Customer:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidCustId.state(0, 9),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading CUST file. Resp:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsRespCdDis,Integer.MAX_VALUE) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsReasCdDis,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring("Customer:",Integer.MAX_VALUE) + StringUtil.substring(wsVariables.wsXrefRid.wsCardRidCustId.state(0, 9),Integer.MAX_VALUE) + StringUtil.substring(" System error while reading CUST file. Resp:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsRespCdDis) + StringUtil.substring(" Reas:",Integer.MAX_VALUE) + String.format(java.util.Locale.ROOT, "%09d", wsVariables.wsReasCdDis), 80);
+                 // COBOL: MOVE -1       TO ACCTIDL OF COPAU0AI *<1016>
+                 CellNumberCodec.write(copau00.copau0ai.copau0ai, 162, 2, CellNumberCodec.Kind.BINARY, 4, 0, true, -1, true);
+                 // COBOL: PERFORM SEND-PAULST-SCREEN *<1017>
 @@ -1672,7 +1672,7 @@
              pendingAuthSummary.paAcctId=carddemoCommarea.cdemoAccountInfo.cdemoAcctId;
              //     MOVE XREF-ACCT-ID                    TO PA-ACCT-ID *<1028>

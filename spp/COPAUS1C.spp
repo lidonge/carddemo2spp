@@ -1,0 +1,94 @@
+domain carddemo;
+
+Enum FraudAction { ReportFraud, RemoveFraud }
+Enum FraudOutcome { Reported, Removed, Refused, LinkFailed, ReplaceFailed }
+
+Role FraudState {
+    String fraudFlag;
+}
+
+Contract FraudRequest {
+    FraudAction action;
+}
+
+Role FraudResultFacts {
+    FraudAction action;
+    boolean linkSucceeded;
+    boolean serviceSucceeded;
+    boolean replaceSucceeded;
+}
+
+Contract FraudResult {
+    FraudOutcome outcome;
+}
+
+Role DeclineReasonQuery {
+    String code;
+}
+
+Contract DeclineReasonResult {
+    boolean found;
+    String description;
+}
+
+atomic calculate decideFraudAction(FraudState, FraudRequest) {
+    if (FraudState.fraudFlag == "F") {
+        FraudRequest.action = FraudAction.RemoveFraud;
+    } else {
+        FraudRequest.action = FraudAction.ReportFraud;
+    }
+}
+
+atomic calculate resolveFraudOutcome(FraudResultFacts, FraudResult) {
+    if (!FraudResultFacts.linkSucceeded) {
+        FraudResult.outcome = FraudOutcome.LinkFailed;
+    } else if (!FraudResultFacts.serviceSucceeded) {
+        FraudResult.outcome = FraudOutcome.Refused;
+    } else if (!FraudResultFacts.replaceSucceeded) {
+        FraudResult.outcome = FraudOutcome.ReplaceFailed;
+    } else if (FraudResultFacts.action == FraudAction.ReportFraud) {
+        FraudResult.outcome = FraudOutcome.Reported;
+    } else {
+        FraudResult.outcome = FraudOutcome.Removed;
+    }
+}
+
+atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {
+    DeclineReasonResult.found = true;
+    if (DeclineReasonQuery.code == "0000") {
+        DeclineReasonResult.description = "APPROVED";
+    } else if (DeclineReasonQuery.code == "3100") {
+        DeclineReasonResult.description = "INVALID CARD";
+    } else if (DeclineReasonQuery.code == "4100") {
+        DeclineReasonResult.description = "INSUFFICNT FUND";
+    } else if (DeclineReasonQuery.code == "4200") {
+        DeclineReasonResult.description = "CARD NOT ACTIVE";
+    } else if (DeclineReasonQuery.code == "4300") {
+        DeclineReasonResult.description = "ACCOUNT CLOSED";
+    } else if (DeclineReasonQuery.code == "4400") {
+        DeclineReasonResult.description = "EXCED DAILY LMT";
+    } else if (DeclineReasonQuery.code == "5100") {
+        DeclineReasonResult.description = "CARD FRAUD";
+    } else if (DeclineReasonQuery.code == "5200") {
+        DeclineReasonResult.description = "MERCHANT FRAUD";
+    } else if (DeclineReasonQuery.code == "5300") {
+        DeclineReasonResult.description = "LOST CARD";
+    } else if (DeclineReasonQuery.code == "9000") {
+        DeclineReasonResult.description = "UNKNOWN";
+    } else {
+        DeclineReasonResult.found = false;
+        DeclineReasonResult.description = "";
+    }
+}
+
+readonly Scenario serial chooseFraudAction(FraudState, FraudRequest) {
+    decideFraudAction;
+}
+
+readonly Scenario serial settleFraudAction(FraudResultFacts, FraudResult) {
+    resolveFraudOutcome;
+}
+
+readonly Scenario serial explainDeclineReason(DeclineReasonQuery, DeclineReasonResult) {
+    lookupDeclineReason;
+}

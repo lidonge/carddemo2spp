@@ -38,6 +38,48 @@ CUST_KEY = ("CobolString.fixed(CobolString.value(CellNumberCodec.readDisplay(wsV
 # delimited text as is, with no truncation or padding to the receiving width.
 AMOUNT_TEXT = ("wsVariables.wsTransactionAmtAn=value;", "wsVariables.wsTransactionAmtAn=CobolString.fixed(value, 13);")
 
+# D4 (screens): the same numeric-edited MOVE gap for the screen amounts, PIC -zzzzzzz9.99 and PIC -zzzz9.99.
+def edit(target, source, digits, fixed=None):
+    old = f"wsVariables.{target}=CobolString.value({source});"
+    if fixed:
+        old = f"wsVariables.{target}=CobolString.fixed(CobolString.value({source}),{fixed});"
+    return (old, f"wsVariables.{target}=free.carddemo.oracle.Patch.editMinusZ({source},{digits},2);")
+
+
+AUTH_AMT = edit("wsAuthAmt", "pendingAuthDetails.paApprovedAmt", 8)
+SCREEN_AMOUNTS = [
+    AUTH_AMT,
+    edit("wsDisplayAmt12", "cvact01y.accountRecord.acctCreditLimit", 8),
+    edit("wsDisplayAmt9", "cvact01y.accountRecord.acctCashCreditLimit", 5, 9),
+    edit("wsDisplayAmt12", "pendingAuthSummary.paCreditBalance", 8, 12),
+    edit("wsDisplayAmt9", "pendingAuthSummary.paCashBalance", 5, 9),
+    edit("wsDisplayAmt9", "pendingAuthSummary.paApprovedAuthAmt", 5, 9),
+    edit("wsDisplayAmt9", "pendingAuthSummary.paDeclinedAuthAmt", 5, 9),
+]
+
+# D13 (screens): a PIC 9(09) DISPLAY item that is a STRING sending item is emitted as the integer text without zeros.
+RESP_DIS = [("StringUtil.substring(wsVariables.%s,Integer.MAX_VALUE)" % name,
+             'String.format(java.util.Locale.ROOT, "%%09d", wsVariables.%s)' % name) for name in ("wsRespCdDis", "wsReasCdDis")]
+
+# D13c (screens): MOVE of PIC 9(11) CDEMO-ACCT-ID to PIC X(11) items (WS-ACCT-ID, ACCTIDO) is emitted as the integer text without zeros.
+ACCT_ID_MOVE = [
+    ("wsVariables.wsAcctId=CobolString.value(carddemoCommarea.cdemoAccountInfo.cdemoAcctId);",
+     'wsVariables.wsAcctId=String.format(java.util.Locale.ROOT, "%011d", carddemoCommarea.cdemoAccountInfo.cdemoAcctId);'),
+    ("copau00.copau0ai.copau0ai.characters(169, 11, carddemoCommarea.cdemoAccountInfo.cdemoAcctId, true);",
+     'copau00.copau0ai.copau0ai.characters(169, 11, String.format(java.util.Locale.ROOT, "%011d", carddemoCommarea.cdemoAccountInfo.cdemoAcctId), true);'),
+]
+
+# D16: INITIALIZE of the COMMAREA group is emitted as a new object, which re-applies the VALUE clause of the
+# next-page switch ('N'); COBOL INITIALIZE sets every alphanumeric item to spaces and ignores VALUE.
+INIT_COMMAREA = ("carddemoCommarea=new CarddemoCommarea_Ext();",
+                 'carddemoCommarea=new CarddemoCommarea_Ext(); carddemoCommarea.cdemoCpvsInfo.cdemoCpvsNextPageFlg=" ";')
+
+# D17: MOVE of a PIC S9(4) COMP count to the unsigned PIC 9(03) WS-DISPLAY-COUNT keeps all four digits, so the later
+# 3-character store keeps the leftmost digits; COBOL drops the high-order digits and the sign (1234 becomes 234).
+DISPLAY_COUNT = [(f"wsVariables.wsDisplayCount=pendingAuthSummary.{name};",
+                  f"wsVariables.wsDisplayCount=Math.abs(pendingAuthSummary.{name}) % 1000;")
+                 for name in ("paApprovedAuthCnt", "paDeclinedAuthCnt")]
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -64,9 +106,9 @@ PATCHES = {
         (*CUST_KEY, 2),
         AMOUNT_TEXT,
     ],
-    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1)],
+    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1), *SCREEN_AMOUNTS, *RESP_DIS, *ACCT_ID_MOVE, INIT_COMMAREA, *DISPLAY_COUNT],
     "COPAUS1C": [
-        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1),
+        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1), AUTH_AMT,
         # D6: the SEARCH index of WS-DECLINE-REASON-TAB is declared twice in the same class.
         ("        public int wsDeclRsnIdx = 1;\n", "", 1),
         # D7: an open-ended reference modification FIELD(n:) is emitted with a null length argument.

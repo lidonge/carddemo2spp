@@ -8,6 +8,12 @@ import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
 import com.servpp.service.runtime.GeneratedApplicationDeployment;
 import demo.carddemo.carddemo.model.AddSecurityUserRequest;
 import demo.carddemo.carddemo.model.AuthorizeCardRequest;
+import demo.carddemo.carddemo.model.ValidateSummaryAccountRequest;
+import demo.carddemo.carddemo.model.SelectSummaryRowRequest;
+import demo.carddemo.carddemo.model.MoveSummaryPageRequest;
+import demo.carddemo.carddemo.model.ChooseFraudActionRequest;
+import demo.carddemo.carddemo.model.SettleFraudActionRequest;
+import demo.carddemo.carddemo.model.ExplainDeclineReasonRequest;
 import demo.carddemo.carddemo.model.AssessBillPaymentRequest;
 import demo.carddemo.carddemo.model.AssessTransactionAddRequest;
 import demo.carddemo.carddemo.model.BrowseCardTransactionsRequest;
@@ -90,6 +96,12 @@ public final class ScenarioRunner {
                     AuthorizationFraudFixture.seed(datasource, envelope.required("authorizationFraudFixture"));
                 }
                 Object request = switch (scenario) {
+                    case "validateSummaryAccount" -> mapper.treeToValue(facts, ValidateSummaryAccountRequest.class);
+                    case "selectSummaryRow" -> mapper.treeToValue(facts, SelectSummaryRowRequest.class);
+                    case "moveSummaryPage" -> mapper.treeToValue(facts, MoveSummaryPageRequest.class);
+                    case "chooseFraudAction" -> mapper.treeToValue(facts, ChooseFraudActionRequest.class);
+                    case "settleFraudAction" -> mapper.treeToValue(facts, SettleFraudActionRequest.class);
+                    case "explainDeclineReason" -> mapper.treeToValue(facts, ExplainDeclineReasonRequest.class);
                     case "authorizeCard" -> mapper.treeToValue(facts, AuthorizeCardRequest.class);
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);

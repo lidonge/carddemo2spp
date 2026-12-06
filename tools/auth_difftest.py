@@ -12,6 +12,7 @@ from pathlib import Path
 
 from auth_a0c import MONEY, a0c_job
 from auth_cases import cases
+from auth_s0c import project_oracle as s0c_project, s0c_job
 from auth_oracle import run_oracle
 from candidate import Scenarios
 
@@ -19,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPARED = {"COPAUA0C": ("error", "replies", "database", "errorLog", "mqOpened", "mqClosed"),
             "COPAUS0C": ("error", "steps", "database", "fraudCalls"),
             "COPAUS1C": ("error", "steps", "database", "fraudCalls")}
-JOBS = {"COPAUA0C": a0c_job}
+JOBS = {"COPAUA0C": a0c_job, "COPAUS0C": s0c_job}
+PROJECT = {"COPAUS0C": s0c_project}
 # non-business screen header fields are masked, see evidence/auth-oracle.md
 SCALED = MONEY | {"paCreditLimit"}
 
@@ -60,7 +62,8 @@ def main():
     with Scenarios() as scenarios:
         for name, case in selected:
             keys = COMPARED[args.program]
-            legacy = {k: normal(oracle[name].get(k)) for k in keys}
+            shown = PROJECT.get(args.program, lambda o: o)(oracle[name])
+            legacy = {k: normal(shown.get(k)) for k in keys}
             try:
                 spp = {k: normal(v) for k, v in JOBS[args.program](case, scenarios).items() if k in keys}
                 diff = differences(legacy, spp)

@@ -1,6 +1,6 @@
 diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
---- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 07:12:54.681705674 +0800
-+++ gen/free/carddemo/Copaus1c.java	2026-12-07 07:12:54.724705621 +0800
+--- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 07:16:35.205451739 +0800
++++ gen/free/carddemo/Copaus1c.java	2026-12-07 07:16:35.245451695 +0800
 @@ -136,7 +136,6 @@
      }//End model;
      public static class WsTables implements CobolGroup {
@@ -18,6 +18,15 @@ diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
                  // COBOL: MOVE SPACES                  TO CDEMO-CPVD-FRAUD-DATA *<219>
                  carddemoCommarea.cdemoCpvdInfo.cdemoCpvdFraudData=CobolString.init(true, 100, CobolString.value(CobolConstant.SPACES));
                  // COBOL: IF NOT CDEMO-PGM-REENTER *<220>
+@@ -676,7 +675,7 @@
+                 // COBOL: MOVE WS-AUTH-TIME              TO AUTHTMO *<353>
+                 copau01.copau1ai.copau1ai.characters(209, 10, wsVariables.wsAuthTime, false);
+                 // COBOL: MOVE PA-APPROVED-AMT           TO WS-AUTH-AMT *<355>
+-                wsVariables.wsAuthAmt=CobolString.value(pendingAuthDetails.paApprovedAmt);
++                wsVariables.wsAuthAmt=free.carddemo.oracle.Patch.editMinusZ(pendingAuthDetails.paApprovedAmt,8,2);
+                 // COBOL: MOVE WS-AUTH-AMT               TO AUTHAMTO *<356>
+                 copau01.copau1ai.copau1ai.characters(274, 12, wsVariables.wsAuthAmt, false);
+                 // COBOL: IF PA-AUTH-RESP-CODE = '00' *<358>
 @@ -703,7 +702,7 @@
                              // COBOL: MOVE '-'                        TO AUTHRSNO(5:1) *<373>
                              copau01.copau1ai.copau1ai.slice(234, 20, 5, 1, "-");

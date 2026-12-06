@@ -269,6 +269,22 @@ def s0_edges():
             xrefs=[xref(1, account_number=n) for n in (12345600001, 12345600002, 12345678901, 99999999999)],
             customers=[customer(1)],
             details=[dict(r, paCardNum=card(1)) for n in (12345600001, 12345600002, 12345678901, 99999999999) for r in rows(n, 2)])
+    full = dict(custId=1, custFirstName="Alexandria", custMiddleName="Bee", custLastName="Montgomery-Smithson",
+                custAddrLine_1="12 Elm Street", custAddrLine_2="Apt 4", custAddrLine_3="Springfield", custAddrStateCd="IL",
+                custAddrZip="627040000", custPhoneNum_1="(217)555-01001")
+    yield "s0_customer_full_details", screen_case([first, s0_enter(1)], customers=[full], details=rows(1, 1))
+    yield "s0_customer_embedded_spaces", screen_case(
+        [first, s0_enter(1)], details=rows(1, 1),
+        customers=[dict(full, custFirstName="Mary Ann", custLastName="De La Cruz", custAddrLine_1="12  Elm", custAddrLine_2="")])
+    yield "s0_amounts_overflow", screen_case(
+        [first, s0_enter(1)], details=[dict(r, paApprovedAmt="123456789.99") for r in rows(1, 2)],
+        accounts=[account(1, limit="123456789.12", cash="1234567.89")],
+        summaries=[summary(1, limit="9000.00", balance="12345678.90", approved=1234, declined=7,
+                           approved_amt="99999.99", declined_amt="123456.78")])
+    yield "s0_amounts_negative", screen_case(
+        [first, s0_enter(1)], details=[dict(r, paApprovedAmt="-5.25") for r in rows(1, 2)],
+        accounts=[account(1, limit="-100.00", cash="-0.50")],
+        summaries=[summary(1, balance="-250.00", approved=0, declined=0, approved_amt="-1.00", declined_amt="-22222.22")])
     yield "s0_pf3_leaves", screen_case([first, {"aid": "PF3"}])
     yield "s0_invalid_key_pf5", screen_case([first, {"aid": "PF5"}])
     yield "s0_invalid_key_clear", screen_case([first, {"aid": "CLEAR"}])
