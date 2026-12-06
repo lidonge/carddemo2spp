@@ -1,0 +1,28 @@
+{
+ "unit": "decideAuthorization",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 27: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const String ResponseCodeApproved = \"00\";\nconst String ResponseCodeDeclined = \"05\";\nconst String Reason0000 = \"0000\";\nconst String Reason3100 = \"3100\";\nconst String Reason4100 = \"4100\";\n\natomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    if (AuthorizationFacts.summaryKnown && AuthorizationFacts.amountCents > availableCents) {\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = Reason4100;\n    } else if (!AuthorizationFacts.summaryKnown && !AuthorizationFacts.accountKnown) {\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = Reason3100;\n    } else if (AuthorizationFacts.amountCents <= availableCents) {\n        AuthorizationDecision.approved = true;\n        AuthorizationDecision.responseCode = ResponseCodeApproved;\n        AuthorizationDecision.reason = Reason0000;\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n    }\n    if (!AuthorizationDecision.approved && AuthorizationDecision.reason == BLANK) {\n        AuthorizationDecision.reason = Reason4100;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "pass",
+     "errors": [],
+     "text": "const String ResponseCodeApproved = \"00\";\nconst String ResponseCodeDeclined = \"05\";\nconst String Reason0000 = \"0000\";\nconst String Reason3100 = \"3100\";\nconst String Reason4100 = \"4100\";\n\natomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    if (AuthorizationFacts.summaryKnown && AuthorizationFacts.amountCents > availableCents) {\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = Reason4100;\n    } else if (!AuthorizationFacts.summaryKnown && !AuthorizationFacts.accountKnown) {\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = Reason3100;\n    } else if (AuthorizationFacts.amountCents <= availableCents) {\n        AuthorizationDecision.approved = true;\n        AuthorizationDecision.responseCode = ResponseCodeApproved;\n        AuthorizationDecision.reason = Reason0000;\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n    }\n    if (!AuthorizationDecision.approved && AuthorizationDecision.reason == \"\") {\n        AuthorizationDecision.reason = Reason4100;\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

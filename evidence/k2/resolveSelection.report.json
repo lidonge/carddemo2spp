@@ -1,0 +1,32 @@
+{
+ "unit": "resolveSelection",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 3: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 4: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 5: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 6: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 7: unknown identifier `BLANK`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    int selector = 0;\n    if (SelectionFacts.selector1 != BLANK) { selector = 1; }\n    else if (SelectionFacts.selector2 != BLANK) { selector = 2; }\n    else if (SelectionFacts.selector3 != BLANK) { selector = 3; }\n    else if (SelectionFacts.selector4 != BLANK) { selector = 4; }\n    else if (SelectionFacts.selector5 != BLANK) { selector = 5; }\n    SelectionResult.row = selector;\n    if (selector == 0 || !SelectionFacts.rowPresent1) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.rowPresent1 && (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\")) {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    int selector = 0;\n    if (SelectionFacts.selector1 != \"\") { selector = 1; }\n    else if (SelectionFacts.selector2 != \"\") { selector = 2; }\n    else if (SelectionFacts.selector3 != \"\") { selector = 3; }\n    else if (SelectionFacts.selector4 != \"\") { selector = 4; }\n    else if (SelectionFacts.selector5 != \"\") { selector = 5; }\n    SelectionResult.row = selector;\n    if (selector == 0 || !SelectionFacts.rowPresent1) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.rowPresent1 && (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\")) {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

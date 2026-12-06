@@ -1,0 +1,30 @@
+const String ResponseCodeApproved = "00";
+const String ResponseCodeDeclined = "05";
+const String Reason0000 = "0000";
+const String Reason3100 = "3100";
+const String Reason4100 = "4100";
+
+atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {
+    long availableCents = 0;
+    if (AuthorizationFacts.summaryKnown) {
+        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;
+    } else if (AuthorizationFacts.accountKnown) {
+        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;
+    }
+    AuthorizationDecision.approved = false;
+    if (AuthorizationFacts.summaryKnown && AuthorizationFacts.amountCents > availableCents) {
+        AuthorizationDecision.responseCode = ResponseCodeDeclined;
+        AuthorizationDecision.reason = Reason4100;
+    } else if (!AuthorizationFacts.summaryKnown && !AuthorizationFacts.accountKnown) {
+        AuthorizationDecision.responseCode = ResponseCodeDeclined;
+        AuthorizationDecision.reason = Reason3100;
+    } else if (AuthorizationFacts.amountCents <= availableCents) {
+        AuthorizationDecision.approved = true;
+        AuthorizationDecision.responseCode = ResponseCodeApproved;
+        AuthorizationDecision.reason = Reason0000;
+        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;
+    }
+    if (!AuthorizationDecision.approved && AuthorizationDecision.reason == "") {
+        AuthorizationDecision.reason = Reason4100;
+    }
+}

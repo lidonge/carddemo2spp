@@ -1,0 +1,19 @@
+atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {
+    PageMoveResult.repositionFromLastKey = false;
+    if (PageMoveFacts.direction == PageMoveDirection.Backward) {
+        if (PageMoveFacts.pageNumber == 1) {
+            PageMoveResult.action = PageMoveAction.AlreadyAtTop;
+        } else {
+            PageMoveResult.action = PageMoveAction.ShowPrevious;
+            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;
+        }
+    } else {
+        if (!PageMoveFacts.nextPageAvailable) {
+            PageMoveResult.action = PageMoveAction.AlreadyAtBottom;
+        } else {
+            PageMoveResult.action = PageMoveAction.ShowNext;
+            PageMoveResult.pageNumber = PageMoveFacts.pageNumber;
+            PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown;
+        }
+    }
+}

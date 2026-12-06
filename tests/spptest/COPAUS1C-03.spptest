@@ -1,0 +1,683 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "s1_generated_19/part-2" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "INSUFFICNT FUND";
+    request {
+        declineReasonQuery = {
+            code = "4100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "INSUFFICNT FUND";
+}
+
+test "s1_generated_20" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = " ";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = true;
+            replaceSucceeded = true;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Reported";
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "F";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "RemoveFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "RemoveFraud";
+            linkSucceeded = true;
+            serviceSucceeded = true;
+            replaceSucceeded = true;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Removed";
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = true;
+            replaceSucceeded = true;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Reported";
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+}
+
+test "s1_generated_20/part-2" scenario chooseFraudAction {
+    request {
+        fraudState = {
+            fraudFlag = "F";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "RemoveFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "RemoveFraud";
+            linkSucceeded = true;
+            serviceSucceeded = true;
+            replaceSucceeded = true;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Removed";
+    request explainDeclineReason {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = true;
+            replaceSucceeded = true;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Reported";
+    request explainDeclineReason {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+}
+
+test "s1_generated_21" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "INSUFFICNT FUND";
+    request {
+        declineReasonQuery = {
+            code = "5100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "CARD FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "5100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "CARD FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "5100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "CARD FRAUD";
+}
+
+test "s1_generated_22" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "3200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == false;
+    expect reply.declineReasonResult.description == "";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = " ";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "3200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == false;
+    expect reply.declineReasonResult.description == "";
+}
+
+test "s1_generated_23" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "4100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "INSUFFICNT FUND";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "4100";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "INSUFFICNT FUND";
+}
+
+test "s1_generated_24" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4400";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "EXCED DAILY LMT";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = " ";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "4400";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "EXCED DAILY LMT";
+    request {
+        declineReasonQuery = {
+            code = "4400";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "EXCED DAILY LMT";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = " ";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "4400";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "EXCED DAILY LMT";
+    request {
+        declineReasonQuery = {
+            code = "4400";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "EXCED DAILY LMT";
+}
+
+test "s1_generated_25" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request {
+        declineReasonQuery = {
+            code = "5300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "LOST CARD";
+    request {
+        declineReasonQuery = {
+            code = "5300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "LOST CARD";
+}
+
+test "s1_generated_26" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "3200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == false;
+    expect reply.declineReasonResult.description == "";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+}
+
+test "s1_generated_27" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "3200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == false;
+    expect reply.declineReasonResult.description == "";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "3200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == false;
+    expect reply.declineReasonResult.description == "";
+}
+
+test "s1_generated_28" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "4300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "ACCOUNT CLOSED";
+    request {
+        declineReasonQuery = {
+            code = "0000";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "APPROVED";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "F";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "RemoveFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "RemoveFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "0000";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "APPROVED";
+    request {
+        declineReasonQuery = {
+            code = "5300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "LOST CARD";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = "R";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "5300";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "LOST CARD";
+}
+
+test "s1_generated_29" scenario explainDeclineReason {
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+    request chooseFraudAction {
+        fraudState = {
+            fraudFlag = " ";
+        };
+        fraudRequest = {};
+    };
+    expect accepted;
+    expect reply.fraudRequest.action == "ReportFraud";
+    request settleFraudAction {
+        fraudResultFacts = {
+            action = "ReportFraud";
+            linkSucceeded = true;
+            serviceSucceeded = false;
+            replaceSucceeded = false;
+        };
+        fraudResult = {};
+    };
+    expect accepted;
+    expect reply.fraudResult.outcome == "Refused";
+    request {
+        declineReasonQuery = {
+            code = "5200";
+        };
+        declineReasonResult = {};
+    };
+    expect accepted;
+    expect reply.declineReasonResult.found == true;
+    expect reply.declineReasonResult.description == "MERCHANT FRAUD";
+}

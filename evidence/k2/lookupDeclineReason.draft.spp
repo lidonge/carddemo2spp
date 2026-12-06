@@ -1,0 +1,37 @@
+const int DeclineReasonCodeLength = 4;
+
+atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {
+    DeclineReasonResult.found = false;
+    DeclineReasonResult.description = "";
+    if (DeclineReasonQuery.code == "0000") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "APPROVED";
+    } else if (DeclineReasonQuery.code == "3100") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "INVALID CARD";
+    } else if (DeclineReasonQuery.code == "4100") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "INSUFFICIENT FUND";
+    } else if (DeclineReasonQuery.code == "4200") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "CARD NOT ACTIVE";
+    } else if (DeclineReasonQuery.code == "4300") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "ACCOUNT CLOSED";
+    } else if (DeclineReasonQuery.code == "4400") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "EXCEED DAILY LIMIT";
+    } else if (DeclineReasonQuery.code == "5100") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "CARD FRAUD";
+    } else if (DeclineReasonQuery.code == "5200") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "MERCHANT FRAUD";
+    } else if (DeclineReasonQuery.code == "5300") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "LOST CARD";
+    } else if (DeclineReasonQuery.code == "9000") {
+        DeclineReasonResult.found = true;
+        DeclineReasonResult.description = "UNKNOWN";
+    }
+}

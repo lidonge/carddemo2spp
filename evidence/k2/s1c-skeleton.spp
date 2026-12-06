@@ -1,0 +1,32 @@
+domain carddemo;
+
+Enum FraudAction { ReportFraud, RemoveFraud }
+Enum FraudOutcome { Reported, Removed, Refused, LinkFailed, ReplaceFailed }
+
+Role FraudState {
+    String fraudFlag;
+}
+
+Contract FraudRequest {
+    FraudAction action;
+}
+
+Role FraudResultFacts {
+    FraudAction action;
+    boolean linkSucceeded;
+    boolean serviceSucceeded;
+    boolean replaceSucceeded;
+}
+
+Contract FraudResult {
+    FraudOutcome outcome;
+}
+
+Role DeclineReasonQuery {
+    String code;
+}
+
+Contract DeclineReasonResult {
+    boolean found;
+    String description;
+}

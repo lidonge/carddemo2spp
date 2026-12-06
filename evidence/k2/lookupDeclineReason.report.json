@@ -1,0 +1,20 @@
+{
+ "unit": "lookupDeclineReason",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "const int DeclineReasonCodeLength = 4;\n\natomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = false;\n    DeclineReasonResult.description = \"\";\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"APPROVED\";\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INVALID CARD\";\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INSUFFICIENT FUND\";\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD NOT ACTIVE\";\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"ACCOUNT CLOSED\";\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"EXCEED DAILY LIMIT\";\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"MERCHANT FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"LOST CARD\";\n    } else if (DeclineReasonQuery.code == \"9000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"UNKNOWN\";\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

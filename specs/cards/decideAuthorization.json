@@ -1,0 +1,65 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "decideAuthorization",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide whether a pending card authorization request is approved or declined, with the response code, the decline reason and the approved amount.",
+ "inputs": [
+  {
+   "name": "Lookup results",
+   "type_or_field": "AuthorizationFacts.cardKnown, accountKnown, customerKnown, summaryKnown: whether the card cross reference, the account, the customer and the pending-authorization summary were found"
+  },
+  {
+   "name": "Amounts",
+   "type_or_field": "AuthorizationFacts.amountCents, summaryLimitCents, summaryBalanceCents, accountLimitCents, accountBalanceCents: long amounts in cents"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Decision",
+   "type_or_field": "AuthorizationDecision.approved (boolean), responseCode (String, '00' approved or '05' declined), reason (String, 4 characters), approvedCents (long)"
+  }
+ ],
+ "rules": [
+  {
+   "when": "The summary is known",
+   "then": "Available credit is the summary credit limit minus the summary credit balance. If the requested amount is greater than the available credit the request is declined for insufficient funds."
+  },
+  {
+   "when": "The summary is not known and the account is known",
+   "then": "Available credit is the account credit limit minus the account current balance. If the requested amount is greater than the available credit the request is declined for insufficient funds."
+  },
+  {
+   "when": "The summary is not known and the account is not known",
+   "then": "The request is declined."
+  },
+  {
+   "when": "Approved",
+   "then": "Response code is 00, the approved amount is the requested amount and the reason is 0000."
+  },
+  {
+   "when": "Declined",
+   "then": "Response code is 05 and the approved amount is zero. The reason is 3100 when the card, the account or the customer is not known, otherwise 4100 for insufficient funds."
+  },
+  {
+   "when": "The customer is not known but the request is not declined",
+   "then": "The request stays approved with reason 0000."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "A declined request always has approved amount zero.",
+  "A request exactly equal to the available credit is approved."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision)"
+ }
+}

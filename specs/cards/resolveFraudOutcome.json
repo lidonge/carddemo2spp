@@ -1,0 +1,50 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "resolveFraudOutcome",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide the result of a fraud report or removal after the fraud service and the authorization update ran.",
+ "inputs": [
+  {
+   "name": "Facts",
+   "type_or_field": "FraudResultFacts.action (ReportFraud or RemoveFraud), linkSucceeded (the fraud service call completed), serviceSucceeded (the service reported success), replaceSucceeded (the authorization update succeeded)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Result",
+   "type_or_field": "FraudResult.outcome: Reported, Removed, Refused, LinkFailed or ReplaceFailed"
+  }
+ ],
+ "rules": [
+  {
+   "when": "The service call did not complete",
+   "then": "The outcome is LinkFailed."
+  },
+  {
+   "when": "The service completed but did not report success",
+   "then": "The outcome is Refused."
+  },
+  {
+   "when": "The service succeeded but the authorization update failed",
+   "then": "The outcome is ReplaceFailed."
+  },
+  {
+   "when": "Everything succeeded",
+   "then": "The outcome is Reported for ReportFraud and Removed for RemoveFraud."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate resolveFraudOutcome(FraudResultFacts, FraudResult)"
+ }
+}

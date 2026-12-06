@@ -1,0 +1,16 @@
+atomic calculate resolveSelection(SelectionFacts, SelectionResult) {
+    int selector = 0;
+    if (SelectionFacts.selector1 != "") { selector = 1; }
+    else if (SelectionFacts.selector2 != "") { selector = 2; }
+    else if (SelectionFacts.selector3 != "") { selector = 3; }
+    else if (SelectionFacts.selector4 != "") { selector = 4; }
+    else if (SelectionFacts.selector5 != "") { selector = 5; }
+    SelectionResult.row = selector;
+    if (selector == 0 || !SelectionFacts.rowPresent1) {
+        SelectionResult.action = SelectionAction.NoSelection;
+    } else if (SelectionFacts.rowPresent1 && (SelectionFacts.selector1 == "S" || SelectionFacts.selector1 == "s")) {
+        SelectionResult.action = SelectionAction.OpenDetail;
+    } else {
+        SelectionResult.action = SelectionAction.InvalidSelection;
+    }
+}

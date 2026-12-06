@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "validateAccountEntry",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Validate the account identifier typed on the authorization summary screen.",
+ "inputs": [
+  {
+   "name": "Entry",
+   "type_or_field": "AccountEntry.blank (the field is empty), AccountEntry.numeric (every character is a digit)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Outcome",
+   "type_or_field": "AccountEntryResult.outcome: Accepted, Missing or NotNumeric"
+  }
+ ],
+ "rules": [
+  {
+   "when": "The entry is blank",
+   "then": "The outcome is Missing."
+  },
+  {
+   "when": "The entry is not blank and not numeric",
+   "then": "The outcome is NotNumeric."
+  },
+  {
+   "when": "Otherwise",
+   "then": "The outcome is Accepted."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate validateAccountEntry(AccountEntry, AccountEntryResult)"
+ }
+}

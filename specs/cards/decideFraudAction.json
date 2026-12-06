@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "decideFraudAction",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Choose whether the fraud key on the authorization detail screen reports or removes fraud.",
+ "inputs": [
+  {
+   "name": "State",
+   "type_or_field": "FraudState.fraudFlag: the fraud marker stored on the authorization, F when fraud is confirmed, R when removed, blank when never flagged"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Request",
+   "type_or_field": "FraudRequest.action: ReportFraud or RemoveFraud"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Fraud already confirmed",
+   "then": "The action is RemoveFraud."
+  },
+  {
+   "when": "Otherwise",
+   "then": "The action is ReportFraud, including when the marker is R or blank."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate decideFraudAction(FraudState, FraudRequest)"
+ }
+}

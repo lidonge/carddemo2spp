@@ -1,0 +1,20 @@
+{
+ "unit": "planPageMove",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else {\n        if (!PageMoveFacts.nextPageAvailable) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowNext;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n            PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown;\n        }\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

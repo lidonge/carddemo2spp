@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "resolveSelection",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide which listed authorization the user picked on the summary screen and whether the pick is valid.",
+ "inputs": [
+  {
+   "name": "Selectors",
+   "type_or_field": "SelectionFacts.selector1 to selector5: the one-character selection typed beside each of the five rows, an empty String when nothing was typed"
+  },
+  {
+   "name": "Rows",
+   "type_or_field": "SelectionFacts.rowPresent1 to rowPresent5: whether the row on the screen holds an authorization"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Result",
+   "type_or_field": "SelectionResult.action (NoSelection, OpenDetail or InvalidSelection) and SelectionResult.row (1 to 5 for the picked row, 0 when nothing is typed)"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Pick",
+   "then": "The first row, from row 1 to row 5, whose selector is not empty is the picked row."
+  },
+  {
+   "when": "Nothing typed or empty row",
+   "then": "When no selector is typed the action is NoSelection and the row is 0. When the picked row holds no authorization the action is NoSelection and the row is still the picked row (the legacy program keeps the empty key and the typed flag)."
+  },
+  {
+   "when": "Valid",
+   "then": "When the picked row holds an authorization and its selector is S or lower case s, the action is OpenDetail and the row is the picked row."
+  },
+  {
+   "when": "Invalid",
+   "then": "When the picked row holds an authorization and its selector is any other character, the action is InvalidSelection and the row is the picked row."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate resolveSelection(SelectionFacts, SelectionResult)"
+ }
+}

@@ -1,0 +1,1351 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "s0_pf8_without_account" scenario moveSummaryPage {
+    request {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 0;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 0;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_other_account_details_not_listed" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_select_s_row1" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "S";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 1;
+}
+
+test "s0_select_s_row2" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "S";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 2;
+}
+
+test "s0_select_s_row3" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "S";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 3;
+}
+
+test "s0_select_s_row4" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "S";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 4;
+}
+
+test "s0_select_s_row5" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "S";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 5;
+}
+
+test "s0_select_lowercase_s" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "s";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 2;
+}
+
+test "s0_select_invalid_flag" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "X";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "InvalidSelection";
+    expect reply.selectionResult.row == 1;
+}
+
+test "s0_select_empty_row" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "S";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 4;
+}
+
+test "s0_select_two_rows_first_wins" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "S";
+            selector3 = "";
+            selector4 = "S";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 2;
+}
+
+test "s0_select_on_page_two" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "S";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = true;
+            rowPresent2 = true;
+            rowPresent3 = true;
+            rowPresent4 = true;
+            rowPresent5 = true;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "OpenDetail";
+    expect reply.selectionResult.row == 2;
+}
+
+test "s0_long_account_12345678901" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_long_account_12345600002" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_long_account_99999999999" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_customer_full_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_customer_embedded_spaces" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_amounts_overflow" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_amounts_negative" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_account_short_unpadded" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = false;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "NotNumeric";
+}
+
+test "s0_account_zero_account" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_xref_missing" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_account_record_missing" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_customer_missing" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_xref_file_unavailable" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_account_file_unavailable" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_customer_file_unavailable" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_schd_fails" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_gu_summary_fails" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_gnp_fails" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_initial_with_commarea_account" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = true;
+            numeric = false;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Missing";
+}
+
+test "s0_generated_00" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_generated_01" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_generated_02" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_generated_03" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 0;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 0;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 0;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 0;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}

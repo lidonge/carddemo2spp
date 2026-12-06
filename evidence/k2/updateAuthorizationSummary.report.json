@@ -1,0 +1,30 @@
+{
+ "unit": "updateAuthorizationSummary",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const long SummaryBalanceLimit = 99999999999;\n\natomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals) {\n    SummaryTotals.approvedCount = SummaryPosting.approvedCount;\n    SummaryTotals.declinedCount = SummaryPosting.declinedCount;\n    SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents;\n    SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents;\n    SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents;\n    SummaryTotals.cashBalanceCents = 0;\n    if (AuthorizationDecision.approved) {\n        SummaryTotals.approvedCount = (SummaryTotals.approvedCount + 1) % DisplayBase;\n        long amount = AuthorizationDecision.approvedCents;\n        if (amount < SummaryAmountLimit) {\n            long approved = SummaryTotals.approvedAmountCents + amount;\n            if (approved <= SummaryAmountLimit) {\n                SummaryTotals.approvedAmountCents = approved;\n                long balance = SummaryTotals.creditBalanceCents + amount;\n                if (balance <= SummaryAmountLimit) {\n                    SummaryTotals.creditBalanceCents = balance;\n                }\n            }\n        }\n    } else {\n        long amount = SummaryPosting.amountCents;\n        if (amount < SummaryAmountLimit) {\n            long declined = SummaryTotals.declinedAmountCents + amount;\n            if (declined <= SummaryAmountLimit) {\n                SummaryTotals.declinedAmountCents = declined;\n            }\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const long SummaryBalanceLimit = 99999999999;\n\natomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals) {\n    SummaryTotals.approvedCount = SummaryPosting.approvedCount;\n    SummaryTotals.declinedCount = SummaryPosting.declinedCount;\n    SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents;\n    SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents;\n    SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents;\n    SummaryTotals.cashBalanceCents = 0;\n    if (AuthorizationDecision.approved) {\n        SummaryTotals.approvedCount = (SummaryTotals.approvedCount + 1) % DisplayBase;\n        long amount = AuthorizationDecision.approvedCents;\n        if (amount < SummaryAmountLimit) {\n            long approved = SummaryTotals.approvedAmountCents + amount;\n            if (approved <= SummaryAmountLimit) {\n                SummaryTotals.approvedAmountCents = approved;\n                long balance = SummaryTotals.creditBalanceCents + amount;\n                if (balance <= SummaryAmountLimit) {\n                    SummaryTotals.creditBalanceCents = balance;\n                }\n            }\n        }\n    } else {\n        long amount = SummaryPosting.amountCents;\n        if (amount < SummaryAmountLimit) {\n            long declined = SummaryTotals.declinedAmountCents + amount;\n            if (declined <= SummaryAmountLimit) {\n                SummaryTotals.declinedAmountCents = declined;\n            }\n        }\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

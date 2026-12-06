@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "deriveAuthorizationKey",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Derive the descending sort key of a stored authorization from the clock reading, so that the newest authorization is read first.",
+ "inputs": [
+  {
+   "name": "Clock",
+   "type_or_field": "AuthorizationClock.julianDay (int, year and day of year as YYDDD, for example 26340), timeOfDay (int, HHMMSS, for example 123456), milliseconds (int)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Key",
+   "type_or_field": "AuthorizationKey.dateComplement (int), timeComplement (long)"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Date",
+   "then": "The date complement is 99999 minus the julian day."
+  },
+  {
+   "when": "Time",
+   "then": "The time of day in milliseconds is the HHMMSS value times 1000 plus the milliseconds. The time complement is 999999999 minus that value."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "Later clock readings give smaller keys."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey)"
+ }
+}

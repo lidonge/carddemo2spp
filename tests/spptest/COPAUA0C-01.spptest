@@ -1,0 +1,1828 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "approve_account_basis" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "decline_account_basis_over_limit" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 500000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "4100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "boundary_equal_available_approves" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 490000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 490000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 490000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 490000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "boundary_one_cent_over_is_cut_to_13_chars" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 490000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 490000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 490000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 490000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "approve_summary_basis" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 125000;
+            summaryLimitCents = 200000;
+            summaryBalanceCents = 50000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 50000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 175000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "decline_summary_basis" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 150000;
+            summaryLimitCents = 200000;
+            summaryBalanceCents = 50000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 50000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 150000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 150000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 200000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "summary_overrides_larger_account_limit" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 300000;
+            summaryLimitCents = 200000;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "4100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "summary_counters_updated" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 125000;
+            summaryLimitCents = 900000;
+            summaryBalanceCents = 10000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 3;
+            declinedCount = 1;
+            approvedAmountCents = 30000;
+            declinedAmountCents = 5000;
+            creditBalanceCents = 10000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 4;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 155000;
+    expect reply.summaryTotals.declinedAmountCents == 5000;
+    expect reply.summaryTotals.creditBalanceCents == 135000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "decline_updates_declined_counters" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 999900;
+            summaryLimitCents = 200000;
+            summaryBalanceCents = 50000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 2;
+            declinedCount = 2;
+            approvedAmountCents = 1000;
+            declinedAmountCents = 2000;
+            creditBalanceCents = 50000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "4100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 2;
+    expect reply.summaryTotals.declinedCount == 3;
+    expect reply.summaryTotals.approvedAmountCents == 1000;
+    expect reply.summaryTotals.declinedAmountCents == 2000;
+    expect reply.summaryTotals.creditBalanceCents == 50000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "zero_amount" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 0;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "amount_without_decimals" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 10000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 10000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 10000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 10000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "amount_negative" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = -500;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == -500;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == -500;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == -500;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "amount_large" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 999999999999;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "4100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "card_not_in_xref" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = false;
+            accountKnown = false;
+            customerKnown = false;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 0;
+            accountBalanceCents = 0;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "3100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "account_missing_declines_3100" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = false;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 0;
+            accountBalanceCents = 0;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "3100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "account_eleven_digits" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "accounts_share_first_six_digits" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 500000;
+            summaryBalanceCents = 125000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 125000;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "customer_missing_still_approves" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = false;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "account_and_customer_missing" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = false;
+            accountKnown = false;
+            customerKnown = false;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 0;
+            accountBalanceCents = 0;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "3100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "account_missing_but_summary_present" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = false;
+            customerKnown = false;
+            summaryKnown = true;
+            amountCents = 125000;
+            summaryLimitCents = 200000;
+            summaryBalanceCents = 10000;
+            accountLimitCents = 0;
+            accountBalanceCents = 0;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 10000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 135000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "two_accounts_two_messages" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 500000;
+            summaryBalanceCents = 125000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 125000;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "same_account_twice_duplicate_key" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = true;
+            amountCents = 125000;
+            summaryLimitCents = 500000;
+            summaryBalanceCents = 125000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 125000;
+            approvedCount = 1;
+            declinedCount = 0;
+            approvedAmountCents = 125000;
+            declinedAmountCents = 0;
+            creditBalanceCents = 125000;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 2;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 250000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 250000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "three_messages_mixed" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 900000;
+            summaryLimitCents = 500000;
+            summaryBalanceCents = 125000;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 125000;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "4100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 125000;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+    request {
+        authorizationFacts = {
+            cardKnown = false;
+            accountKnown = false;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 500000;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 900000;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == false;
+    expect reply.authorizationDecision.responseCode == "05";
+    expect reply.authorizationDecision.reason == "3100";
+    expect reply.authorizationDecision.approvedCents == 0;
+    expect reply.summaryTotals.approvedCount == 0;
+    expect reply.summaryTotals.declinedCount == 1;
+    expect reply.summaryTotals.approvedAmountCents == 0;
+    expect reply.summaryTotals.declinedAmountCents == 900000;
+    expect reply.summaryTotals.creditBalanceCents == 0;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "existing_detail_other_key" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "existing_detail_same_key_duplicate" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "clock_afternoon" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 124512;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 875487999;
+}
+
+test "clock_year_start" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26001;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73998;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "clock_year_end" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26364;
+            timeOfDay = 235959;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73635;
+    expect reply.authorizationKey.timeComplement == 764040999;
+}
+
+test "message_missing_trailing_fields" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "message_extra_field" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "long_merchant_name_truncated" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "processing_code_nonzero" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "reply_queue_blank" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "correlid_full_width" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}
+
+test "get_unexpected_error_second" scenario authorizeCard {
+    request {
+        authorizationFacts = {
+            cardKnown = true;
+            accountKnown = true;
+            customerKnown = true;
+            summaryKnown = false;
+            amountCents = 125000;
+            summaryLimitCents = 0;
+            summaryBalanceCents = 0;
+            accountLimitCents = 500000;
+            accountBalanceCents = 10000;
+        };
+        authorizationDecision = {};
+        summaryPosting = {
+            amountCents = 0;
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+            creditBalanceCents = 0;
+            cashBalanceCents = 0;
+        };
+        summaryTotals = {};
+        authorizationClock = {
+            julianDay = 26340;
+            timeOfDay = 0;
+            milliseconds = 0;
+        };
+        authorizationKey = {};
+    };
+    expect accepted;
+    expect reply.authorizationDecision.approved == true;
+    expect reply.authorizationDecision.responseCode == "00";
+    expect reply.authorizationDecision.reason == "0000";
+    expect reply.authorizationDecision.approvedCents == 125000;
+    expect reply.summaryTotals.approvedCount == 1;
+    expect reply.summaryTotals.declinedCount == 0;
+    expect reply.summaryTotals.approvedAmountCents == 125000;
+    expect reply.summaryTotals.declinedAmountCents == 0;
+    expect reply.summaryTotals.creditBalanceCents == 125000;
+    expect reply.summaryTotals.cashBalanceCents == 0;
+    expect reply.authorizationKey.dateComplement == 73659;
+    expect reply.authorizationKey.timeComplement == 999999999;
+}

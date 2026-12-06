@@ -5,6 +5,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from auth_cases import cases as auth_cases
+from auth_difftest import JOBS as AUTH_JOBS
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
 from difftest_db2 import browse_cases, fraud_cases, maintenance_cases
@@ -63,7 +65,26 @@ def verify_db2(program, fixture, steps, archived, scenarios):
             raise ValueError(f"{expected['step']}: recorded Db2 result differs ({actual})")
 
 
+def capture_auth(program):
+    """Authorization programs: the archived difftest has no differences, so the S++ calls of the legacy-boundary job are the suite."""
+    report = json.loads((ROOT / "evidence" / f"{program}-difftest.json").read_text())
+    fixtures = auth_cases(program)
+    if [row["case"] for row in report] != [name for name, _ in fixtures]:
+        raise ValueError(f"{program}: case inventory differs from archived report")
+    if any(row["differences"] for row in report):
+        raise ValueError(f"{program}: unresolved difftest differences")
+    captured = []
+    with RecordedScenarios() as scenarios:
+        for name, case in fixtures:
+            scenarios.calls = []
+            AUTH_JOBS[program](case, scenarios)
+            captured.append({"case": name, "calls": scenarios.calls})
+    return captured
+
+
 def capture(program):
+    if program in AUTH_JOBS:
+        return capture_auth(program)
     report = json.loads((ROOT / "evidence" / f"{program}-difftest.json").read_text())
     archived = {row["case"]: row for row in report}
     fixtures = DB2[program][0]() if program in DB2 else cases(program)
@@ -94,11 +115,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("programs", nargs="*", metavar="PROGRAM")
     args = parser.parse_args()
-    unknown = set(args.programs) - (SEEDS.keys() | DB2.keys())
+    unknown = set(args.programs) - (SEEDS.keys() | DB2.keys() | AUTH_JOBS.keys())
     if unknown:
         parser.error("unknown programs: " + ", ".join(sorted(unknown)))
     args.output.mkdir(parents=True, exist_ok=True)
-    for program in args.programs or sorted(SEEDS.keys() | DB2.keys()):
+    for program in args.programs or sorted(SEEDS.keys() | DB2.keys() | AUTH_JOBS.keys()):
         result = capture(program)
         (args.output / f"{program}.json").write_text(json.dumps(result, separators=(",", ":")) + "\n")
         print(f"{program}: {len(result)} cases, {sum(len(row['calls']) for row in result)} calls", flush=True)

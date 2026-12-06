@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "updateAuthorizationSummary",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Post one decided authorization into the account's pending-authorization summary counters and amounts.",
+ "inputs": [
+  {
+   "name": "Decision",
+   "type_or_field": "AuthorizationDecision.approved (boolean), approvedCents (long)"
+  },
+  {
+   "name": "Request and prior totals",
+   "type_or_field": "SummaryPosting.amountCents (the requested amount), approvedCount, declinedCount, approvedAmountCents, declinedAmountCents, creditBalanceCents (the summary as read, all zero for a new summary)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "New totals",
+   "type_or_field": "SummaryTotals.approvedCount, declinedCount, approvedAmountCents, declinedAmountCents, creditBalanceCents, cashBalanceCents"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Always",
+   "then": "Every new total starts as the prior total."
+  },
+  {
+   "when": "Approved",
+   "then": "Approved count rises by one. Approved amount and credit balance rise by the approved amount. The cash balance becomes zero."
+  },
+  {
+   "when": "Declined",
+   "then": "Declined count rises by one. Declined amount rises by the requested amount. The credit balance and cash balance are unchanged."
+  },
+  {
+   "when": "Size limit",
+   "then": "The approved amount, the declined amount and the credit balance hold at most 9 integer digits plus cents, so 99999999999 cents is the largest value. An addition that would exceed it leaves that amount as it was."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "A declined request never changes the credit balance."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals)"
+ }
+}

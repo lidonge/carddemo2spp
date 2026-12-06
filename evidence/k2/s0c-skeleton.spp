@@ -1,0 +1,46 @@
+domain carddemo;
+
+Enum AccountEntryOutcome { Accepted, Missing, NotNumeric }
+Enum SelectionAction { NoSelection, OpenDetail, InvalidSelection }
+Enum PageMoveDirection { Backward, Forward }
+Enum PageMoveAction { AlreadyAtTop, ShowPrevious, AlreadyAtBottom, ShowNext }
+
+Role AccountEntry {
+    boolean blank;
+    boolean numeric;
+}
+
+Contract AccountEntryResult {
+    AccountEntryOutcome outcome;
+}
+
+Role SelectionFacts {
+    String selector1;
+    String selector2;
+    String selector3;
+    String selector4;
+    String selector5;
+    boolean rowPresent1;
+    boolean rowPresent2;
+    boolean rowPresent3;
+    boolean rowPresent4;
+    boolean rowPresent5;
+}
+
+Contract SelectionResult {
+    SelectionAction action;
+    int row;
+}
+
+Role PageMoveFacts {
+    PageMoveDirection direction;
+    int pageNumber;
+    boolean nextPageAvailable;
+    boolean lastKeyKnown;
+}
+
+Contract PageMoveResult {
+    PageMoveAction action;
+    int pageNumber;
+    boolean repositionFromLastKey;
+}

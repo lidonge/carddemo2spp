@@ -1,0 +1,20 @@
+{
+ "unit": "resolveFraudOutcome",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate resolveFraudOutcome(FraudResultFacts, FraudResult) {\n    if (!FraudResultFacts.linkSucceeded) {\n        FraudResult.outcome = FraudOutcome.LinkFailed;\n    } else if (!FraudResultFacts.serviceSucceeded) {\n        FraudResult.outcome = FraudOutcome.Refused;\n    } else if (!FraudResultFacts.replaceSucceeded) {\n        FraudResult.outcome = FraudOutcome.ReplaceFailed;\n    } else if (FraudResultFacts.action == FraudAction.ReportFraud) {\n        FraudResult.outcome = FraudOutcome.Reported;\n    } else {\n        FraudResult.outcome = FraudOutcome.Removed;\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

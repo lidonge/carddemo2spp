@@ -1,0 +1,51 @@
+domain carddemo;
+
+Role AuthorizationFacts {
+    boolean cardKnown;
+    boolean accountKnown;
+    boolean customerKnown;
+    boolean summaryKnown;
+    long amountCents;
+    long summaryLimitCents;
+    long summaryBalanceCents;
+    long accountLimitCents;
+    long accountBalanceCents;
+}
+
+Contract AuthorizationDecision {
+    boolean approved;
+    String responseCode;
+    String reason;
+    long approvedCents;
+}
+
+Role SummaryPosting {
+    long amountCents;
+    int approvedCount;
+    int declinedCount;
+    long approvedAmountCents;
+    long declinedAmountCents;
+    long creditBalanceCents;
+}
+
+Contract SummaryTotals {
+    int approvedCount;
+    int declinedCount;
+    long approvedAmountCents;
+    long declinedAmountCents;
+    long creditBalanceCents;
+    long cashBalanceCents;
+}
+
+const long SummaryAmountLimit = 99999999999;
+
+Role AuthorizationClock {
+    int julianDay;
+    int timeOfDay;
+    int milliseconds;
+}
+
+Contract AuthorizationKey {
+    int dateComplement;
+    long timeComplement;
+}

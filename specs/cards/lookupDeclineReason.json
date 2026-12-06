@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "lookupDeclineReason",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Translate a four-character authorization decline reason code to its description for the detail screen.",
+ "inputs": [
+  {
+   "name": "Code",
+   "type_or_field": "DeclineReasonQuery.code: the four-character reason code stored on the authorization"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Result",
+   "type_or_field": "DeclineReasonResult.found (boolean) and description (String, at most 16 characters)"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Known codes",
+   "then": "0000 APPROVED, 3100 INVALID CARD, 4100 INSUFFICNT FUND, 4200 CARD NOT ACTIVE, 4300 ACCOUNT CLOSED, 4400 EXCED DAILY LMT, 5100 CARD FRAUD, 5200 MERCHANT FRAUD, 5300 LOST CARD, 9000 UNKNOWN. A known code is found with its description."
+  },
+  {
+   "when": "Unknown code",
+   "then": "The code is not found and the description is empty."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult)"
+ }
+}

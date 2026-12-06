@@ -1,0 +1,13 @@
+atomic calculate resolveFraudOutcome(FraudResultFacts, FraudResult) {
+    if (!FraudResultFacts.linkSucceeded) {
+        FraudResult.outcome = FraudOutcome.LinkFailed;
+    } else if (!FraudResultFacts.serviceSucceeded) {
+        FraudResult.outcome = FraudOutcome.Refused;
+    } else if (!FraudResultFacts.replaceSucceeded) {
+        FraudResult.outcome = FraudOutcome.ReplaceFailed;
+    } else if (FraudResultFacts.action == FraudAction.ReportFraud) {
+        FraudResult.outcome = FraudOutcome.Reported;
+    } else {
+        FraudResult.outcome = FraudOutcome.Removed;
+    }
+}

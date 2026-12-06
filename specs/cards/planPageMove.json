@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "planPageMove",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide what the page-up and page-down keys do on the authorization summary list.",
+ "inputs": [
+  {
+   "name": "State",
+   "type_or_field": "PageMoveFacts.direction (Backward for page up, Forward for page down), pageNumber (the current page, 1 for the first), nextPageAvailable (the previous screen found more rows after the page), lastKeyKnown (the page showed at least one row)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Result",
+   "type_or_field": "PageMoveResult.action (AlreadyAtTop, ShowPrevious, AlreadyAtBottom, ShowNext), pageNumber, repositionFromLastKey"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Backward on the first page",
+   "then": "The action is AlreadyAtTop and the page number is unchanged."
+  },
+  {
+   "when": "Backward after the first page",
+   "then": "The action is ShowPrevious and the page number goes down by one."
+  },
+  {
+   "when": "Forward with no further page",
+   "then": "The action is AlreadyAtBottom and the page number is unchanged."
+  },
+  {
+   "when": "Forward with a further page",
+   "then": "The action is ShowNext and the page number is unchanged. The list is repositioned after the last row of the page only when the page showed at least one row."
+  },
+  {
+   "when": "Always",
+   "then": "Reposition from the last key is false unless the action is ShowNext with a known last key."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult)"
+ }
+}

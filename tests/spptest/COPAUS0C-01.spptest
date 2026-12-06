@@ -1,0 +1,1498 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "s0_account_blank" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = true;
+            numeric = false;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Missing";
+}
+
+test "s0_account_not_numeric" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = false;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "NotNumeric";
+}
+
+test "s0_account_unknown" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_no_summary_for_account" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_summary_no_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_list_1_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_1" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_up_1" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_2_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_2" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_up_2" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_4_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_4" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_up_4" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_5_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_5" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_up_5" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_6_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_6" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+}
+
+test "s0_page_down_up_6" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_7_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_7" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+}
+
+test "s0_page_down_up_7" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_10_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_10" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+}
+
+test "s0_page_down_up_10" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 2;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_11_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_11" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+}
+
+test "s0_page_down_up_11" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_list_12_details" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+}
+
+test "s0_page_down_12" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+}
+
+test "s0_page_down_up_12" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_down_up_up_12" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 2;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 3;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 2;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 3;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 2;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 3;
+            nextPageAvailable = true;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowPrevious";
+    expect reply.pageMoveResult.pageNumber == 2;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_page_down_to_end_15" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 1;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 2;
+            nextPageAvailable = true;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "ShowNext";
+    expect reply.pageMoveResult.pageNumber == 2;
+    expect reply.pageMoveResult.repositionFromLastKey == true;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 3;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 3;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Forward";
+            pageNumber = 3;
+            nextPageAvailable = false;
+            lastKeyKnown = true;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtBottom";
+    expect reply.pageMoveResult.pageNumber == 3;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
+
+test "s0_pf7_at_top" scenario validateSummaryAccount {
+    request {
+        accountEntry = {
+            blank = false;
+            numeric = true;
+        };
+        accountEntryResult = {};
+    };
+    expect accepted;
+    expect reply.accountEntryResult.outcome == "Accepted";
+    request selectSummaryRow {
+        selectionFacts = {
+            selector1 = "";
+            selector2 = "";
+            selector3 = "";
+            selector4 = "";
+            selector5 = "";
+            rowPresent1 = false;
+            rowPresent2 = false;
+            rowPresent3 = false;
+            rowPresent4 = false;
+            rowPresent5 = false;
+        };
+        selectionResult = {};
+    };
+    expect accepted;
+    expect reply.selectionResult.action == "NoSelection";
+    expect reply.selectionResult.row == 0;
+    request moveSummaryPage {
+        pageMoveFacts = {
+            direction = "Backward";
+            pageNumber = 1;
+            nextPageAvailable = false;
+            lastKeyKnown = false;
+        };
+        pageMoveResult = {};
+    };
+    expect accepted;
+    expect reply.pageMoveResult.action == "AlreadyAtTop";
+    expect reply.pageMoveResult.pageNumber == 1;
+    expect reply.pageMoveResult.repositionFromLastKey == false;
+}
