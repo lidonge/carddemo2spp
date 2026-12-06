@@ -7,6 +7,7 @@ import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
 import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
 import com.servpp.service.runtime.GeneratedApplicationDeployment;
 import demo.carddemo.carddemo.model.AddSecurityUserRequest;
+import demo.carddemo.carddemo.model.AuthorizeCardRequest;
 import demo.carddemo.carddemo.model.AssessBillPaymentRequest;
 import demo.carddemo.carddemo.model.AssessTransactionAddRequest;
 import demo.carddemo.carddemo.model.BrowseCardTransactionsRequest;
@@ -89,6 +90,7 @@ public final class ScenarioRunner {
                     AuthorizationFraudFixture.seed(datasource, envelope.required("authorizationFraudFixture"));
                 }
                 Object request = switch (scenario) {
+                    case "authorizeCard" -> mapper.treeToValue(facts, AuthorizeCardRequest.class);
                     case "postCardTransaction" -> mapper.treeToValue(facts, PostCardTransactionRequest.class);
                     case "calculateCategoryInterest" -> mapper.treeToValue(facts, CalculateCategoryInterestRequest.class);
                     case "completeInterestGroup" -> mapper.treeToValue(facts, CompleteInterestGroupRequest.class);

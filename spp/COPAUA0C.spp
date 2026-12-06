@@ -1,0 +1,128 @@
+domain carddemo;
+
+Role AuthorizationFacts {
+    boolean cardKnown;
+    boolean accountKnown;
+    boolean customerKnown;
+    boolean summaryKnown;
+    long amountCents;
+    long summaryLimitCents;
+    long summaryBalanceCents;
+    long accountLimitCents;
+    long accountBalanceCents;
+}
+
+Contract AuthorizationDecision {
+    boolean approved;
+    String responseCode;
+    String reason;
+    long approvedCents;
+}
+
+Role SummaryPosting {
+    long amountCents;
+    int approvedCount;
+    int declinedCount;
+    long approvedAmountCents;
+    long declinedAmountCents;
+    long creditBalanceCents;
+    long cashBalanceCents;
+}
+
+Contract SummaryTotals {
+    int approvedCount;
+    int declinedCount;
+    long approvedAmountCents;
+    long declinedAmountCents;
+    long creditBalanceCents;
+    long cashBalanceCents;
+}
+
+Role AuthorizationClock {
+    int julianDay;
+    int timeOfDay;
+    int milliseconds;
+}
+
+Contract AuthorizationKey {
+    int dateComplement;
+    long timeComplement;
+}
+
+// The generator emits integer literals above the int range without an L suffix, so the limit is built from int parts.
+const long SummaryWholeLimit = 999999999;
+const int CentsPerUnit = 100;
+const int LargestCents = 99;
+const String ResponseCodeApproved = "00";
+const String ResponseCodeDeclined = "05";
+const String ReasonApproved = "0000";
+const String ReasonUnknownParty = "3100";
+const String ReasonInsufficientFunds = "4100";
+const int DateComplementBase = 99999;
+const long TimeComplementBase = 999999999;
+const int MillisecondsPerSecond = 1000;
+
+atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {
+    boolean declined = false;
+    if (AuthorizationFacts.summaryKnown) {
+        declined = AuthorizationFacts.amountCents
+            > AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;
+    } else if (AuthorizationFacts.accountKnown) {
+        declined = AuthorizationFacts.amountCents
+            > AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;
+    } else {
+        declined = true;
+    }
+    AuthorizationDecision.approved = !declined;
+    if (declined) {
+        AuthorizationDecision.responseCode = ResponseCodeDeclined;
+        AuthorizationDecision.approvedCents = 0;
+        if (!AuthorizationFacts.cardKnown || !AuthorizationFacts.accountKnown || !AuthorizationFacts.customerKnown) {
+            AuthorizationDecision.reason = ReasonUnknownParty;
+        } else {
+            AuthorizationDecision.reason = ReasonInsufficientFunds;
+        }
+    } else {
+        AuthorizationDecision.responseCode = ResponseCodeApproved;
+        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;
+        AuthorizationDecision.reason = ReasonApproved;
+    }
+}
+
+atomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals) {
+    SummaryTotals.approvedCount = SummaryPosting.approvedCount;
+    SummaryTotals.declinedCount = SummaryPosting.declinedCount;
+    SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents;
+    SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents;
+    SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents;
+    SummaryTotals.cashBalanceCents = SummaryPosting.cashBalanceCents;
+    long limit = SummaryWholeLimit * CentsPerUnit + LargestCents;
+    if (AuthorizationDecision.approved) {
+        SummaryTotals.approvedCount = SummaryPosting.approvedCount + 1;
+        if (SummaryPosting.approvedAmountCents + AuthorizationDecision.approvedCents <= limit) {
+            SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents + AuthorizationDecision.approvedCents;
+        }
+        if (SummaryPosting.creditBalanceCents + AuthorizationDecision.approvedCents <= limit) {
+            SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents + AuthorizationDecision.approvedCents;
+        }
+        SummaryTotals.cashBalanceCents = 0;
+    } else {
+        SummaryTotals.declinedCount = SummaryPosting.declinedCount + 1;
+        if (SummaryPosting.declinedAmountCents + SummaryPosting.amountCents <= limit) {
+            SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents + SummaryPosting.amountCents;
+        }
+    }
+}
+
+atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey) {
+    AuthorizationKey.dateComplement = DateComplementBase - AuthorizationClock.julianDay;
+    int millisecondsOfDay = AuthorizationClock.timeOfDay * MillisecondsPerSecond + AuthorizationClock.milliseconds;
+    AuthorizationKey.timeComplement = TimeComplementBase - millisecondsOfDay;
+}
+
+readonly Scenario serial authorizeCard(AuthorizationFacts, AuthorizationDecision, SummaryPosting, SummaryTotals,
+        AuthorizationClock, AuthorizationKey) {
+    decideAuthorization;
+    updateAuthorizationSummary;
+    deriveAuthorizationKey;
+}

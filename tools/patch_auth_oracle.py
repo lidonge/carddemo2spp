@@ -30,6 +30,14 @@ CURRENT_DATE = ("Function.currentDate()", "free.carddemo.oracle.Runtime.currentD
 ACCT_SSA = ("CobolString.fixed(CobolString.value(pendingAuthSummary.paAcctId),6)",
             "free.carddemo.oracle.Patch.packedAccount(pendingAuthSummary.paAcctId)")
 
+# D13: MOVE of an unsigned PIC 9(9) DISPLAY item to PIC X(20) is emitted as the integer text without its zeros.
+CUST_KEY = ("CobolString.fixed(CobolString.value(CellNumberCodec.readDisplay(wsVariables.wsXrefRid.wsCardRidCustId, 0, 9).intValueExact()), 20)",
+            "CobolString.fixed(String.format(java.util.Locale.ROOT, \"%09d\", CellNumberCodec.readDisplay(wsVariables.wsXrefRid.wsCardRidCustId, 0, 9).intValueExact()), 20)")
+
+# D14: UNSTRING INTO an alphanumeric item that has no copybook alias (WS-TRANSACTION-AMT-AN, PIC X(13)) stores the
+# delimited text as is, with no truncation or padding to the receiving width.
+AMOUNT_TEXT = ("wsVariables.wsTransactionAmtAn=value;", "wsVariables.wsTransactionAmtAn=CobolString.fixed(value, 13);")
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -53,6 +61,8 @@ PATCHES = {
         ("readRecord(wsVariables.wsCcxrefFile, cvact03y.xrefCardNum,",
          "readRecord(wsVariables.wsCcxrefFile, cvact03y.cardXrefRecord.xrefCardNum,"),
         (*ACCT_SSA, 2),
+        (*CUST_KEY, 2),
+        AMOUNT_TEXT,
     ],
     "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1)],
     "COPAUS1C": [

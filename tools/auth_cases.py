@@ -82,7 +82,7 @@ def a0c_edges():
     yield job("approve_account_basis", one)
     yield job("decline_account_basis_over_limit", [request(amount="+0000005000.00")])
     yield job("boundary_equal_available_approves", [request(amount="+0000004900.00")])
-    yield job("boundary_one_cent_over_declines", [request(amount="+0000004900.01")])
+    yield job("boundary_one_cent_over_is_cut_to_13_chars", [request(amount="+0000004900.01")])
     yield job("approve_summary_basis", one, summaries=[summary(1, limit="2000.00", balance="500.00")])
     yield job("decline_summary_basis", [request(amount="+0000001500.01")],
               summaries=[summary(1, limit="2000.00", balance="500.00")])
