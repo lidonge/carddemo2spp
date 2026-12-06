@@ -89,7 +89,9 @@ def emit(n, verb, items, decls):
     io = d.get("INTO") or d.get("FROM")
     res.append(L(f"MOVE '{FUNC[verb]}' TO DLI-FUNC-CODE"))
     args = ["DLI-FUNC-CODE", pcb_name(pcb), io] if io else ["DLI-FUNC-CODE", pcb_name(pcb)]
-    res.append(L("CALL 'CBLTDLI' USING " + " ".join(args)))
+    res.append(L("CALL 'CBLTDLI' USING " + args[0]))
+    for a in args[1:]:
+        res.append(L("                       " + a))
     for s in ssas:
         res.append(L("                       " + s))
     res.append(L("MOVE PAUT-PCB-STATUS TO DIBSTAT"))
