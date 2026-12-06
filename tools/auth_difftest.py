@@ -13,6 +13,7 @@ from pathlib import Path
 from auth_a0c import MONEY, a0c_job
 from auth_cases import cases
 from auth_s0c import project_oracle as s0c_project, s0c_job
+from auth_s1c import project_oracle as s1c_project, s1c_job
 from auth_oracle import run_oracle
 from candidate import Scenarios
 
@@ -20,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPARED = {"COPAUA0C": ("error", "replies", "database", "errorLog", "mqOpened", "mqClosed"),
             "COPAUS0C": ("error", "steps", "database", "fraudCalls"),
             "COPAUS1C": ("error", "steps", "database", "fraudCalls")}
-JOBS = {"COPAUA0C": a0c_job, "COPAUS0C": s0c_job}
-PROJECT = {"COPAUS0C": s0c_project}
+JOBS = {"COPAUA0C": a0c_job, "COPAUS0C": s0c_job, "COPAUS1C": s1c_job}
+PROJECT = {"COPAUS0C": s0c_project, "COPAUS1C": s1c_project}
 # non-business screen header fields are masked, see evidence/auth-oracle.md
 SCALED = MONEY | {"paCreditLimit"}
 
@@ -31,6 +32,8 @@ def normal(value, name=None):
         return {k: normal(v, k) for k, v in value.items()}
     if isinstance(value, list):
         return [normal(v, name) for v in value]
+    if name == "wsFraudAuthRecord":  # the Java oracle keeps link images in Strings, so bytes of 0x80 and above arrive as '?' (D11)
+        return "".join(ch if ord(ch) < 128 else "?" for ch in value)
     if name in SCALED and value is not None:
         return str(Decimal(str(value)).quantize(Decimal("0.01")))
     return value

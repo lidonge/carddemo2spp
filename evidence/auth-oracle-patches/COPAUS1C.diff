@@ -1,6 +1,6 @@
 diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
---- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 07:16:35.205451739 +0800
-+++ gen/free/carddemo/Copaus1c.java	2026-12-07 07:16:35.245451695 +0800
+--- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 07:43:13.273332258 +0800
++++ gen/free/carddemo/Copaus1c.java	2026-12-07 07:43:13.309332209 +0800
 @@ -136,7 +136,6 @@
      }//End model;
      public static class WsTables implements CobolGroup {
@@ -9,6 +9,15 @@ diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
          @RecordFormat(width=20)
          public static final class WsDeclineReasonTabValue extends StructuredRecord {
              @RecordField(offset=0, width=4, kind=RecordField.Kind.CHARACTERS)
+@@ -470,7 +469,7 @@
+             // COBOL: IF EIBCALEN = 0 *<212>
+             if (Integer.compare(cics_eibCalen(),0)==0){
+                 // COBOL: INITIALIZE CARDDEMO-COMMAREA *<213>
+-                carddemoCommarea=new CarddemoCommarea_Ext();
++                carddemoCommarea=new CarddemoCommarea_Ext(); carddemoCommarea.cdemoCpvdInfo.cdemoCpvdNextPageFlg=" ";
+                 // COBOL: MOVE WS-PGM-AUTH-SMRY        TO CDEMO-TO-PROGRAM *<215>
+                 carddemoCommarea.carddemoCommarea.cdemoGeneralInfo.cdemoToProgram = CobolString.fixed(wsVariables.wsPgmAuthSmry, 8);
+                 // COBOL: PERFORM RETURN-TO-PREV-SCREEN *<216>
 @@ -478,7 +477,7 @@
              }
              else {

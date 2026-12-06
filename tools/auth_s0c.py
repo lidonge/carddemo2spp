@@ -50,21 +50,22 @@ def edited(cents_value, digits):
     return ("-" if cents_value < 0 else " ") + whole.rjust(digits) + f".{abs(cents_value) % 100:02d}"
 
 
-def map_fields(text):
-    """Comparable image of a sent map: data and attribute byte of every field (the cursor length fields are not)."""
-    table, out = layout(MAP), {}
+def map_fields(text, member=MAP):
+    """Comparable image of a sent map: data, attribute and colour byte of every field (the cursor length fields are not)."""
+    table, out = layout(member), {}
     for name, (offset, length) in table.items():
         if name not in MASKED:
             out[name] = text[offset:offset + length]
         out[name + "@"] = text[offset - 5]
+        out[name + "#"] = text[offset - 4]
     return out
 
 
-def project_oracle(oracle):
+def project_screen(oracle, member):
     """Reduce the Java screen oracle outcome to the business-visible parts: screen, COMMAREA, XCTL, resp."""
     steps = []
     for step in oracle["steps"]:
-        row = {"map": map_fields(step["map"]) if step.get("map") else None, "resp": step.get("resp"),
+        row = {"map": map_fields(step["map"], member) if step.get("map") else None, "resp": step.get("resp"),
                "xctl": step.get("xctl"), "returned": step.get("returned")}
         if step.get("returned"):
             row["transid"] = step.get("transid")
@@ -73,6 +74,10 @@ def project_oracle(oracle):
             row["error"] = step["error"]
         steps.append(row)
     return dict(error=oracle.get("error"), steps=steps, database=oracle["database"], fraudCalls=oracle["fraudCalls"])
+
+
+def project_oracle(oracle):
+    return project_screen(oracle, MAP)
 
 
 class Xctl(Exception):
@@ -94,6 +99,8 @@ class Case:
         self.scheduled = False
         self.root = None   # account number of the current summary position
         self.child = None  # (date9c, time9c) of the current detail position
+        self.hold = None   # segment the last successful get returned, the target of a replace
+        self.fraud_calls = []
 
     @staticmethod
     def _summary(seed):
@@ -119,7 +126,7 @@ class Case:
 
     def syncpoint(self):
         self.scheduled = False
-        self.root = self.child = None
+        self.root = self.child = self.hold = None
 
     def schd(self):
         forced = self.dli_fail.get("SCHD")
@@ -142,7 +149,7 @@ class Case:
         row = self.summaries.get(account)
         if row is None:
             return "GE", None
-        self.root, self.child = account, None
+        self.root, self.child, self.hold = account, None, ("sum", account)
         return "  ", row
 
     def gnp(self, key=None):
@@ -158,15 +165,29 @@ class Case:
             if key is not None and key_image(*position) != key:
                 continue
             self.child = position
+            self.hold = ("det", position)
             return "  ", row
         return "GE", None
+
+    def repl(self, buffer):
+        forced = self.dli_fail.get("REPL")
+        if forced is not None:
+            return forced
+        if self.hold is None:
+            return "DJ"
+        if self.hold[0] != "det":
+            raise NotImplementedError("REPL on a summary hold is outside the grid")
+        for row in self.details:
+            if row["_acct"] == self.root and (row["paAuthDate9c"], row["paAuthTime9c"]) == self.hold[1]:
+                row.update({k: v for k, v in buffer.items() if k != "_acct"})
+        return "  "
 
     def observation(self, steps):
         database = [dict(segment="PAUTSUM0", account=str(n), fields=self.summaries[n]) for n in sorted(self.summaries)]
         for row in sorted(self.details, key=lambda d: (d["_acct"], d["paAuthDate9c"], d["paAuthTime9c"])):
             database.append(dict(segment="PAUTDTL1", account=str(row["_acct"]),
                                  fields={k: v for k, v in row.items() if k != "_acct"}))
-        return dict(error=None, steps=steps, database=database, fraudCalls=[])
+        return dict(error=None, steps=steps, database=database, fraudCalls=self.fraud_calls)
 
 
 class Interaction:

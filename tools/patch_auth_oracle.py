@@ -80,6 +80,9 @@ DISPLAY_COUNT = [(f"wsVariables.wsDisplayCount=pendingAuthSummary.{name};",
                   f"wsVariables.wsDisplayCount=Math.abs(pendingAuthSummary.{name}) % 1000;")
                  for name in ("paApprovedAuthCnt", "paDeclinedAuthCnt")]
 
+INIT_COMMAREA_1 = ("carddemoCommarea=new CarddemoCommarea_Ext();",
+                   'carddemoCommarea=new CarddemoCommarea_Ext(); carddemoCommarea.cdemoCpvdInfo.cdemoCpvdNextPageFlg=" ";')
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -108,7 +111,7 @@ PATCHES = {
     ],
     "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1), *SCREEN_AMOUNTS, *RESP_DIS, *ACCT_ID_MOVE, INIT_COMMAREA, *DISPLAY_COUNT],
     "COPAUS1C": [
-        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1), AUTH_AMT,
+        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1), AUTH_AMT, INIT_COMMAREA_1,
         # D6: the SEARCH index of WS-DECLINE-REASON-TAB is declared twice in the same class.
         ("        public int wsDeclRsnIdx = 1;\n", "", 1),
         # D7: an open-ended reference modification FIELD(n:) is emitted with a null length argument.
