@@ -17,7 +17,7 @@ logged with `leadkit outcome` (usage log `~/sppj/harness/qwen-usage.jsonl`).
 | COPAUS1C | resolveFraudOutcome | as-is | none |
 | COPAUS1C | lookupDeclineReason | edited, 6 lines | two descriptions did not match the original table |
 
-Totals: 9 calculates, 3 as-is, 3 edited (18 lines), 2 replaced, 1 escalated. 5 of 9 passed the symbol and compile gates in the
-first pass. The scenarios (`authorizeCard`, `validateSummaryAccount`, `selectSummaryRow`, `moveSummaryPage`,
+Totals: 9 calculates, 3 as-is, 3 edited (18 lines), 2 replaced, 1 escalated. 6 of 9 passed the symbol and compile gates at the first
+sample, 2 (decideAuthorization, resolveSelection) after one repair round, 1 (updateAuthorizationSummary) never. The scenarios (`authorizeCard`, `validateSummaryAccount`, `selectSummaryRow`, `moveSummaryPage`,
 `chooseFraudAction`, `settleFraudAction`, `explainDeclineReason`) are one-line call lists and were written by the lead.
 The drafts above were gated by symbol and compile only; the difftest gate (`--difftest`) is described in the section below.

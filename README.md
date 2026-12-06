@@ -46,3 +46,17 @@ Each run starts PostgreSQL on a private Unix socket, loads the pinned extension
 DDL, and compares the original program with the generated S++ service.
 `--case NAME` selects individual fixtures. These programs use the Basic CLI
 build with APP range-query support, as documented in the [oracle evidence](evidence/cics-oracle.md).
+
+## IMS authorization programs (COPAUA0C, COPAUS0C, COPAUS1C)
+
+The oracle is the cb2j-converted Java with an in-repo runtime (H2 DL/I, MQ stub, CICS boundary) and the scratch source
+patches listed in [evidence/auth-oracle.md](evidence/auth-oracle.md). The S++ decisions are in `spp/COPAUA0C.spp`,
+`spp/COPAUS0C.spp` and `spp/COPAUS1C.spp`; `tools/auth_a0c.py`, `tools/auth_s0c.py` and `tools/auth_s1c.py` are the legacy
+boundary scaffolding (message loop, map image, COMMAREA, IMS positioning, LINK area). Run, after `tools/build-spp.sh`:
+
+```bash
+~/sppj/heavy.sh -- tools/build-auth-oracle.sh COPAUS0C   # also COPAUA0C, COPAUS1C
+cd tools && python3 auth_difftest.py COPAUS0C ../evidence/COPAUS0C-difftest.json
+```
+
+K2 drafting record and the `leadkit --difftest` gate (`tools/leadkit-gate.sh`): [evidence/auth-k2.md](evidence/auth-k2.md).
