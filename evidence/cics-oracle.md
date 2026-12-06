@@ -7,11 +7,11 @@ Status: **stopped at step 1**. The cb2j-converted programs cannot be executed ag
 | Item | Value |
 | --- | --- |
 | Upstream | CardDemo `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e`, Apache-2.0 |
-| Converter | Private clone of `~/sppj/c2jfix/cobol2java-a041-pkg` at `827d71fe1`, the packaged XBOD-regression build. Jar SHA-256 `71a6214d24f558d3ddab0443ae0cde84c32ba9c5ffbcefcddae170734236429f`. `/home/lidong/cb2j_cics/cobol2java` was not touched. |
+| Converter | Private clone of the cobol2java converter at `827d71fe1` (packaged regression build). Jar SHA-256 `71a6214d24f558d3ddab0443ae0cde84c32ba9c5ffbcefcddae170734236429f`. |
 | Cross-check | Same sources through the newer `cobol2java-compile-dev` jar (`ed5f1b190`, 11-30). Results matched: COACTUPC failed and COCRDUPC had the same entry, EIB and repository defects. |
-| Driving | `java -jar convertor-1.0-SNAPSHOT.jar -c CONF -r CONVERTER`. Same invocation as `xbod2spp/tools/difftest/run-difftest.sh`. Config uses `cics.vsam.generateArtifacts` (Row/Mapper/Repository) as in the converter's `cics_vsam.conf`. |
+| Driving | `java -jar convertor-1.0-SNAPSHOT.jar -c CONF -r CONVERTER`. Same invocation as the converter regression harness. Config uses `cics.vsam.generateArtifacts` (Row/Mapper/Repository) as in the converter's `cics_vsam.conf`. |
 | Reproduce | `~/sppj/heavy.sh -- tools/cics-oracle-convert.sh COCRDUPC` (or `COACTUPC`). Sources are prepared by `tools/cics_oracle_prep.py`. |
-| CICS copybooks | `DFHAID` / `DFHBMSCA` are IBM-supplied and not in CardDemo. Minimal own stand-ins are in `oracle/cics/`. No XBOD copies were used. |
+| CICS copybooks | `DFHAID` / `DFHBMSCA` are IBM-supplied and not in CardDemo. Minimal own stand-ins are in `oracle/cics/`. |
 
 ## Source preparation needed just to get past conversion (oracle copy only)
 

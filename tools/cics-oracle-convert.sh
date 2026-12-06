@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce the cb2j (cobol2java) oracle attempt for the CardDemo online trial.
-# Uses a private COPY of the converter (never /home/lidong/cb2j_cics/cobol2java).
+# Uses a private copy of the converter.
 # Usage: tools/cics-oracle-convert.sh PROGRAM   (COCRDUPC or COACTUPC)
 # Run through ~/sppj/heavy.sh. Output: .pilot-scratch/cics/{out,PROGRAM.convert.log,PROGRAM.javac.log}
 set -euo pipefail

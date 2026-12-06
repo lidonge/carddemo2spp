@@ -89,7 +89,7 @@ CBTRN03C 比较 133 字节 TRANREPT 所有输出记录、退出码及三种查�
 
 首选 **GnuCOBOL + thin CICS stub**，先做 COBIL00C 和 COTRN02C。两者共用 indexed READ、STARTBR / READPREV / ENDBR、WRITE、BMS SEND / RECEIVE 和 COMMAREA RETURN / XCTL。COBIL00C 另需账户 REWRITE 和冻结时钟的 ASKTIME / FORMATTIME。固定版本自带 `COBIL00` / `COTRN02` 的 symbolic BMS copybook，oracle 可复用 batch 的 GnuCOBOL 和 Berkeley DB 文件适配器。替换 EXEC CICS 调用的 oracle 副本可以保留 COBOL 的金额、分支和字段写入，同时对照 indexed 记录前后镜像、终止命令、COMMAREA、map 字节和字段属性。
 
-此路线优于只比较业务逻辑，因为两个首选交易的文件和会话输出都进入验收。epyc 的 cobol2java CICS 路线留作需要更完整 runtime 语义时的备选，当前规划没有运行该 converter。批处理完成后先核验 RESP / RESP2、browse 边界、COMMAREA 长度和低值/空格区分。后续含 DB2、IMS 或 MQ 的选件还需要各自的适配器或公开 fixture。CICS stub 与在线差分尚未实现。
+此路线优于只比较业务逻辑，因为两个首选交易的文件和会话输出都进入验收。cobol2java CICS 路线留作需要更完整 runtime 语义时的备选，当前规划没有运行该 converter。批处理完成后先核验 RESP / RESP2、browse 边界、COMMAREA 长度和低值/空格区分。后续含 DB2、IMS 或 MQ 的选件还需要各自的适配器或公开 fixture。CICS stub 与在线差分尚未实现。
 
 | Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects | Qwen |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
