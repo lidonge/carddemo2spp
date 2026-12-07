@@ -7,7 +7,8 @@
 需要 Linux x86-64、Python 3、Git、JDK 25、GnuCOBOL 的 Berkeley DB backend，以及支持 source transaction bounds 的 S++ Basic CLI。Ubuntu 22.04 上如无 `cobc`，setup 会把发行版的 GnuCOBOL 3.1.2 软件包解压到本项目的 NVMe scratch。Basic SDK 及依赖各自采用原许可，从单独安装的工具链读取。
 
 ```bash
-export JAVA_HOME=/home/lidong/sppj/jdk/current
+export SPPJ=/path/to/sppj-toolchain-root   # holds jdk/, m2/ and the Basic build
+export JAVA_HOME=$SPPJ/jdk/current
 export CARDEMO_SDK_M2=/path/to/sdk-maven-cache
 export BASIC_CLI_JAR=/path/to/spp-basic-cli.jar
 

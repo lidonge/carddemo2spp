@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 base="$PWD/.pilot-scratch"
 mkdir -p "$base"
-export JAVA_HOME="${JAVA_HOME:-/home/lidong/sppj/jdk/current}"
+export JAVA_HOME="${JAVA_HOME:-${SPPJ:-$HOME/sppj}/jdk/current}"
 cli="${BASIC_CLI_JAR:?Set BASIC_CLI_JAR to a built Basic CLI jar}"
 dependencies="${CARDEMO_SDK_M2:?Set CARDEMO_SDK_M2 to the SDK dependency cache}"
 jars=(

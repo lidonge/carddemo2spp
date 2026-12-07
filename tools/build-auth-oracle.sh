@@ -7,7 +7,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 program=${1:?usage: build-auth-oracle.sh PROGRAM}
-export JAVA_HOME="${JAVA_HOME:-/home/lidong/sppj/jdk/current}"
+export JAVA_HOME="${JAVA_HOME:-${SPPJ:-$HOME/sppj}/jdk/current}"
 scratch="$PWD/.pilot-scratch"
 upstream="${UPSTREAM:-$scratch/upstream}"
 [[ -d "$upstream" ]] || upstream="$HOME/sppj/carddemo2spp/.pilot-scratch/upstream"

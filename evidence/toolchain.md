@@ -6,7 +6,7 @@
 | Oracle | Ubuntu 22.04 `gnucobol3=3.1.2-5`, compiler `3.1.2.0`, IBM dialect, Berkeley DB indexed handler, native ASCII DISPLAY sign |
 | Structure | `cobol-ast` with ProLeap 4.0.0 and six public copybooks; `leadkit trace-skeleton` and `leadkit spec` at `c23dd1210d3ae225d9749b8aaaee8a6fc7b4e36d` |
 | Drafts | `leadkit draft --from-spec` used the system GPU Ollama `qwen3-coder-spp-c:latest` with model ID `27680c3ecdd9`, temperature 0, one response per card. Draft prompts contained neutral rule cards and S++ skeletons. |
-| S++ SDK | Basic CLI `1.0-SNAPSHOT`; jar SHA-256 `e1179cdca5393057b1b69bab205268fb281e738a3cc3c51e3a6e675cbb0a3cdc`; JDK at `/home/lidong/sppj/jdk/current`; H2 2.2.224 |
+| S++ SDK | Basic CLI `1.0-SNAPSHOT`; jar SHA-256 `e1179cdca5393057b1b69bab205268fb281e738a3cc3c51e3a6e675cbb0a3cdc`; JDK at `$SPPJ/jdk/current`; H2 2.2.224 |
 | APP | Ran `leadkit app carddemo/posting` and `leadkit app carddemo/interest`. Each draft produced zero Qwen review holes for these file-adapter flows. Both deployment drafts needed an explicit local transaction resource. Added it to the shared CardDemo APP and verified with Basic CLI generation and JVM execution. |
 | Native suite | `leadkit tests CBTRN02C` requires an oracle fact/observation projection. `leadkit tests CBACT04C` also needs a choice between the calculate and close scenarios. The tool reported no native binding for either and generated no `.spptest`. The job-level harness supplies reproducible hand-authored and generated fixtures. |
 | Difftest | `leadkit dt` uses a local driver hook into `tools/difftest.py`. The hook replaces the converter fixture runner with compiled GnuCOBOL and returns the same Leadkit case-report shape. |

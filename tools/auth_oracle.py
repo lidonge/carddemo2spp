@@ -17,7 +17,7 @@ MAINS = {"COPAUA0C": ["free.carddemo.oracle.AuthRequestOracle"], "COPAUS0C": ["f
 
 
 def run_oracle(program, selected):
-    java = Path(os.environ.get("JAVA_HOME", "/home/lidong/sppj/jdk/current")) / "bin/java"
+    java = Path(os.environ.get("JAVA_HOME", str(Path(os.environ.get("SPPJ", Path.home() / "sppj")) / "jdk/current"))) / "bin/java"
     work = ROOT / ".pilot-scratch/auth" / program
     classpath = (work / "classpath").read_text().strip()
     payload = "".join(json.dumps({"name": name, "case": case}) + "\n" for name, case in selected)

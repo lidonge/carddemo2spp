@@ -39,7 +39,7 @@ INTEREST_CATEGORY = "0005"
 
 class Scenarios:
     def __enter__(self):
-        java = Path(os.environ.get("JAVA_HOME", "/home/lidong/sppj/jdk/current")) / "bin/java"
+        java = Path(os.environ.get("JAVA_HOME", str(Path(os.environ.get("SPPJ", Path.home() / "sppj")) / "jdk/current"))) / "bin/java"
         classpath = (SCRATCH / "generated/classpath").read_text().strip()
         self.process = subprocess.Popen(
             [java, "-cp", classpath, "demo.carddemo.ScenarioRunner"], cwd=ROOT,
