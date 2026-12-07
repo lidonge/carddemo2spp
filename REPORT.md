@@ -157,6 +157,19 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COUSR02C | 414 | 116 | 85 | 0 | 保存缺失键时，REWRITE 诊断覆盖 READ 的 NOTFND。相同资料跳过写入。 | 草稿只声明了 profile contract，lead 实现规则与持久化 |
 | COUSR03C | 359 | 75 | 78 | 0 | 缺失键删除时，DELETE 的一般错误覆盖先前 NOTFND。成功清空资料。 | 采用操作分流与三字段 lookup，lead 修正诊断、锁和事务写入 |
 
+### 在线试点 · cb2j oracle（COACTUPC / COCRDUPC）
+
+维护者 12-04 规则要求用 cb2j 将 VSAM 转为 DB 表作为 oracle。转换器使用私有副本（`827d71fe1` 打包版，并用 `ed5f1b190` 复核），未接触维护者的转换器目录。只对 oracle 副本做三项源准备：展开 COPY、把屏幕 SEND MAP 改为 CONTINUE、将 `LENGTH OF ABEND-DATA` 写成 134。
+
+- COACTUPC 仍在 `Missing DATA source declaration` 处中止，未生成 Java。
+- COCRDUPC 生成了 Java，但存在以下问题：
+  - 服务入口调用 `1100-RECEIVE-MAP`，不调用 `0000-MAIN`。
+  - EIBCALEN 取 map 长度，EIBAID 为 null。
+  - 共 23 个编译错误。
+  - VSAM Repository 的 `toRow`/`toRecord` 为空，表名为 Java 表达式。转换器自带样例 CUSTCRUDP 也是同样结果。
+
+要让它运行，需要手写各文件的 repository 并修补生成代码，DB 效果将不再来自 cb2j。按试点要求停在第一步，SPEC、S++、差分和训练样本均未产出。 [逐项证据与复现](evidence/cics-oracle.md)
+
 ## Handoff
 
 Round 2 已完成其余 10 个 core batch 程序，共 720 例、0 diffs。两项 pilot 累计 152 例、0 diffs。最终重跑 12 个 batch 程序，872 例结果文件均与已提交证据逐字节一致。每个通过差分的 round 2 程序有一份 `lead-corrected` JSONL 训练样本，位于 `~/sppj/lora-data/carddemo-pairs/`。APP review 均未产生 holes，采用共用的已验证 testing transaction resource。Native suite 工具均报告缺少 typed binding，覆盖以可复现的作业级 fixtures 为准。本地分支尚未合入 master，harvest 留待合入后执行。
@@ -230,3 +243,5 @@ Round 10 新增 108 例、354 次程序调用，0 diffs。累计完成 12 个 co
 ## Round 11 · Qwen Round K
 
 34 个已转换程序共导出 43 个段落或业务区段的 SPEC → S++ pairs，保存在本地 training 数据目录。每项提供公开源码范围、最终 S++ 片段、通过的 difftest／Basic 用例及 review 标签。43 项均沿用整程序 pair 的 `lead-corrected` 标签，SPEC 全部通过 Leadkit render。三个 IMS 程序仍为 SPEC-only。 [映射、覆盖与导出记录](evidence/paragraph-pairs.md)
+
+早期在线试点（COACTUPC、COCRDUPC 在 cb2j 第一轮停在转换阶段）的原始记录并入 [evidence/cics-oracle.md](evidence/cics-oracle.md) 末节；上表和 Round 3 说明为其后续进展。
