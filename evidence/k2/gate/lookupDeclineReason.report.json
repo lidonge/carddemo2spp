@@ -1,0 +1,127 @@
+{
+ "unit": "lookupDeclineReason",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS1C: 86 cases, 13 differ",
+      "  s1_reason_05_4100: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_reason_05_4400: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEED DAILY LI\"}",
+      "  s1_reason_05_9000: steps[0].map.AUTHRSN {\"legacy\": \"9000-UNKNOWN        \", \"spp\": \"9999-ERROR          \"}",
+      "  s1_amount_declined_zero_approved: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_05: steps[3].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEED DAILY LI\"}",
+      "  s1_generated_09: steps[7].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_11: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_14: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_15: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEED DAILY LI\"}",
+      "  s1_generated_19: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_21: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}"
+     ],
+     "text": "const String APPROVED = \"APPROVED\";\nconst String INVALID_CARD = \"INVALID CARD\";\nconst String INSUFFICIENT_FUNDS = \"INSUFFICIENT FUNDS\";\nconst String CARD_NOT_ACTIVE = \"CARD NOT ACTIVE\";\nconst String ACCOUNT_CLOSED = \"ACCOUNT CLOSED\";\nconst String EXCEED_DAILY_LIMIT = \"EXCEED DAILY LIMIT\";\nconst String CARD_FRAUD = \"CARD FRAUD\";\nconst String MERCHANT_FRAUD = \"MERCHANT FRAUD\";\nconst String LOST_CARD = \"LOST CARD\";\nconst String UNKNOWN = \"UNKNOWN\";\n\natomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = true;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.description = APPROVED;\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.description = INVALID_CARD;\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.description = INSUFFICIENT_FUNDS;\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.description = CARD_NOT_ACTIVE;\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.description = ACCOUNT_CLOSED;\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.description = EXCEED_DAILY_LIMIT;\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.description = CARD_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.description = MERCHANT_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.description = LOST_CARD;\n    } else {\n        DeclineReasonResult.found = false;\n        DeclineReasonResult.description = UNKNOWN;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 4: unknown identifier `APPROVED`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 6: unknown identifier `INVALID_CARD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 8: unknown identifier `INSUFFICIENT_FUNDS`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 10: unknown identifier `CARD_NOT_ACTIVE`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `ACCOUNT_CLOSED`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `EXCEED_DAILY_LIMIT`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `CARD_FRAUD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 18: unknown identifier `MERCHANT_FRAUD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 20: unknown identifier `LOST_CARD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 23: unknown identifier `UNKNOWN`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = true;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.description = APPROVED;\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.description = INVALID_CARD;\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.description = INSUFFICIENT_FUNDS;\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.description = CARD_NOT_ACTIVE;\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.description = ACCOUNT_CLOSED;\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.description = EXCEED_DAILY_LIMIT;\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.description = CARD_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.description = MERCHANT_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.description = LOST_CARD;\n    } else {\n        DeclineReasonResult.found = false;\n        DeclineReasonResult.description = UNKNOWN;\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "symbol",
+     "errors": [
+      "line 4: unknown identifier `APPROVED`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 6: unknown identifier `INVALID_CARD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 8: unknown identifier `INSUFFICIENT_FUNDS`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 10: unknown identifier `CARD_NOT_ACTIVE`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `ACCOUNT_CLOSED`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `EXCEED_DAILY_LIMIT`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `CARD_FRAUD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 18: unknown identifier `MERCHANT_FRAUD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 20: unknown identifier `LOST_CARD`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 23: unknown identifier `UNKNOWN`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = true;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.description = APPROVED;\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.description = INVALID_CARD;\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.description = INSUFFICIENT_FUNDS;\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.description = CARD_NOT_ACTIVE;\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.description = ACCOUNT_CLOSED;\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.description = EXCEED_DAILY_LIMIT;\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.description = CARD_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.description = MERCHANT_FRAUD;\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.description = LOST_CARD;\n    } else {\n        DeclineReasonResult.found = false;\n        DeclineReasonResult.description = UNKNOWN;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = false;\n    DeclineReasonResult.description = BLANK;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"APPROVED\";\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INVALID CARD\";\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INSUFFICNT FUND\";\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD NOT ACTIVE\";\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"ACCOUNT CLOSED\";\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"EXCED DAILY LMT\";\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"MERCHANT FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"LOST CARD\";\n    } else if (DeclineReasonQuery.code == \"9000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"UNKNOWN\";\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS1C: 86 cases, 12 differ",
+      "  s1_reason_05_4100: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_reason_05_4400: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_amount_declined_zero_approved: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_05: steps[3].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_generated_09: steps[7].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_11: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_14: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_15: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_generated_19: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_21: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_23: steps[2].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}"
+     ],
+     "text": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = false;\n    DeclineReasonResult.description = BLANK;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"APPROVED\";\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INVALID CARD\";\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INSUFFICIENT FUND\";\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD NOT ACTIVE\";\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"ACCOUNT CLOSED\";\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"EXCEEDED DAILY LIMIT\";\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"MERCHANT FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"LOST CARD\";\n    } else if (DeclineReasonQuery.code == \"9000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"UNKNOWN\";\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS1C: 86 cases, 12 differ",
+      "  s1_reason_05_4100: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_reason_05_4400: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_amount_declined_zero_approved: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_05: steps[3].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_generated_09: steps[7].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_11: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_14: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_15: steps[0].map.AUTHRSN {\"legacy\": \"4400-EXCED DAILY LMT\", \"spp\": \"4400-EXCEEDED DAILY \"}",
+      "  s1_generated_19: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_21: steps[0].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}",
+      "  s1_generated_23: steps[2].map.AUTHRSN {\"legacy\": \"4100-INSUFFICNT FUND\", \"spp\": \"4100-INSUFFICIENT FU\"}"
+     ],
+     "text": "atomic calculate lookupDeclineReason(DeclineReasonQuery, DeclineReasonResult) {\n    DeclineReasonResult.found = false;\n    DeclineReasonResult.description = BLANK;\n    if (DeclineReasonQuery.code == \"0000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"APPROVED\";\n    } else if (DeclineReasonQuery.code == \"3100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INVALID CARD\";\n    } else if (DeclineReasonQuery.code == \"4100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"INSUFFICIENT FUND\";\n    } else if (DeclineReasonQuery.code == \"4200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD NOT ACTIVE\";\n    } else if (DeclineReasonQuery.code == \"4300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"ACCOUNT CLOSED\";\n    } else if (DeclineReasonQuery.code == \"4400\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"EXCEEDED DAILY LIMIT\";\n    } else if (DeclineReasonQuery.code == \"5100\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"CARD FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5200\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"MERCHANT FRAUD\";\n    } else if (DeclineReasonQuery.code == \"5300\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"LOST CARD\";\n    } else if (DeclineReasonQuery.code == \"9000\") {\n        DeclineReasonResult.found = true;\n        DeclineReasonResult.description = \"UNKNOWN\";\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "unit": "resolveSelection",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "const int SelectorColumnWidth = 20;\nconst String SelectorPrefix = \"SELECTOR \";\n\natomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    SelectionResult.row = 0;\n    if (SelectionFacts.selector1 != BLANK) { SelectionResult.row = 1; }\n    else if (SelectionFacts.selector2 != BLANK) { SelectionResult.row = 2; }\n    else if (SelectionFacts.selector3 != BLANK) { SelectionResult.row = 3; }\n    else if (SelectionFacts.selector4 != BLANK) { SelectionResult.row = 4; }\n    else if (SelectionFacts.selector5 != BLANK) { SelectionResult.row = 5; }\n\n    if (SelectionResult.row == 0) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (!SelectionFacts.rowPresent1 && SelectionResult.row == 1 ||\n               !SelectionFacts.rowPresent2 && SelectionResult.row == 2 ||\n               !SelectionFacts.rowPresent3 && SelectionResult.row == 3 ||\n               !SelectionFacts.rowPresent4 && SelectionResult.row == 4 ||\n               !SelectionFacts.rowPresent5 && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.selector1 != BLANK && (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\") && SelectionResult.row == 1 ||\n               SelectionFacts.selector2 != BLANK && (SelectionFacts.selector2 == \"S\" || SelectionFacts.selector2 == \"s\") && SelectionResult.row == 2 ||\n               SelectionFacts.selector3 != BLANK && (SelectionFacts.selector3 == \"S\" || SelectionFacts.selector3 == \"s\") && SelectionResult.row == 3 ||\n               SelectionFacts.selector4 != BLANK && (SelectionFacts.selector4 == \"S\" || SelectionFacts.selector4 == \"s\") && SelectionResult.row == 4 ||\n               SelectionFacts.selector5 != BLANK && (SelectionFacts.selector5 == \"S\" || SelectionFacts.selector5 == \"s\") && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 7 differ",
+      "  s0_select_s_row2: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row3: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row4: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row5: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_lowercase_s: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_two_rows_first_wins: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_on_page_two: steps[3].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C resolveSelection /tmp/leadkit-gate-yhmjr7ej/c2/candidate.spp"
+     ],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    SelectionResult.row = 0;\n    if (SelectionFacts.selector1 != BLANK) { SelectionResult.row = 1; }\n    else if (SelectionFacts.selector2 != BLANK) { SelectionResult.row = 2; }\n    else if (SelectionFacts.selector3 != BLANK) { SelectionResult.row = 3; }\n    else if (SelectionFacts.selector4 != BLANK) { SelectionResult.row = 4; }\n    else if (SelectionFacts.selector5 != BLANK) { SelectionResult.row = 5; }\n\n    if (SelectionResult.row == 0) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (!SelectionFacts.rowPresent1 && SelectionResult.row == 1 ||\n            !SelectionFacts.rowPresent2 && SelectionResult.row == 2 ||\n            !SelectionFacts.rowPresent3 && SelectionResult.row == 3 ||\n            !SelectionFacts.rowPresent4 && SelectionResult.row == 4 ||\n            !SelectionFacts.rowPresent5 && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 7 differ",
+      "  s0_select_s_row2: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row3: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row4: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row5: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_lowercase_s: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_two_rows_first_wins: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_on_page_two: steps[3].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C resolveSelection /tmp/leadkit-gate-yhmjr7ej/c2/candidate.spp"
+     ],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    SelectionResult.row = 0;\n    if (SelectionFacts.selector1 != BLANK) { SelectionResult.row = 1; }\n    else if (SelectionFacts.selector2 != BLANK) { SelectionResult.row = 2; }\n    else if (SelectionFacts.selector3 != BLANK) { SelectionResult.row = 3; }\n    else if (SelectionFacts.selector4 != BLANK) { SelectionResult.row = 4; }\n    else if (SelectionFacts.selector5 != BLANK) { SelectionResult.row = 5; }\n\n    if (SelectionResult.row == 0) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (!SelectionFacts.rowPresent1 && SelectionResult.row == 1 ||\n            !SelectionFacts.rowPresent2 && SelectionResult.row == 2 ||\n            !SelectionFacts.rowPresent3 && SelectionResult.row == 3 ||\n            !SelectionFacts.rowPresent4 && SelectionResult.row == 4 ||\n            !SelectionFacts.rowPresent5 && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 7 differ",
+      "  s0_select_s_row2: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row3: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row4: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_s_row5: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_lowercase_s: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_two_rows_first_wins: steps[2].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "  s0_select_on_page_two: steps[3].map {\"legacy\": null, \"spp\": {\"TRNNAME\": \"CPVS\", \"TRNNAME@\": \"\\u0000\", \"TRNNAME#\": \"\\u0000\", \"TITLE01\": \"      AWS Mainframe Modernization       \", \"TITLE01@\": \"\\u00",
+      "[heavy] slot 3, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C resolveSelection /tmp/leadkit-gate-yhmjr7ej/c3/candidate.spp"
+     ],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    SelectionResult.row = 0;\n    if (SelectionFacts.selector1 != BLANK) {\n        SelectionResult.row = 1;\n    } else if (SelectionFacts.selector2 != BLANK) {\n        SelectionResult.row = 2;\n    } else if (SelectionFacts.selector3 != BLANK) {\n        SelectionResult.row = 3;\n    } else if (SelectionFacts.selector4 != BLANK) {\n        SelectionResult.row = 4;\n    } else if (SelectionFacts.selector5 != BLANK) {\n        SelectionResult.row = 5;\n    }\n    if (SelectionResult.row == 0) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (!SelectionFacts.rowPresent1 && SelectionResult.row == 1 || !SelectionFacts.rowPresent2 && SelectionResult.row == 2\n            || !SelectionFacts.rowPresent3 && SelectionResult.row == 3 || !SelectionFacts.rowPresent4 && SelectionResult.row == 4\n            || !SelectionFacts.rowPresent5 && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate resolveSelection(SelectionFacts, SelectionResult) {\n    SelectionResult.row = 0;\n    if (SelectionFacts.selector1 != BLANK) {\n        SelectionResult.row = 1;\n    } else if (SelectionFacts.selector2 != BLANK) {\n        SelectionResult.row = 2;\n    } else if (SelectionFacts.selector3 != BLANK) {\n        SelectionResult.row = 3;\n    } else if (SelectionFacts.selector4 != BLANK) {\n        SelectionResult.row = 4;\n    } else if (SelectionFacts.selector5 != BLANK) {\n        SelectionResult.row = 5;\n    }\n    if (SelectionResult.row == 0) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (!SelectionFacts.rowPresent1 && SelectionResult.row == 1 || !SelectionFacts.rowPresent2 && SelectionResult.row == 2\n            || !SelectionFacts.rowPresent3 && SelectionResult.row == 3 || !SelectionFacts.rowPresent4 && SelectionResult.row == 4\n            || !SelectionFacts.rowPresent5 && SelectionResult.row == 5) {\n        SelectionResult.action = SelectionAction.NoSelection;\n    } else if (SelectionFacts.selector1 == \"S\" || SelectionFacts.selector1 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else if (SelectionFacts.selector2 == \"S\" || SelectionFacts.selector2 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else if (SelectionFacts.selector3 == \"S\" || SelectionFacts.selector3 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else if (SelectionFacts.selector4 == \"S\" || SelectionFacts.selector4 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else if (SelectionFacts.selector5 == \"S\" || SelectionFacts.selector5 == \"s\") {\n        SelectionResult.action = SelectionAction.OpenDetail;\n    } else {\n        SelectionResult.action = SelectionAction.InvalidSelection;\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

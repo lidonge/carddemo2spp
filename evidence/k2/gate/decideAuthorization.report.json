@@ -1,0 +1,173 @@
+{
+ "unit": "decideAuthorization",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "[heavy] slot 1, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUA0C decideAuthorization /tmp/leadkit-gate-3bh3fe8q/c1/candidate.spp",
+      "{\"result\":{\"artifacts\":[\"pom.xml\",\"src/main/java\",\"src/main/resources\",\"openapi\",\"spp-generation.json\"],\"project\":{\"domainCount\":1,\"scenarioCount\":46},\"releaseVersion\":\"1.0-SNAPSHOT\",\"environment\":\"testing\",\"generated\":true,\"output\":\"/home/lidong/sppj/carddemo2spp-authonline/.pilot-scratch/gate.JKFJoH/.pilot-scratch/generated\",\"edition\":\"basic\"},\"ok\":true}",
+      "/home/lidong/sppj/carddemo2spp-authonline/.pilot-scratch/gate.JKFJoH/.pilot-scratch/generated/src/main/java/demo/carddemo/carddemo/service/SimpleDecideAuthorization.java:132: error: variable $sppLocal_availableCents might not have been initialized",
+      "if (com.servpp.service.trace.ExecutionTrace.decision(com.servpp.service.test.SppCoverage.condition((com.servpp.service.numeric.ExactNumbers.decimal($sppLocal_availableCents)).compareTo(com.servpp.service.numeric.ExactNumbers.decimal(AuthorizationFacts.getAmountCents())) < 0, \"Q09QQVVBMEMuc3Bw 87 12\"), \"Q09QQVVBMEMuc3Bw 87 12\", \"branch\", \"\")) {",
+      "                                                                                                                                                    ^",
+      "1 error"
+     ],
+     "text": "const String ResponseCodeApproved = \"00\";\nconst String ResponseCodeDeclined = \"05\";\nconst String ReasonSufficientFunds = \"0000\";\nconst String ReasonInsufficientFunds = \"4100\";\nconst String ReasonNotKnown = \"3100\";\n\natomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    } else {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = ReasonNotKnown;\n        AuthorizationDecision.approvedCents = 0;\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = ResponseCodeApproved;\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n        AuthorizationDecision.reason = ReasonSufficientFunds;\n    } else if (availableCents < AuthorizationFacts.amountCents) {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = ReasonInsufficientFunds;\n        AuthorizationDecision.approvedCents = 0;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 9: unknown identifier `ResponseCodeDeclined`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 10: unknown identifier `ReasonNotKnown`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `ResponseCodeApproved`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `ReasonSufficientFunds`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 19: unknown identifier `ResponseCodeDeclined`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 20: unknown identifier `ReasonInsufficientFunds`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    } else {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = ReasonNotKnown;\n        AuthorizationDecision.approvedCents = 0;\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = ResponseCodeApproved;\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n        AuthorizationDecision.reason = ReasonSufficientFunds;\n    } else if (availableCents < AuthorizationFacts.amountCents) {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = ResponseCodeDeclined;\n        AuthorizationDecision.reason = ReasonInsufficientFunds;\n        AuthorizationDecision.approvedCents = 0;\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "difftest",
+     "errors": [
+      "COPAUA0C: 93 cases, 72 differ",
+      "  approve_account_basis: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  boundary_equal_available_approves: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  boundary_one_cent_over_is_cut_to_13_chars: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  approve_summary_basis: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  decline_summary_basis: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  summary_counters_updated: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  zero_amount: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  amount_without_decimals: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  amount_negative: candidate {\"legacy\": null, \"spp\": \"TypeError: bad operand type for abs(): 'NoneType'\"}",
+      "  card_not_in_xref: replies[0].data {\"legacy\": \"4111111111110009,TX0000000000009,123456,05,3100,          0.00, \", \"spp\": \"4111111111110009,TX0000000000009,123456,05,4100,          0.00, \"}",
+      "  account_missing_declines_3100: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,05,3100,          0.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    } else {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = \"05\";\n        AuthorizationDecision.reason = \"3100\";\n        AuthorizationDecision.approvedCents = 0;\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = \"00\";\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n        AuthorizationDecision.reason = \"0000\";\n    } else if (availableCents < AuthorizationFacts.amountCents) {\n        AuthorizationDecision.approved = false;\n        AuthorizationDecision.responseCode = \"05\";\n        AuthorizationDecision.reason = \"4100\";\n        AuthorizationDecision.approvedCents = 0;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUA0C: 93 cases, 64 differ",
+      "  approve_account_basis: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1250.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  boundary_equal_available_approves: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       4900.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  boundary_one_cent_over_is_cut_to_13_chars: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       4900.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  approve_summary_basis: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1250.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  decline_summary_basis: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1500.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  summary_counters_updated: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1250.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  zero_amount: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,          0.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  amount_without_decimals: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,        100.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  amount_negative: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,-         5.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  account_eleven_digits: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1250.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}",
+      "  accounts_share_first_six_digits: replies[0].data {\"legacy\": \"4111111111110001,TX0000000000001,123456,00,0000,       1250.00, \", \"spp\": \"4111111111110001,TX0000000000001,123456,05,4100,          0.00, \"}"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long available = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        available = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        available = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown) && AuthorizationFacts.amountCents > available) {\n        AuthorizationDecision.approved = false;\n    } else if (!AuthorizationFacts.summaryKnown && !AuthorizationFacts.accountKnown) {\n        AuthorizationDecision.approved = false;\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = \"00\";\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n        AuthorizationDecision.reason = \"0000\";\n    } else {\n        AuthorizationDecision.responseCode = \"05\";\n        AuthorizationDecision.approvedCents = 0;\n        if (!AuthorizationFacts.cardKnown || !AuthorizationFacts.accountKnown || !AuthorizationFacts.customerKnown) {\n            AuthorizationDecision.reason = \"3100\";\n        } else {\n            AuthorizationDecision.reason = \"4100\";\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUA0C: 93 cases, 7 differ",
+      "  generated_10: replies[1].data {\"legacy\": \"4111111111110031,TX0001000000031,222946,00,0000,       8000.00,4111111111110029,TX0001000000029,073332,05,3100,          0.00, \", \"spp\": \"4111111111",
+      "  generated_14: replies[0].data {\"legacy\": \"4111111111110009,TX0001400000009,230627,05,3100,          0.00, \", \"spp\": \"4111111111110009,TX0001400000009,230627,05,4100,          0.00, \"}",
+      "  generated_24: replies[0].data {\"legacy\": \"4111111111110008,TX0002400000008,141159,05,3100,          0.00, \", \"spp\": \"4111111111110008,TX0002400000008,141159,05,4100,          0.00, \"}",
+      "  generated_29: replies[0].data {\"legacy\": \"4111111111110030,TX0002900000030,231517,05,3100,          0.00, \", \"spp\": \"4111111111110030,TX0002900000030,231517,05,4100,          0.00, \"}",
+      "  generated_35: database[4].fields.paAuthRespReason {\"legacy\": \"3100\", \"spp\": \"4100\"}",
+      "  generated_36: replies[2].data {\"legacy\": \"4111111111110028,TX0003600000028,192650,05,3100,          0.00,4111111111110008,TX0003600000008,225724,00,0000,        250.00,4111111111110013,TX000",
+      "  generated_39: replies[1].data {\"legacy\": \"4111111111110020,TX0003900000020,060236,00,0000,         10.50,4111111111110023,TX0003900000023,211347,05,3100,          0.00, \", \"spp\": \"4111111111",
+      "[heavy] slot 1, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUA0C decideAuthorization /tmp/leadkit-gate-3bh3fe8q/c4/candidate.spp"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long available = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        available = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        available = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    AuthorizationDecision.reason = \"4100\";\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown) && AuthorizationFacts.amountCents <= available) {\n        AuthorizationDecision.approved = true;\n        AuthorizationDecision.reason = \"0000\";\n    } else if (!AuthorizationFacts.summaryKnown && !AuthorizationFacts.accountKnown) {\n        AuthorizationDecision.reason = \"3100\";\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = \"00\";\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n    } else {\n        AuthorizationDecision.responseCode = \"05\";\n        AuthorizationDecision.approvedCents = 0;\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long available = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        available = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        available = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    AuthorizationDecision.reason = \"4100\";\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown) && AuthorizationFacts.amountCents <= available) {\n        AuthorizationDecision.approved = true;\n        AuthorizationDecision.reason = \"0000\";\n    } else if (!AuthorizationFacts.cardKnown || !AuthorizationFacts.customerKnown || !AuthorizationFacts.accountKnown) {\n        AuthorizationDecision.reason = \"3100\";\n    }\n    if (AuthorizationDecision.approved) {\n        AuthorizationDecision.responseCode = \"00\";\n        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;\n    } else {\n        AuthorizationDecision.responseCode = \"05\";\n        AuthorizationDecision.approvedCents = 0;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "[heavy] slot 1, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUA0C decideAuthorization /tmp/leadkit-gate-3bh3fe8q/c6/candidate.spp",
+      "Dec 07, 2026 7:58:25 AM com.servpp.service.trace.ExecutionTrace$Capture publish",
+      "WARNING: S++ failure: Unsupported physical numeric value null  (trace 6c24a5b6-13d0-4d1f-b6b4-5c11bcc474c3)",
+      "  at carddemo.authorizeCard  scenario  COPAUA0C.spp:114",
+      "  at carddemo.updateAuthorizationSummary  atomic calculate  COPAUA0C.spp:80",
+      "  participants: authorizationDecision {approved=true, responseCode=null, reason=null, approvedCents=null}, summaryPosting {amountCents=0, approvedCount=0, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}, summaryTotals {approvedCount=1, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}",
+      "  (generated Java frames hidden; --java-frames to show)",
+      "Exception in thread \"main\" java.lang.IllegalArgumentException: Unsupported physical numeric value null",
+      "\tat com.servpp.service.numeric.ExactNumbers.decimal(ExactNumbers.java:43)",
+      "\tat demo.carddemo.carddemo.service.SimpleUpdateAuthorizationSummary.updateAuthorizationSummary(SimpleUpdateAuthorizationSummary.java:118)",
+      "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)",
+      "\tat java.base/java.lang.reflect.Method.invoke(Method.java:565)"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown)\n            && AuthorizationFacts.amountCents > availableCents) {\n        AuthorizationDecision.approved = false;\n    } else {\n        AuthorizationDecision.approved = true;\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "[heavy] slot 1, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUA0C decideAuthorization /tmp/leadkit-gate-3bh3fe8q/c7/candidate.spp",
+      "Dec 07, 2026 7:58:58 AM com.servpp.service.trace.ExecutionTrace$Capture publish",
+      "WARNING: S++ failure: Unsupported physical numeric value null  (trace 72476a85-2ac2-4aff-9fab-8291f4bbd921)",
+      "  at carddemo.authorizeCard  scenario  COPAUA0C.spp:113",
+      "  at carddemo.updateAuthorizationSummary  atomic calculate  COPAUA0C.spp:79",
+      "  participants: authorizationDecision {approved=true, responseCode=null, reason=null, approvedCents=null}, summaryPosting {amountCents=0, approvedCount=0, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}, summaryTotals {approvedCount=1, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}",
+      "  (generated Java frames hidden; --java-frames to show)",
+      "Exception in thread \"main\" java.lang.IllegalArgumentException: Unsupported physical numeric value null",
+      "\tat com.servpp.service.numeric.ExactNumbers.decimal(ExactNumbers.java:43)",
+      "\tat demo.carddemo.carddemo.service.SimpleUpdateAuthorizationSummary.updateAuthorizationSummary(SimpleUpdateAuthorizationSummary.java:118)",
+      "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)",
+      "\tat java.base/java.lang.reflect.Method.invoke(Method.java:565)"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown)\n            && AuthorizationFacts.amountCents <= availableCents) {\n        AuthorizationDecision.approved = true;\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "difftest",
+     "errors": [
+      "[heavy] slot 1, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUA0C decideAuthorization /tmp/leadkit-gate-3bh3fe8q/c7/candidate.spp",
+      "Dec 07, 2026 7:58:58 AM com.servpp.service.trace.ExecutionTrace$Capture publish",
+      "WARNING: S++ failure: Unsupported physical numeric value null  (trace 72476a85-2ac2-4aff-9fab-8291f4bbd921)",
+      "  at carddemo.authorizeCard  scenario  COPAUA0C.spp:113",
+      "  at carddemo.updateAuthorizationSummary  atomic calculate  COPAUA0C.spp:79",
+      "  participants: authorizationDecision {approved=true, responseCode=null, reason=null, approvedCents=null}, summaryPosting {amountCents=0, approvedCount=0, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}, summaryTotals {approvedCount=1, declinedCount=0, approvedAmountCents=0, declinedAmountCents=0, creditBalanceCents=0, cashBalanceCents=0}",
+      "  (generated Java frames hidden; --java-frames to show)",
+      "Exception in thread \"main\" java.lang.IllegalArgumentException: Unsupported physical numeric value null",
+      "\tat com.servpp.service.numeric.ExactNumbers.decimal(ExactNumbers.java:43)",
+      "\tat demo.carddemo.carddemo.service.SimpleUpdateAuthorizationSummary.updateAuthorizationSummary(SimpleUpdateAuthorizationSummary.java:118)",
+      "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)",
+      "\tat java.base/java.lang.reflect.Method.invoke(Method.java:565)"
+     ],
+     "text": "atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {\n    long availableCents = 0;\n    if (AuthorizationFacts.summaryKnown) {\n        availableCents = AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;\n    } else if (AuthorizationFacts.accountKnown) {\n        availableCents = AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;\n    }\n    AuthorizationDecision.approved = false;\n    if ((AuthorizationFacts.summaryKnown || AuthorizationFacts.accountKnown)\n            && AuthorizationFacts.amountCents <= availableCents) {\n        AuthorizationDecision.approved = true;\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

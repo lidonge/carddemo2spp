@@ -1,0 +1,48 @@
+{
+ "unit": "deriveAuthorizationKey",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey) {\n    AuthorizationKey.dateComplement = 99999 - AuthorizationClock.julianDay;\n    int timeBase = AuthorizationClock.timeOfDay * 1000 + AuthorizationClock.milliseconds;\n    AuthorizationKey.timeComplement = 999999999 - timeBase;\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": true,
+   "duplicate": true,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey) {\n    AuthorizationKey.dateComplement = 99999 - AuthorizationClock.julianDay;\n    int timeBase = AuthorizationClock.timeOfDay * 1000 + AuthorizationClock.milliseconds;\n    AuthorizationKey.timeComplement = 999999999 - timeBase;\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": true,
+   "duplicate": false,
+   "repairs": 0,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "pass",
+     "errors": [],
+     "text": "atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey) {\n    AuthorizationKey.dateComplement = 99999 - AuthorizationClock.julianDay;\n    int millisecondsOfDay = AuthorizationClock.timeOfDay * 1000 + AuthorizationClock.milliseconds;\n    AuthorizationKey.timeComplement = 999999999 - millisecondsOfDay;\n}"
+    }
+   ]
+  }
+ ]
+}

@@ -21,3 +21,29 @@ Totals: 9 calculates, 3 as-is, 3 edited (18 lines), 2 replaced, 1 escalated. 6 o
 sample, 2 (decideAuthorization, resolveSelection) after one repair round, 1 (updateAuthorizationSummary) never. The scenarios (`authorizeCard`, `validateSummaryAccount`, `selectSummaryRow`, `moveSummaryPage`,
 `chooseFraudAction`, `settleFraudAction`, `explainDeclineReason`) are one-line call lists and were written by the lead.
 The drafts above were gated by symbol and compile only; the difftest gate (`--difftest`) is described in the section below.
+
+## Difftest-gated re-run (`leadkit draft --difftest`)
+
+After the lead asked for the difftest gate, all nine calculates were drafted again (`n=3`, `cap=3`, same K2 model) with
+`--difftest "heavy.sh -- tools/leadkit-gate.sh PROGRAM UNIT {candidate}"`. The gate puts the candidate into a private copy of the
+project, rebuilds the S++ and runs the full grid of the program (93, 102 or 86 cases, about 30 seconds); a candidate is accepted
+only with 0 differences. The negative control (the original decideAuthorization draft) is rejected with differences on the whole grid.
+Scripts and outputs: `tools/leadkit-gate.sh`, `evidence/k2/gate/` (run script, per-unit reports, candidates, `results.txt`).
+
+| Calculate | Samples accepted by the difftest gate | Repair rounds |
+| --- | --- | --- |
+| decideAuthorization | 1 of 3 (2 rejected by difftest) | 6 |
+| updateAuthorizationSummary | none | none accepted (compile and symbol gates) |
+| deriveAuthorizationKey | 3 of 3 | 0 |
+| validateAccountEntry | 3 of 3 | 0 |
+| resolveSelection | 2 of 3 (1 rejected by difftest) | 2 |
+| planPageMove | none (difftest rejected every compile-clean candidate) | - |
+| decideFraudAction | 3 of 3 | 0 |
+| resolveFraudOutcome | 3 of 3 | 1 |
+| lookupDeclineReason | 1 of 3 (1 difftest, 1 symbol rejection) | 3 |
+
+7 of 9 calculates obtained at least one candidate with 0 differences on the full grid (three of them, validateAccountEntry,
+deriveAuthorizationKey and decideFraudAction, with all samples), two obtained none. The two earlier "replaced" outcomes
+(decideAuthorization, resolveSelection) are therefore recoverable with the gate. These candidates are NOT adopted in `spp/`: the
+committed S++ is the lead-reviewed version and no extra `leadkit outcome` rows were written for the re-run, so the takeover
+statistics above stay those of the first run. A candidate is only as good as the grid; adopting one is a decision for the lead.

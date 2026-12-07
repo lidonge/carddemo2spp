@@ -1,0 +1,121 @@
+{
+ "unit": "planPageMove",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c1/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else {\n        if (!PageMoveFacts.nextPageAvailable) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowNext;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n            PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown;\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c1/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else {\n        if (!PageMoveFacts.nextPageAvailable) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowNext;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n            PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown;\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c2/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.action = PageMoveAction.ShowNext;\n    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else if (!PageMoveFacts.nextPageAvailable) {\n        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n    }\n    PageMoveResult.repositionFromLastKey = PageMoveResult.action == PageMoveAction.ShowNext && PageMoveFacts.lastKeyKnown;\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c3/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else if (!PageMoveFacts.nextPageAvailable) {\n        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n    } else {\n        PageMoveResult.action = PageMoveAction.ShowNext;\n    }\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveResult.action == PageMoveAction.ShowNext && PageMoveFacts.lastKeyKnown) {\n        PageMoveResult.repositionFromLastKey = true;\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c4/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.action = PageMoveAction.ShowNext;\n    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else if (!PageMoveFacts.nextPageAvailable) {\n        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n    }\n    PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown && PageMoveResult.action == PageMoveAction.ShowNext;\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 1,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c5/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else if (!PageMoveFacts.nextPageAvailable) {\n        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n    } else {\n        PageMoveResult.action = PageMoveAction.ShowNext;\n        if (PageMoveFacts.lastKeyKnown) {\n            PageMoveResult.repositionFromLastKey = true;\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "difftest",
+     "errors": [
+      "COPAUS0C: 102 cases, 4 differ",
+      "  s0_generated_03: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_19: steps[4].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_26: steps[3].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "  s0_generated_28: steps[2].map.SEL0001@ {\"legacy\": \"\\u0000\", \"spp\": \"-\"}",
+      "[heavy] slot 2, MemoryMax=12G: /home/lidong/sppj/carddemo2spp-authonline/tools/leadkit-gate.sh COPAUS0C planPageMove /tmp/leadkit-gate-_7x6k1cj/c5/candidate.spp"
+     ],
+     "text": "atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {\n    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;\n    PageMoveResult.repositionFromLastKey = false;\n    if (PageMoveFacts.direction == PageMoveDirection.Backward) {\n        if (PageMoveFacts.pageNumber == 1) {\n            PageMoveResult.action = PageMoveAction.AlreadyAtTop;\n        } else {\n            PageMoveResult.action = PageMoveAction.ShowPrevious;\n            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;\n        }\n    } else if (!PageMoveFacts.nextPageAvailable) {\n        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;\n    } else {\n        PageMoveResult.action = PageMoveAction.ShowNext;\n        if (PageMoveFacts.lastKeyKnown) {\n            PageMoveResult.repositionFromLastKey = true;\n        }\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

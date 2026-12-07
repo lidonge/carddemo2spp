@@ -142,9 +142,9 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
 | CODATE01 | 524 | 18 | 70 | 0 | 忽略请求体，日期和时间来自同一次采样 | 采用 clock 整体投影，lead 修正参与者和场景调用 |
 | COMEN01C | 308 | 26 | 92 | 0 | 原程序无效选项后仍用该值索引目录，GnuCOBOL 的 U 用户选 99 会 SIGSEGV。 | 采用范围与安装状态判断，lead 修正优先级和 S++ 语法 |
-| COPAUA0C | 1026 | — | — | — | IMS 延后，SPEC 完成 | — |
-| COPAUS0C | 1032 | — | — | — | IMS 延后，SPEC 完成 | — |
-| COPAUS1C | 604 | — | — | — | IMS 延后，SPEC 完成 | — |
+| COPAUA0C | 1026 | 128 | 93 | 0 | 回复缓冲长度不复位，多条消息累积并截断到 200 字符；同账号第二条消息写明细键重复，以固定时钟触发 I004 严重错误 | decideAuthorization 草稿漏账户基准拒绝，lead 重写；updateAuthorizationSummary 4 个样本被符号门拒绝，lead 写；deriveAuthorizationKey 草稿改 4 行 |
+| COPAUS0C | 1032 | 122 | 102 | 0 | PF7 回退后又被翻页逻辑加一，页号不会低于第 2 页；首次载入列表的同一次 ENTER 里输入的选择被忽略 | validateAccountEntry 原样采用；resolveSelection 只看第 1 行，lead 重写；planPageMove 两个分支漏赋页号，lead 改 8 行 |
+| COPAUS1C | 604 | 94 | 86 | 0 | 摘要 GU 失败后流程继续，再报一次明细读错误（GP） | decideFraudAction、resolveFraudOutcome 原样采用；lookupDeclineReason 两条描述与原表不符，lead 改 6 行 |
 | COPAUS2C | 244 | 128 | 30 | 0 | 重复键只变更 fraud action 和日期，撤销用 R 持久化。 | 采用状态和请求概念，重写时间、角色、事务及绑定 |
 | CORPT00C | 649 | 175 | 109 | 0 | 反向日期区间仍提交。写入失败保留已接受的前缀。 | 采用类型优先级、月末规则及写入结果，lead 修正确认范围、日期编辑和场景调用 |
 | COSGN00C | 260 | 79 | 79 | 0 | 大写仅作用于输入，只有精确类型 A 选择管理入口 | 采用凭据缺失优先级和阶段拆分，lead 修正查询绑定、错误分类和角色分流 |
@@ -205,7 +205,9 @@ COADM01C 完成 80 例、0 diffs，比较诊断和业务 COMMAREA。六个选项
 
 累计完成 12 项 core batch 与 19 项在线流程，共 2,585 例、0 diffs。全量重跑的 31 份报告与各自已提交的 evidence 逐字节一致。四项新转换的 lead-corrected 训练对已保存到 `~/sppj/lora-data/carddemo-pairs/`。合入 master 后再运行 harvest。
 
-COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。 [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
+COPAUA0C、COPAUS0C、COPAUS1C 已按要求只交 SPEC。新版 cb2j 仍拒绝三项的 EXEC DLI，业务验证等待 IMS runtime。
+
+Round 11 完成三项 IMS 程序的 oracle 与 S++ 差分：COPAUA0C 93 例、COPAUS0C 102 例、COPAUS1C 86 例，共 281 例，0 diffs，分支 `feat/auth-online`。oracle 为 cb2j 转换的 Java 加仓内 runtime（H2 上的 DL/I、MQ stub、CICS 边界），共 17 项生成码补丁（D1 至 D17，D15 未修），每项记录 COBOL 行号、语言规则和 cb2j 偏差，补丁 diff 提交审查，cobol2java runtime 未改。比较屏幕每个字段的数据、属性和颜色字节、COMMAREA、XCTL、数据库 after-image 以及 fraud LINK 区的 200 字节明细映像。S++ 共 344 行（128、122、94，含 9 个 calculate 和 7 个单行 scenario）；消息循环、屏幕映像、COMMAREA、IMS 定位和 LINK 区为 362、569、291 行 Python scaffolding。`.spptest` 11 个文件、342 例，全部通过。K2 草稿 9 个 calculate：3 个原样采用，3 个改 18 行，2 个重写，1 个升级由 lead 写；加 `--difftest` 全量网格重跑后 7 个得到 0 差异候选，planPageMove 与 updateAuthorizationSummary 没有。 [oracle 与补丁](evidence/auth-oracle.md) · [K2 记录](evidence/auth-k2.md) · [A0C](evidence/COPAUA0C-difftest.json) · [S0C](evidence/COPAUS0C-difftest.json) · [S1C](evidence/COPAUS1C-difftest.json) [授权决策](specs/COPAUA0C.json) · [授权列表](specs/COPAUS0C.json) · [授权详情及 fraud](specs/COPAUS1C.json)
 
 Round 9 交接时下一项为 **COTRTLIC**。GnuCOBOL 3.1.2、OCESQL 1.4.0 和 PostgreSQL 14.24 在用户目录下跑通实际 SQL probe，覆盖正反游标、COUNT、UPDATE、外键拒删及 after-image。原 COTRTLIC 正向浏览段已通过满页和不满页两个原始段 probe。全程序 oracle 仍需接入选项校验、反向翻页、确认、写入和业务响应，处理 SQLCODE 映射及事务。COTRTUPC 与 COPAUS2C 的 SPEC 已完成。三项 Db2 均待全程序差分。 [Db2 probe](evidence/cics-oracle.md#round-9-db2-oracle-probe) · [COTRTLIC](specs/COTRTLIC.json) · [COTRTUPC](specs/COTRTUPC.json) · [COPAUS2C](specs/COPAUS2C.json)
 
