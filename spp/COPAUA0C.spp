@@ -49,10 +49,7 @@ Contract AuthorizationKey {
     long timeComplement;
 }
 
-// The generator emits integer literals above the int range without an L suffix, so the limit is built from int parts.
-const long SummaryWholeLimit = 999999999;
-const int CentsPerUnit = 100;
-const int LargestCents = 99;
+const long SummaryCentsLimit = 99999999999;
 const String ResponseCodeApproved = "00";
 const String ResponseCodeDeclined = "05";
 const String ReasonApproved = "0000";
@@ -96,7 +93,7 @@ atomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPostin
     SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents;
     SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents;
     SummaryTotals.cashBalanceCents = SummaryPosting.cashBalanceCents;
-    long limit = SummaryWholeLimit * CentsPerUnit + LargestCents;
+    long limit = SummaryCentsLimit;
     if (AuthorizationDecision.approved) {
         SummaryTotals.approvedCount = SummaryPosting.approvedCount + 1;
         if (SummaryPosting.approvedAmountCents + AuthorizationDecision.approvedCents <= limit) {

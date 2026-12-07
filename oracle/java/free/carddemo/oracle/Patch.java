@@ -36,4 +36,18 @@ public final class Patch {
         for (int i = 0; i < 12; i += 2) out.append((char) Integer.parseInt(digits.substring(i, i + 2), 16));
         return out.toString();
     }
+
+    /** STRING ... INTO receiver without POINTER: only the characters sent are stored, the rest of the item keeps its content. */
+    public static String stringInto(String old, String sent, int width) {
+        String padded = old == null ? "" : old;
+        if (padded.length() < width) padded = padded + " ".repeat(width - padded.length());
+        if (sent.length() >= width) return sent.substring(0, width);
+        return sent + padded.substring(sent.length(), width);
+    }
+
+    /** The same for a field of the map storage. */
+    public static void stringIntoCells(free.cobol2java.java.CellValue cells, int offset, int length, String sent) {
+        String text = sent.length() > length ? sent.substring(0, length) : sent;
+        if (!text.isEmpty()) cells.characters(offset, text.length(), text, false);
+    }
 }

@@ -83,6 +83,13 @@ DISPLAY_COUNT = [(f"wsVariables.wsDisplayCount=pendingAuthSummary.{name};",
 INIT_COMMAREA_1 = ("carddemoCommarea=new CarddemoCommarea_Ext();",
                    'carddemoCommarea=new CarddemoCommarea_Ext(); carddemoCommarea.cdemoCpvdInfo.cdemoCpvdNextPageFlg=" ";')
 
+# D15: STRING INTO a receiver without POINTER stores only the characters it sends; the generated code replaces the whole
+# receiver and pads it with spaces. Regular expressions: every such statement in the program must match.
+STRING_MESSAGE = (re.compile(r"wsVariables\.wsMessage = CobolString\.fixed\((.*), 80\);"),
+                  r"wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, \1, 80);")
+STRING_MAP = (re.compile(r"(copau00\.copau0ai\.copau0ai)\.characters\((\d+), (\d+), (StringUtil\.substring\(.*), false\);"),
+              r"free.carddemo.oracle.Patch.stringIntoCells(\1, \2, \3, \4);")
+
 COMMON = [
     # D1: ASKTIME reads the wall clock; the oracle needs the fixed case clock.
     CLOCK,
@@ -109,9 +116,9 @@ PATCHES = {
         (*CUST_KEY, 2),
         AMOUNT_TEXT,
     ],
-    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1), *SCREEN_AMOUNTS, *RESP_DIS, *ACCT_ID_MOVE, INIT_COMMAREA, *DISPLAY_COUNT],
+    "COPAUS0C": [CURRENT_DATE, XCTL, MAP0, COMM, (*ACCT_SSA, 1), *SCREEN_AMOUNTS, *RESP_DIS, *ACCT_ID_MOVE, INIT_COMMAREA, *DISPLAY_COUNT, STRING_MESSAGE, STRING_MAP],
     "COPAUS1C": [
-        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1), AUTH_AMT, INIT_COMMAREA_1,
+        CURRENT_DATE, XCTL, MAP1, COMM, (*ACCT_SSA, 1), AUTH_AMT, INIT_COMMAREA_1, STRING_MESSAGE,
         # D6: the SEARCH index of WS-DECLINE-REASON-TAB is declared twice in the same class.
         ("        public int wsDeclRsnIdx = 1;\n", "", 1),
         # D7: an open-ended reference modification FIELD(n:) is emitted with a null length argument.
@@ -126,6 +133,11 @@ def main():
     target = next(root.rglob(f"{program.capitalize()}.java"))
     text = target.read_text()
     for old, new, *count in PATCHES[program]:
+        if hasattr(old, "subn"):
+            text, found = old.subn(new, text)
+            if not found:
+                raise SystemExit(f"patch did not match in {target.name}: {old.pattern[:70]}")
+            continue
         if old not in text:
             raise SystemExit(f"patch did not match in {target.name}: {old[:70]}")
         text = text.replace(old, new, *count)

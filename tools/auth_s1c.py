@@ -78,7 +78,12 @@ class Interaction:
         self.screen[offset:offset + length] = fixed(text, length)
 
     def say(self, text):
+        """MOVE of a literal or a field to WS-MESSAGE: padded with spaces."""
         self.message = fixed(text, 80)
+
+    def string_into(self, text):
+        """STRING ... INTO WS-MESSAGE without POINTER: only the characters sent are stored (D15)."""
+        self.message = text[:80] + self.message[len(text):]
 
     def send(self):
         self.put("TITLE01", TITLE1)
@@ -170,7 +175,7 @@ class Interaction:
             self.say(area["wsFrdActMsg"])
         elif outcome == "ReplaceFailed":
             self.error = True
-            self.say(f" System error while FRAUD Tagging, ROLLBACK||{code}")
+            self.string_into(f" System error while FRAUD Tagging, ROLLBACK||{code}")
             self.send()
         self.comm["cdemoCpvdPauSelected"] = self.buf_key
         self.populate()
@@ -234,7 +239,7 @@ class Interaction:
             self.psb_scheduled = True
         else:
             self.error = True
-            self.say(f" System error while scheduling PSB: Code:{status}")
+            self.string_into(f" System error while scheduling PSB: Code:{status}")
             self.send()
 
     def loaded(self, row):
@@ -251,7 +256,7 @@ class Interaction:
             self.auths_eof = True
         else:
             self.error = True
-            self.say(f" System error while reading Auth Summary: Code:{status}")
+            self.string_into(f" System error while reading Auth Summary: Code:{status}")
             self.send()
         if not self.auths_eof:
             status, row = self.w.gnp(self.key)
@@ -262,7 +267,7 @@ class Interaction:
                 self.auths_eof = True
             else:
                 self.error = True
-                self.say(f" System error while reading Auth Details: Code:{status}")
+                self.string_into(f" System error while reading Auth Details: Code:{status}")
                 self.send()
 
     def read_next(self):
@@ -274,7 +279,7 @@ class Interaction:
             self.auths_eof = True
         else:
             self.error = True
-            self.say(f" System error while reading next Auth: Code:{status}")
+            self.string_into(f" System error while reading next Auth: Code:{status}")
             self.send()
 
 

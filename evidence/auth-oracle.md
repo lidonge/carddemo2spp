@@ -46,20 +46,21 @@ documented rules and were not re-verified verbatim here. Each defect has a notes
 | D13b | COPAUS0C 861-977 `STRING Customer: ... WS-RESP-CD-DIS  Reas: WS-REAS-CD-DIS DELIMITED BY SIZE INTO WS-MESSAGE`; both items are `PIC 9(09)` | a numeric DISPLAY sending item of STRING contributes its nine characters, zeros included (LRM, STRING) | `StringUtil.substring(wsRespCdDis, Integer.MAX_VALUE)` after the value was widened to an integer: `13` instead of `000000013` | `String.format("%09d", value)` for `wsRespCdDis` and `wsReasCdDis` |
 | D13c | COPAUS0C 232-233 `MOVE CDEMO-ACCT-ID TO WS-ACCT-ID ACCTIDO OF COPAU0AO`; `PIC 9(11)` to `PIC X(11)` | as D13: 11 digits with their zeros | `1` followed by blanks, so the next READ key is `1` and returning from the detail screen never finds the xref | `String.format("%011d", value)` for both receivers |
 | D14 | COPAUA0C 385-405 `UNSTRING ... INTO WS-TRANSACTION-AMT-AN` (`PIC X(13)`) | an alphanumeric UNSTRING receiver is filled as an alphanumeric MOVE: truncated at its length, padded with spaces (LRM, UNSTRING) | `wsTransactionAmtAn=value`: the delimited text is stored with no cut or pad (an over-long amount stays longer than 13) | `CobolString.fixed(value, 13)` |
-| D15 | COPAUS0C and COPAUS1C `STRING ... DELIMITED BY SIZE INTO WS-MESSAGE` (80), `CNAMEO`, `ADDR001O`, `ADDR002O` without POINTER | STRING moves only the characters it sends; the rest of the receiving item keeps its previous content (LRM, STRING) | the whole receiver is replaced, the unsent tail padded with spaces | not patched. The S++ side follows the oracle. Visible effect: after a STRING into a map field the unsent tail is spaces here, whereas the real program leaves the earlier content (low-values after `MOVE LOW-VALUES TO COPAU0AO`). Decision for the lead |
+| D15 | COPAUS0C 814-827 `STRING ... INTO CNAMEO / ADDR001O / ADDR002O` and every `STRING ... INTO WS-MESSAGE` (COPAUS0C 530, 565, 892 and the other error texts; COPAUS1C five texts), all without POINTER | STRING stores only the characters it sends; the rest of the receiving item keeps its previous content (LRM, STRING, no POINTER: the receiving item is not padded) | the whole receiver is replaced, the unsent tail padded with spaces | `Patch.stringInto(old, sent, 80)` for WS-MESSAGE and `Patch.stringIntoCells(...)` for the three map fields (regular-expression patches; every STRING of the program must match). Decided by the lead: restore COBOL semantics. The S++ side keeps the tail too (unsent map tail stays low-values; a shorter WS-MESSAGE text leaves the tail of the longer earlier one, case `s0_xref_file_unavailable`) |
 | D16 | COPAUS0C 215 and COPAUS1C 193 `INITIALIZE CARDDEMO-COMMAREA` | INITIALIZE sets alphanumeric items to spaces and numeric items to zero; it ignores VALUE clauses (LRM, INITIALIZE) | `carddemoCommarea = new CarddemoCommarea_Ext()`: the constructor re-applies `VALUE N` of the next-page switch, so the first COMMAREA carries `N` instead of a space | the switch is set to a space after the new object (only item with a VALUE in the group) |
 | D17 | COPAUS0C 816, 818 `MOVE PA-APPROVED-AUTH-CNT TO WS-DISPLAY-COUNT`; `PIC S9(04) COMP` to unsigned `PIC 9(03)` | numeric to numeric MOVE aligns on the decimal point, drops high-order digits that do not fit and drops the sign (LRM, MOVE; 1234 becomes 234) | the integer is stored whole and later cut to three characters from the left (`123`) | `Math.abs(value) % 1000` (both statements) |
 
-D12 note (question 2 of the lead): the original SSA field is indeed `PIC X(6)`, which is exactly the length of an 11-digit
-COMP-3 item, and the root key field ACCNTID is that same packed item. An SSA comparison is a byte comparison against
-the stored packed key, so the sample only works for all accounts if the MOVE yields the six packed bytes. cb2j, and
-GnuCOBOL with `-std=ibm` (checked here: `MOVE 12345678901 (COMP-3) TO X(6)` gives `123456`, `1` gives `000000`), instead
-convert to decimal text and cut to six characters, which would make every account below 100000 look like `000000`.
-I treat this as a cb2j defect and the oracle uses the packed bytes. The IBM rule for COMP-3 to alphanumeric MOVE was
-not re-verified against the manual; if IBM really converts to decimal text the sample itself would be broken for
-multi-account data. Decision for the lead: keep the patch (current), or drop it and keep the 6-digit restriction.
-Fixtures now include 11-digit accounts and accounts sharing their first six digits (COPAUA0C `account_eleven_digits`,
-`accounts_share_first_six_digits`; COPAUS0C `s0_long_account_*`).
+D12 decision (lead: decide by the COBOL semantics). Deciding lines: the original source qualifies the root segment with
+`WHERE (ACCNTID = PA-ACCT-ID)` (COPAUA0C 623, 915; COPAUS0C 976; COPAUS1C 442 of the upstream files), the IMS definition declares
+the key as `FIELD NAME=(ACCNTID,SEQ,U),START=1,BYTES=6,TYPE=P` (ims/DBPAUTP0.dbd:30), and `PA-ACCT-ID` is `PIC S9(11) COMP-3`
+(CIPAUSMY), six packed bytes. With EXEC DLI the qualification value is the data item itself, so the original compares the six
+packed bytes with the stored packed key. The `DLI-SSA?-1-VAL PIC X(6)` and `MOVE PA-ACCT-ID TO DLI-SSA?-1-VAL` are written by our
+precompiler (`tools/dli_precompile.py`, precompiled COPAUS0C 1001), not by the original; a COBOL MOVE of a COMP-3 item to an
+X(6) item of the same length is a byte copy, which gives the packed bytes. cb2j builds decimal text cut to six characters instead,
+so it mis-builds the SSA relative to the COBOL definitions. Result: the patch stays, the oracle compares packed bytes (original
+behaviour) and the S++ side follows it (account equality). The earlier remark about GnuCOBOL `-std=ibm` giving `123456` concerned
+decimal conversion of a COMP-3 item and does not change this. Fixtures include 11-digit accounts and accounts sharing their first
+six digits (COPAUA0C `account_eleven_digits`, `accounts_share_first_six_digits`; COPAUS0C `s0_long_account_*`).
 
 Observed but not patched (excluded from the grid, to be ruled on by the lead):
 
@@ -81,3 +82,12 @@ Observed but not patched (excluded from the grid, to be ruled on by the lead):
 - COPAUS0C: PF7 can never go below page 2 (the decrement is undone by the page-forward increment); a selection typed
   in the same ENTER that first loads the list is ignored (the key table is still empty).
 - COPAUS1C: a failed summary GU reports the summary error and then also a details error (GP), because the flow continues.
+
+## Open items
+
+- D11: packed/binary key bytes at or above 0x80 and control bytes do not round-trip through the Java Strings; the grid keys are printable. The 200-byte fraud LINK image is compared with bytes at or above 0x80 folded to `?` on both sides.
+- COPAUS1C LINK failure path (`LinkFailed`) is not reachable through the oracle (the fraud stub always returns normally).
+- REPL with the hold on the summary segment (after a failed detail read) is not modelled in the scaffolding (raises NotImplemented); outside the grid.
+- `FUNCTION NUMVAL` is strict in cb2j (blank, empty or short argument throws); three COPAUA0C cases are outside the grid.
+- Screen header CURDATE/CURTIME render as zeros in cb2j and are masked in the comparison.
+- Blank date text moved to numeric `WS-CURDATE-*` items reads as `00` in cb2j (IBM copies the blanks); the S++ side follows the oracle.

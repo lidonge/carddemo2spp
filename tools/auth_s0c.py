@@ -224,6 +224,12 @@ class Interaction:
         offset, length = self.table[name]
         self.screen[offset:offset + length] = fixed(text, length)
 
+    def put_string(self, name, text):
+        """STRING ... INTO a map field: only the characters sent are stored, the tail keeps its content (D15)."""
+        offset, length = self.table[name]
+        text = text[:length]
+        self.screen[offset:offset + len(text)] = text
+
     def attr(self, name, value):
         self.screen[self.table[name][0] - 5] = value
 
@@ -232,8 +238,12 @@ class Interaction:
         return "".join(self.screen[offset:offset + length])
 
     def say(self, text):
-        """STRING ... INTO WS-MESSAGE: the oracle replaces the whole field (D15)."""
+        """MOVE of a literal or a field to WS-MESSAGE: padded with spaces."""
         self.message = fixed(text, 80)
+
+    def string_into(self, text):
+        """STRING ... INTO WS-MESSAGE without POINTER: only the characters sent are stored (D15)."""
+        self.message = text[:80] + self.message[len(text):]
 
     # --- main --------------------------------------------------------------------------------------------------
     def run(self):
@@ -398,7 +408,7 @@ class Interaction:
             self.auths_eof = True
         else:
             self.error = True
-            self.say(f" System error while {label} AUTH Details: Code:{status}")
+            self.string_into(f" System error while {label} AUTH Details: Code:{status}")
             self.send()
 
     def get_authorizations(self):
@@ -449,9 +459,9 @@ class Interaction:
         self.put("CUSTID", f"{int(c['custId']):09d}")
         first = c["custFirstName"].split(" ")[0] if c["custFirstName"] else ""
         last = c["custLastName"].split(" ")[0] if c["custLastName"] else ""
-        self.put("CNAME", f"{first} {(c['custMiddleName'] + ' ')[:1]} {last}")
-        self.put("ADDR001", f"{until_two_spaces(c['custAddrLine_1'])},{until_two_spaces(c['custAddrLine_2'])}")
-        self.put("ADDR002", f"{until_two_spaces(c['custAddrLine_3'])},{fixed(c['custAddrStateCd'], 2)},{fixed(c['custAddrZip'], 5)[:5]}")
+        self.put_string("CNAME", f"{first} {(c['custMiddleName'] + ' ')[:1]} {last}")
+        self.put_string("ADDR001", f"{until_two_spaces(c['custAddrLine_1'])},{until_two_spaces(c['custAddrLine_2'])}")
+        self.put_string("ADDR002", f"{until_two_spaces(c['custAddrLine_3'])},{fixed(c['custAddrStateCd'], 2)},{fixed(c['custAddrZip'], 5)[:5]}")
         self.put("PHONE1", c["custPhoneNum_1"])
         self.put("CREDLIM", edited(cents(a["acctCreditLimit"]), 8))
         self.put("CASHLIM", edited(cents(a["acctCashCreditLimit"]), 5))
@@ -476,11 +486,11 @@ class Interaction:
             self.comm["cdemoCustId"] = int(self.xref["xrefCustId"])
             self.comm["cdemoCardNum"] = int(str(self.xref["xrefCardNum"]).strip() or 0)
         elif self.resp == 13:
-            self.say(f"Account:{key} not found in XREF file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Account:{key} not found in XREF file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
         else:
             self.error = True
-            self.say(f"Account:{key} System error while reading XREF file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Account:{key} System error while reading XREF file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
 
     def get_account(self):
@@ -489,11 +499,11 @@ class Interaction:
         if row is not None:
             self.account = {**self.account, **row}
         elif self.resp == 13:
-            self.say(f"Account:{key} not found in ACCT file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Account:{key} not found in ACCT file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
         else:
             self.error = True
-            self.say(f"Account:{key} System error while reading ACCT file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Account:{key} System error while reading ACCT file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
 
     def get_customer(self):
@@ -502,11 +512,11 @@ class Interaction:
         if row is not None:
             self.customer = {**self.customer, **row}
         elif self.resp == 13:
-            self.say(f"Customer:{key} not found in CUST file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Customer:{key} not found in CUST file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
         else:
             self.error = True
-            self.say(f"Customer:{key} System error while reading CUST file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
+            self.string_into(f"Customer:{key} System error while reading CUST file. Resp:{self.resp:09d} Reas:{self.reas:09d}")
             self.send()
 
     # --- IMS ---------------------------------------------------------------------------------------------------
@@ -519,7 +529,7 @@ class Interaction:
             self.psb_scheduled = True
         else:
             self.error = True
-            self.say(f" System error while scheduling PSB: Code:{status}")
+            self.string_into(f" System error while scheduling PSB: Code:{status}")
             self.send()
 
     def get_summary(self):
@@ -532,7 +542,7 @@ class Interaction:
             self.found_summary = False
         else:
             self.error = True
-            self.say(f" System error while reading AUTH Summary: Code:{status}")
+            self.string_into(f" System error while reading AUTH Summary: Code:{status}")
             self.send()
 
     # --- screen --------------------------------------------------------------------------------------------------

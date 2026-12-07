@@ -1,6 +1,6 @@
 diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
---- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 07:43:13.273332258 +0800
-+++ gen/free/carddemo/Copaus1c.java	2026-12-07 07:43:13.309332209 +0800
+--- gen.orig/free/carddemo/Copaus1c.java	2026-12-07 08:19:26.150618102 +0800
++++ gen/free/carddemo/Copaus1c.java	2026-12-07 08:19:26.200618229 +0800
 @@ -136,7 +136,6 @@
      }//End model;
      public static class WsTables implements CobolGroup {
@@ -90,6 +90,51 @@ diff -ru gen.orig/free/carddemo/Copaus1c.java gen/free/carddemo/Copaus1c.java
              // COBOL: MOVE 'GU  ' TO DLI-FUNC-CODE *<487>
              dliFuncCode="GU  ";
              // COBOL: CALL 'CBLTDLI' USING DLI-FUNC-CODE
+@@ -911,7 +910,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<504>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring(" System error while reading Auth Summary: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, StringUtil.substring(" System error while reading Auth Summary: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
+                 // COBOL: PERFORM SEND-AUTHVIEW-SCREEN *<510>
+                 sendAuthviewScreen();
+             }
+@@ -949,7 +948,7 @@
+                     // DELIMITED BY SIZE
+                     // INTO WS-MESSAGE
+                     // END-STRING *<532>
+-                    wsVariables.wsMessage = CobolString.fixed(StringUtil.substring(" System error while reading Auth Details: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
++                    wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, StringUtil.substring(" System error while reading Auth Details: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
+                     // COBOL: PERFORM SEND-AUTHVIEW-SCREEN *<538>
+                     sendAuthviewScreen();
+                 }
+@@ -986,7 +985,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<563>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring(" System error while reading next Auth: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, StringUtil.substring(" System error while reading next Auth: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
+                 // COBOL: PERFORM SEND-AUTHVIEW-SCREEN *<569>
+                 sendAuthviewScreen();
+             }
+@@ -1033,7 +1032,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<599>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring(" System error while FRAUD Tagging, ROLLBACK||",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, StringUtil.substring(" System error while FRAUD Tagging, ROLLBACK||",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
+                 // COBOL: PERFORM SEND-AUTHVIEW-SCREEN *<605>
+                 sendAuthviewScreen();
+             }
+@@ -1105,7 +1104,7 @@
+                 // DELIMITED BY SIZE
+                 // INTO WS-MESSAGE
+                 // END-STRING *<651>
+-                wsVariables.wsMessage = CobolString.fixed(StringUtil.substring(" System error while scheduling PSB: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
++                wsVariables.wsMessage = free.carddemo.oracle.Patch.stringInto(wsVariables.wsMessage, StringUtil.substring(" System error while scheduling PSB: Code:",Integer.MAX_VALUE) + StringUtil.substring(wsImsVariables.imsReturnCode,Integer.MAX_VALUE), 80);
+                 // COBOL: PERFORM SEND-AUTHVIEW-SCREEN *<657>
+                 sendAuthviewScreen();
+             }
 @@ -1149,7 +1148,7 @@
          if (copau1ai == null) {
              copau1ai = new free.carddemo.models.Copau1ai();

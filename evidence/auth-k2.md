@@ -43,7 +43,28 @@ Scripts and outputs: `tools/leadkit-gate.sh`, `evidence/k2/gate/` (run script, p
 | lookupDeclineReason | 1 of 3 (1 difftest, 1 symbol rejection) | 3 |
 
 7 of 9 calculates obtained at least one candidate with 0 differences on the full grid (three of them, validateAccountEntry,
-deriveAuthorizationKey and decideFraudAction, with all samples), two obtained none. The two earlier "replaced" outcomes
-(decideAuthorization, resolveSelection) are therefore recoverable with the gate. These candidates are NOT adopted in `spp/`: the
-committed S++ is the lead-reviewed version and no extra `leadkit outcome` rows were written for the re-run, so the takeover
-statistics above stay those of the first run. A candidate is only as good as the grid; adopting one is a decision for the lead.
+deriveAuthorizationKey and decideFraudAction, with all samples), two obtained none.
+
+### Final per-unit outcome (lead decision 12-06)
+
+Rule: adopt a 0-difference candidate only if it is no longer and no less readable than the lead version; otherwise keep the lead
+version. Result: no candidate is adopted into `spp/`, the committed S++ is the lead version in every case. `leadkit outcome` rows
+for the gated re-run are recorded (note "difftest-gated rerun 12-06 (n=3, full grid)").
+
+| Calculate | Gated candidate | Decision | Recorded outcome |
+| --- | --- | --- | --- |
+| validateAccountEntry | identical to the repo version | nothing to adopt | as-is |
+| decideFraudAction | identical to the repo version | nothing to adopt | as-is |
+| resolveFraudOutcome | identical to the repo version | nothing to adopt | as-is |
+| deriveAuthorizationKey | passes, but uses literals where the repo version names them | keep lead, 3 lines edited | edited |
+| decideAuthorization | passes, 23 lines with literal reason codes; the repo version keeps named constants | keep lead | replaced |
+| resolveSelection | passes, carries unused constants and a long OR chain | keep lead | replaced |
+| lookupDeclineReason | passes, 35 lines against 27 | keep lead | replaced |
+| planPageMove | none passed the difftest gate | lead version | escalated |
+| updateAuthorizationSummary | none passed the compile and symbol gates | lead version | escalated |
+
+Takeover statistics: 3 as-is, 1 edited, 3 replaced, 2 escalated of 9 (the gate recovered candidates for 7 units, none of which
+beats the lead version on readability or length; the gate removes the correctness doubt, not the style gap).
+
+Open items kept (see also the end of `auth-oracle.md`): D11 (key bytes >= 0x80 or control bytes), LINK failure path, REPL on a
+summary hold, NUMVAL strictness, CURDATE masking.
