@@ -1,0 +1,56 @@
+domain carddemo;
+
+Enum DateOutcome { Valid, BadMask, NonNumeric, YearZero, InvalidMonth, InvalidDay, OutOfRange }
+
+Role DateFacts {
+    boolean maskSupported;
+    boolean textNumeric;
+    int year;
+    int month;
+    int day;
+}
+
+Contract DateVerdict {
+    DateOutcome outcome;
+    int severity;
+    int messageCode;
+}
+
+atomic calculate validateCalendarDate(DateFacts, DateVerdict) {
+    DateVerdict.outcome = DateOutcome.Valid;
+    DateVerdict.severity = 3;
+    DateVerdict.messageCode = 0;
+    if (!DateFacts.maskSupported) {
+        DateVerdict.outcome = DateOutcome.BadMask;
+        DateVerdict.messageCode = 2518;
+    } else if (!DateFacts.textNumeric) {
+        DateVerdict.outcome = DateOutcome.NonNumeric;
+        DateVerdict.messageCode = 2520;
+    } else if (DateFacts.year == 0) {
+        DateVerdict.outcome = DateOutcome.YearZero;
+        DateVerdict.messageCode = 2521;
+    } else if (DateFacts.month < 1 || DateFacts.month > 12) {
+        DateVerdict.outcome = DateOutcome.InvalidMonth;
+        DateVerdict.messageCode = 2517;
+    } else if (DateFacts.day < 1 || DateFacts.day > 31
+            || (DateFacts.month == 2 && (DateFacts.day > 29
+                || (DateFacts.day == 29 && !((DateFacts.year % 4 == 0 && DateFacts.year % 100 != 0) || DateFacts.year % 400 == 0))))
+            || (DateFacts.month == 4 && DateFacts.day > 30)
+            || (DateFacts.month == 6 && DateFacts.day > 30)
+            || (DateFacts.month == 9 && DateFacts.day > 30)
+            || (DateFacts.month == 11 && DateFacts.day > 30)) {
+        DateVerdict.outcome = DateOutcome.InvalidDay;
+        DateVerdict.messageCode = 2508;
+    } else if (DateFacts.year < 1582
+            || (DateFacts.year == 1582 && DateFacts.month < 10)
+            || (DateFacts.year == 1582 && DateFacts.month == 10 && DateFacts.day < 15)) {
+        DateVerdict.outcome = DateOutcome.OutOfRange;
+        DateVerdict.messageCode = 2513;
+    } else {
+        DateVerdict.severity = 0;
+    }
+}
+
+readonly Scenario serial validateDate(DateFacts, DateVerdict) {
+    validateCalendarDate;
+}

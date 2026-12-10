@@ -141,6 +141,7 @@ S++ scenario 或 atomic service 承载校验、查找、更新和资金流转。
 | COCRDSLC | 887 | 89（含共享卡主档新增 3 行） | 87 | 0 | 只按卡号读取，保留请求账号与卡所属账号不一致时返回详情的行为 | 采用直接与预选请求的分流，lead 重写校验、结果和 APP 查询绑定 |
 | COCRDUPC | 1560 | 223 | 108 | 0 | 确认写入清空 CVV 和 filler，以请求账号替换原账号，响应仍显示原到期日 | 采用确认前置条件和锁后复核思路，lead 重写校验、COMMAREA、role patch 与 APP 写入 |
 | CODATE01 | 524 | 18 | 70 | 0 | 忽略请求体，日期和时间来自同一次采样 | 采用 clock 整体投影，lead 修正参与者和场景调用 |
+| CSUTLDTC | 157 | 56 | 94 | 0 | 日期文本与掩码经 CEEDAYS 校验后返回 80 字符状态行；日历规则（闰年、月日范围、1582-10-15 之前）在 S++，严重度即 RETURN-CODE | 解析与定宽状态行在 boundary，lead 补回严重度与消息码 |
 | COMEN01C | 308 | 26 | 92 | 0 | 原程序无效选项后仍用该值索引目录，GnuCOBOL 的 U 用户选 99 会 SIGSEGV。 | 采用范围与安装状态判断，lead 修正优先级和 S++ 语法 |
 | COPAUA0C | 1026 | 128 | 93 | 0 | 回复缓冲长度不复位，多条消息累积并截断到 200 字符；同账号第二条消息写明细键重复，以固定时钟触发 I004 严重错误 | decideAuthorization 草稿漏账户基准拒绝，lead 重写；updateAuthorizationSummary 4 个样本被符号门拒绝，lead 写；deriveAuthorizationKey 草稿改 4 行 |
 | COPAUS0C | 1032 | 122 | 102 | 0 | PF7 回退后又被翻页逻辑加一，页号不会低于第 2 页；首次载入列表的同一次 ENTER 里输入的选择被忽略 | validateAccountEntry 原样采用；resolveSelection 只看第 1 行，lead 重写；planPageMove 两个分支漏赋页号，lead 改 8 行 |
@@ -195,6 +196,8 @@ CORPT00C 比较 JOBS 队列的全部 80 字节记录、响应诊断与字段重�
 COACCT01 比较完整的 1000 字节 MQ reply 或 error payload，以及全部账户行。请求为四字节功能码和十一字节账户键。S++ 使用 APP 生成的主键 repository 查询账户，APP locale 渲染标签及有符号 DISPLAY 字段。53 行请求／格式适配和 91 行 oracle boundary 单列为 scaffolding。APP review 拒绝 1 个 query hole，最终绑定通过 Basic CLI 和 H2 差分。工具缺少 native descriptor，未生成 `.spptest`。 [COACCT01 SPEC](specs/COACCT01.json) · [差分明细](evidence/COACCT01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#coacct01-account-inquiry)
 
 CODATE01 用单次时钟采样生成 1000 字节 MQ reply。70 例覆盖午夜、年末、闰日和小时的前导零。APP locale 保留日期时间格式和标签，16 行格式适配、44 行 oracle boundary 单列为 scaffolding。APP review 没有 holes，沿用 shared testing application。工具缺少 native descriptor，未生成 `.spptest`。 [CODATE01 SPEC](specs/CODATE01.json) · [差分明细](evidence/CODATE01-difftest.json) · [Oracle 记录](evidence/cics-oracle.md#codate01-system-clock-inquiry)
+
+CSUTLDTC 以原程序加本项目 CEEDAYS 兼容模块为 oracle，94 例覆盖闰年与世纪年、4/6/9/11 月 31 日、月日为零、1582-10-14/15、年零与错月并存、非数字、分隔符错误、掩码不支持与紧凑掩码带尾字符。原程序把变长组整体移入 WS-DATE，状态行的日期字段以二进制长度 x000A 开头，APP 渲染按此还原。calendar 规则以外的校验顺序沿用 CEEDAYS 兼容模块，未对照真实 IBM LE（见 Oracle 记录）。 [CSUTLDTC SPEC](specs/CSUTLDTC.json) · [差分明细](evidence/CSUTLDTC-difftest.json)
 
 累计完成 12 项 core batch 与 12 项 CICS，共 2,001 例、0 diffs。通过差分的程序逐项提交，训练样本保存在 `~/sppj/lora-data/carddemo-pairs/`。本地分支等待维护者审阅，harvest 留待合入 master 后执行。
 

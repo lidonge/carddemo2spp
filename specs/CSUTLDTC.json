@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "CSUTLDTC/A000-MAIN",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "CSUTLDTC.cbl"
+ },
+ "purpose": "Validate a date text against a mask through the date service and return an 80-character status line for the caller.",
+ "inputs": [
+  {
+   "name": "Date text",
+   "type_or_field": "Ten characters; compact YYYYMMDD uses the first eight."
+  },
+  {
+   "name": "Mask",
+   "type_or_field": "Ten characters: YYYYMMDD (first eight) or YYYY-MM-DD."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Status line",
+   "type_or_field": "Severity, message code, result text, tested date and mask."
+  }
+ ],
+ "rules": [
+  {
+   "when": "Mask is neither YYYYMMDD nor YYYY-MM-DD",
+   "then": "Message code 2518, severity 3, result 'Bad Pic String'."
+  },
+  {
+   "when": "Date text has a non-digit where a digit belongs, or a separator other than '-' in dashed form",
+   "then": "Message code 2520, result 'Nonnumeric data'."
+  },
+  {
+   "when": "Year is 0",
+   "then": "Message code 2521, result 'YearInEra is 0'."
+  },
+  {
+   "when": "Month is not 1 to 12",
+   "then": "Message code 2517, result 'Invalid month'."
+  },
+  {
+   "when": "Day is not valid for the month and year (Gregorian leap years: divisible by 4, not by 100 unless by 400)",
+   "then": "Message code 2508, result 'Datevalue error'."
+  },
+  {
+   "when": "Date is earlier than 1582-10-15",
+   "then": "Message code 2513, result 'Unsupp. Range'."
+  },
+  {
+   "when": "None of the above",
+   "then": "Severity 0, message code 0, result 'Date is valid'."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "The checks apply in the listed order; the first failing rule decides the outcome.",
+  "No data is read or updated."
+ ],
+ "differences": [],
+ "evidence": {
+  "entry": "A000-MAIN",
+  "paragraphs": [],
+  "callees": [],
+  "errors": [],
+  "segments": []
+ }
+}

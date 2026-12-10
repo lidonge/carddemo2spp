@@ -235,6 +235,12 @@ def oracle(program, case, work):
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
 
+    if program == "CSUTLDTC":
+        request = (case["date"].ljust(10)[:10] + case["mask"].ljust(10)[:10] + "\n").encode("latin-1")
+        job = subprocess.run([BIN / "CSUTLDTC-driver"], input=request, capture_output=True, env=env, cwd=work)  # RETURN-CODE carries the severity
+        (work / "job.log").write_bytes(job.stdout + job.stderr)
+        return dict(exit=job.returncode, abend=None, response=job.stdout.removesuffix(b"\n"))
+
     if program == "CODATE01":
         date, time = case["timestamp"].split()
         env["COB_CURRENT_DATE"] = date.replace("-", "/") + " " + time + ".00"

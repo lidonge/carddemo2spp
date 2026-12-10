@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CSUTLDTC": 29190, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
 GENERATED = 64
 
 
@@ -1116,6 +1116,36 @@ def generated_system_date(rng, index):
 
 
 
+def date_validation_edges():
+    dashed, compact = "YYYY-MM-DD", "YYYYMMDD"
+    for name, date, mask in (
+        ("valid_dashed", "2026-01-20", dashed), ("valid_compact", "20260120", compact),
+        ("leap_day", "2024-02-29", dashed), ("century_not_leap", "1900-02-29", dashed),
+        ("fourth_century_leap", "2000-02-29", dashed), ("year_2100_not_leap", "21000229", compact),
+        ("april_31", "2026-04-31", dashed), ("day_zero", "2026-05-00", dashed), ("day_32", "2026-01-32", dashed),
+        ("month_zero", "2026-00-10", dashed), ("month_13", "20261310", compact),
+        ("year_zero", "0000-06-15", dashed), ("year_zero_bad_month", "00001315", compact),
+        ("before_gregorian", "1582-10-14", dashed), ("gregorian_start", "1582-10-15", dashed),
+        ("year_1", "0001-01-01", dashed), ("year_1600_leap", "16000229", compact), ("year_1500_pre_range", "1500-03-01", dashed),
+        ("nonnumeric_year", "20X6-01-20", dashed), ("wrong_separator", "2026/01/20", dashed),
+        ("blank_date", "", dashed), ("compact_letters", "2026O120", compact),
+        ("bad_mask", "01/20/2026", "MM/DD/YYYY"), ("blank_mask", "2026-01-20", ""),
+        ("compact_with_tail", "20260120", "YYYYMMDDxx"), ("dashed_text_compact_mask", "2026-01-2", compact),
+        ("lowercase_mask", "2026-01-20", "yyyy-mm-dd"), ("day_30_february", "20260230", compact),
+        ("december_31", "2026-12-31", dashed), ("invalid_day_before_range", "1500-02-30", dashed),
+    ):
+        yield name, dict(date=date, mask=mask)
+
+
+def generated_date_validation(rng, index):
+    year, month, day = rng.choice((0, 1, 1500, 1582, 1600, 1900, 2000, 2024, 2026, 2100, 9999)), rng.randint(0, 13), rng.randint(0, 32)
+    mask = rng.choice(("YYYY-MM-DD", "YYYYMMDD", "YYYYMMDD", "YYYY-MM-DD", "DD/MM/YYYY"))
+    date = f"{year:04d}-{month:02d}-{day:02d}" if mask == "YYYY-MM-DD" else f"{year:04d}{month:02d}{day:02d}"
+    if index % 11 == 0:
+        date = date[:3] + rng.choice("Ab -/") + date[4:]
+    return f"generated_{index:03d}", dict(date=date, mask=mask)
+
+
 def sign_on_fixture(name, user="demo", password="phrase", *, rows=None, missing_file=False):
     if rows is None:
         rows = [dict(userId="DEMO", password="PHRASE", userType="U", firstName="Demo",
@@ -1396,6 +1426,7 @@ def cases(program):
         "CORPT00C": (report_submission_edges, generated_report_submission),
         "COACCT01": (account_inquiry_edges, generated_account_inquiry),
         "CODATE01": (system_date_edges, generated_system_date),
+        "CSUTLDTC": (date_validation_edges, generated_date_validation),
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),
