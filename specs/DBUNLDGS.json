@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "DBUNLDGS/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "DBUNLDGS.CBL"
+ },
+ "purpose": "Unload the pending-authorization IMS database (PSB DLIGSAMP) to two GSAM datasets: summaries and details.",
+ "inputs": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "Root PAUTSUM0 and child PAUTDTL1, read with GN and GNP."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "PASFILOP (GSAM PASFLDBD)",
+   "type_or_field": "100-byte summary records (ISRT)."
+  },
+  {
+   "name": "PADFILOP (GSAM PADFLDBD)",
+   "type_or_field": "200-byte detail records (ISRT), without the summary key."
+  },
+  {
+   "name": "Job log",
+   "type_or_field": "As PAUDBUNL with the DBUNLDGS banner."
+  }
+ ],
+ "rules": [
+  {
+   "when": "A summary's account id (PA-ACCT-ID, S9(11) COMP-3) passes the NUMERIC class test",
+   "then": "The summary is written, then every detail under it in key order; after the last detail the job logs 'CHILD SEG FLAG GE : Y'."
+  },
+  {
+   "when": "The account id is not a valid packed number",
+   "then": "The summary and all of its details are skipped without a message."
+  },
+  {
+   "when": "The end of the database is reached (GB)",
+   "then": "The output is closed and the step ends with return code 0."
+  }
+ ],
+ "branches": [],
+ "errors": [
+  {
+   "name": "Unexpected DL/I status",
+   "type_or_field": "Logs the status and ends through 9999-ABEND with return code 16."
+  }
+ ],
+ "quantum": [],
+ "persistence": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "IMS HIDAM database PAUTSUM0/PAUTDTL1 (DL/I)."
+  }
+ ],
+ "calls": [
+  {
+   "name": "CBLTDLI",
+   "purpose": "IMS DL/I database calls."
+  }
+ ],
+ "invariants": [
+  "The database is read only."
+ ],
+ "differences": [
+  "Shares the PAUDBUNL scenario planSummaryUnload; only the output channel differs.",
+  "Source behaviour kept: the detail GSAM record carries no summary key (OPFIL2-REC is built but PENDING-AUTH-DETAILS is inserted), so the detail file cannot be reloaded under its summary."
+ ],
+ "evidence": {
+  "entry": "MAIN-PARA",
+  "paragraphs": [
+   "MAIN-PARA",
+   "1000-INITIALIZE",
+   "2000-FIND-NEXT-AUTH-SUMMARY",
+   "3000-FIND-NEXT-AUTH-DTL",
+   "3100-INSERT-PARENT-SEG-GSAM",
+   "3200-INSERT-CHILD-SEG-GSAM",
+   "4000-FILE-CLOSE",
+   "9999-ABEND"
+  ],
+  "callees": [
+   "CBLTDLI"
+  ],
+  "errors": [],
+  "segments": []
+ }
+}
