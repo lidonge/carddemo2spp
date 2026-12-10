@@ -128,3 +128,5 @@ ims="$upstream/app/app-authorization-ims-db2-mq"
 for program in PAUDBUNL DBUNLDGS PAUDBLOD; do
     "${cobc[@]}" -std=ibm -I "$ims/cpy" -m -o "$dest/$program.so" "$ims/cbl/$program.CBL"
 done
+python3 tools/prepare_ims_purge.py "$ims/cbl/CBPAUP0C.cbl" "$dest/patched/CBPAUP0C.cbl"
+"${cobc[@]}" -std=ibm -I "$ims/cpy" -m -o "$dest/CBPAUP0C.so" "$dest/patched/CBPAUP0C.cbl"

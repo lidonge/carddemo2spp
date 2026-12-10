@@ -1,0 +1,46 @@
+domain carddemo;
+
+// CBPAUP0C purges expired pending authorizations. A detail expires when its age in days reaches the expiry
+// parameter (5 when none is given); an expired detail is deleted and taken off its summary's counters.
+// A summary is deleted when no approved authorization is left. A checkpoint follows every summary once more
+// summaries than the checkpoint parameter have been processed since the last one, and one ends the run;
+// every reportAt-th checkpoint is reported.
+// Source behaviour kept:
+//  - the age is today minus the authorization date, both as YYDDD numbers, not calendar days
+//  - the delete rule tests the approved count twice and never the declined count
+//  - the adjusted counters are never written back to the summary
+Role PurgeParameters {
+    int today;
+    boolean expiryGiven;
+    int expiryDays;
+    int checkpointAfter;
+    int reportAt;
+}
+Role PurgeDetail {
+    int authDateComplement;
+    boolean approved;
+    long approvedCents;
+    long transactionCents;
+}
+Contract SummaryCounters {
+    int approvedCount;
+    int declinedCount;
+    long approvedAmountCents;
+    long declinedAmountCents;
+}
+Contract PurgeRun {
+    int summariesRead;
+    int detailsRead;
+    int detailsDeleted;
+    int sinceCheckpoint;
+    int checkpoints;
+}
+Contract DetailPurge { boolean expired; }
+Contract SummaryPurge {
+    boolean deleteSummary;
+    boolean takeCheckpoint;
+}
+Contract CheckpointResult { boolean report; }
+
+const int DefaultExpiryDays = 5;
+const int DateComplementBase = 99999; // declared in COPAUA0C.spp

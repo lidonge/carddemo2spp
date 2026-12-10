@@ -1,0 +1,77 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "expireDetail",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide whether one pending authorization detail has expired and, if so, take it off its summary's counters and count it in the purge run.",
+ "inputs": [
+  {
+   "name": "Parameters",
+   "type_or_field": "PurgeParameters.today (today as a YYDDD number), PurgeParameters.expiryGiven, PurgeParameters.expiryDays"
+  },
+  {
+   "name": "Detail",
+   "type_or_field": "PurgeDetail.authDateComplement (99999 minus the authorization date as YYDDD), PurgeDetail.approved, PurgeDetail.approvedCents, PurgeDetail.transactionCents"
+  },
+  {
+   "name": "Counters",
+   "type_or_field": "SummaryCounters.approvedCount, declinedCount, approvedAmountCents, declinedAmountCents"
+  },
+  {
+   "name": "Run",
+   "type_or_field": "PurgeRun.detailsRead, PurgeRun.detailsDeleted"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Purge",
+   "type_or_field": "DetailPurge.expired"
+  },
+  {
+   "name": "Counters and run",
+   "type_or_field": "SummaryCounters and PurgeRun as updated"
+  }
+ ],
+ "rules": [
+  {
+   "when": "Always",
+   "then": "PurgeRun.detailsRead goes up by 1."
+  },
+  {
+   "when": "expiryGiven is true",
+   "then": "The expiry is PurgeParameters.expiryDays; otherwise it is DefaultExpiryDays (5)."
+  },
+  {
+   "when": "Always",
+   "then": "The authorization date is DateComplementBase (99999) minus PurgeDetail.authDateComplement; the age is PurgeParameters.today minus that date, a plain integer difference of the two YYDDD numbers."
+  },
+  {
+   "when": "The age is greater than or equal to the expiry",
+   "then": "DetailPurge.expired is true and PurgeRun.detailsDeleted goes up by 1; otherwise DetailPurge.expired is false and nothing else changes."
+  },
+  {
+   "when": "The detail expired and was approved",
+   "then": "approvedCount goes down by 1 and approvedAmountCents goes down by PurgeDetail.approvedCents."
+  },
+  {
+   "when": "The detail expired and was not approved",
+   "then": "declinedCount goes down by 1 and declinedAmountCents goes down by PurgeDetail.transactionCents."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "Use the constants DefaultExpiryDays and DateComplementBase, not literals.",
+  "Counters and amounts change by plain addition and subtraction: no modulus, no wrap-around, no other constants."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun)"
+ }
+}

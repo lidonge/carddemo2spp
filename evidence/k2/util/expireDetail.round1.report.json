@@ -1,0 +1,147 @@
+{
+ "unit": "expireDetail",
+ "gates": true,
+ "samples": [
+  {
+   "sample": 1,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 5: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 13: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 17: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const int DateComplementBase = 99999;\nconst int DefaultExpiryDays = 5;\n\natomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % DisplayBase;\n    int expiry = PurgeParameters.expiryGiven ? PurgeParameters.expiryDays : DefaultExpiryDays;\n    int authDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authDate;\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % DisplayBase;\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 5: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 13: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 17: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const int DateComplementBase = 99999;\nconst int DefaultExpiryDays = 5;\n\natomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % MaxInt32;\n    int expiry = PurgeParameters.expiryGiven ? PurgeParameters.expiryDays : DefaultExpiryDays;\n    int authDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authDate;\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % MaxInt32;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % MaxInt32;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % MaxInt32;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % MaxInt32;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % MaxInt32;\n        }\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "symbol",
+     "errors": [
+      "line 5: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 13: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 16: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 17: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "const int DateComplementBase = 99999;\nconst int DefaultExpiryDays = 5;\n\natomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % DisplayBase;\n    int expiry = PurgeParameters.expiryGiven ? PurgeParameters.expiryDays : DefaultExpiryDays;\n    int authDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authDate;\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % DisplayBase;\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 2,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % DisplayBase;\n    int expiryDays = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiryDays = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authorizationDate;\n    DetailPurge.expired = age >= expiryDays;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % DisplayBase;\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) & DisplayBase;\n    int expiryDays = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiryDays = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authorizationDate;\n    DetailPurge.expired = age >= expiryDays;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) & DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) & DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) & DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) & DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) & DisplayBase;\n        }\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `MaxInt32`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) & MaxInt32;\n    int expiryDays = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiryDays = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = PurgeParameters.today - authorizationDate;\n    DetailPurge.expired = age >= expiryDays;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) & MaxInt32;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) & MaxInt32;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) & MaxInt32;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) & MaxInt32;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) & MaxInt32;\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "sample": 3,
+   "accepted": false,
+   "duplicate": false,
+   "repairs": 2,
+   "attempts": [
+    {
+     "round": 0,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % DisplayBase;\n    int expiry = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiry = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = abs(PurgeParameters.today - authorizationDate);\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % DisplayBase;\n        }\n    }\n}"
+    },
+    {
+     "round": 1,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `MaxInt`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % MaxInt;\n    int expiry = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiry = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = abs(PurgeParameters.today - authorizationDate);\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % MaxInt;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % MaxInt;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % MaxInt;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % MaxInt;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % MaxInt;\n        }\n    }\n}"
+    },
+    {
+     "round": 2,
+     "stage": "symbol",
+     "errors": [
+      "line 2: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 9: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 11: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 12: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 14: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton",
+      "line 15: unknown identifier `DisplayBase`: not a local, a participant field, a constant or a calculate of the skeleton"
+     ],
+     "text": "atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {\n    PurgeRun.detailsRead = (PurgeRun.detailsRead + 1) % DisplayBase;\n    int expiry = DefaultExpiryDays;\n    if (PurgeParameters.expiryGiven) { expiry = PurgeParameters.expiryDays; }\n    int authorizationDate = DateComplementBase - PurgeDetail.authDateComplement;\n    int age = abs(PurgeParameters.today - authorizationDate);\n    DetailPurge.expired = age >= expiry;\n    if (DetailPurge.expired) {\n        PurgeRun.detailsDeleted = (PurgeRun.detailsDeleted + 1) % DisplayBase;\n        if (PurgeDetail.approved) {\n            SummaryCounters.approvedCount = (SummaryCounters.approvedCount - 1) % DisplayBase;\n            SummaryCounters.approvedAmountCents = (SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents) % DisplayBase;\n        } else {\n            SummaryCounters.declinedCount = (SummaryCounters.declinedCount - 1) % DisplayBase;\n            SummaryCounters.declinedAmountCents = (SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents) % DisplayBase;\n        }\n    }\n}"
+    }
+   ]
+  }
+ ]
+}

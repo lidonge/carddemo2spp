@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "CBPAUP0C/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "CBPAUP0C.cbl"
+ },
+ "purpose": "Purge expired pending authorizations (BMP, PSB PSBPAUTB, EXEC DLI): delete expired details, and delete a summary with no approved authorization left.",
+ "inputs": [
+  {
+   "name": "SYSIN PRM-INFO",
+   "type_or_field": "Expiry days (2), checkpoint frequency (5), checkpoint display frequency (5), debug flag (1), comma separated (JCL: 00,00001,00001,Y)."
+  },
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "Summaries (GN) and their details (GNP)."
+  },
+  {
+   "name": "Clock",
+   "type_or_field": "ACCEPT FROM DAY (YYDDD)."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "Expired details deleted (DLET)."
+  },
+  {
+   "name": "Job log",
+   "type_or_field": "Parameters, optional debug lines, checkpoint report, totals; return code 16 through 9999-ABEND."
+  }
+ ],
+ "rules": [
+  {
+   "when": "The expiry parameter is not numeric",
+   "then": "Expiry is 5 days."
+  },
+  {
+   "when": "The checkpoint or display frequency is spaces, '0' or low-values",
+   "then": "It becomes '5' / '10' (alphanumeric)."
+  },
+  {
+   "when": "today (YYDDD) - (99999 - PA-AUTH-DATE-9C) >= expiry",
+   "then": "The detail is deleted and taken off the summary counters: approved (response '00') count and approved amount, otherwise declined count and transaction amount."
+  },
+  {
+   "when": "PA-APPROVED-AUTH-CNT <= 0 AND PA-APPROVED-AUTH-CNT <= 0 after the details",
+   "then": "Source behaviour kept: the declined count is never tested. The summary DLET follows the GNP that ended the detail loop, so IMS rejects it (DJ) and the job ends with return code 16."
+  },
+  {
+   "when": "Summaries processed since the last checkpoint compare above the checkpoint frequency (8-digit counter vs 5-character text)",
+   "then": "CHKP; position is lost, so the next GN starts again at the first summary (the job does not terminate)."
+  },
+  {
+   "when": "The end of the database is reached",
+   "then": "Final CHKP; every display-frequency-th checkpoint logs 'CHKP SUCCESS'; the totals are displayed."
+  }
+ ],
+ "branches": [],
+ "errors": [
+  {
+   "name": "Unexpected DL/I status",
+   "type_or_field": "Logs the status and ends through 9999-ABEND with return code 16."
+  }
+ ],
+ "quantum": [],
+ "persistence": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "IMS HIDAM database PAUTSUM0/PAUTDTL1 (DL/I)."
+  }
+ ],
+ "calls": [
+  {
+   "name": "EXEC DLI",
+   "purpose": "IMS DL/I database calls."
+  }
+ ],
+ "invariants": [
+  "Details that are not expired are never changed.",
+  "Summaries are never changed."
+ ],
+ "differences": [
+  "Expiry, counter adjustment, summary-delete decision, checkpoint cadence and totals are S++; the PRM-INFO text, the text comparison of the frequencies (turned into numeric thresholds), the IMS calls and the job log are migration scaffolding.",
+  "Source behaviour kept: the adjusted summary counters are never written back (no REPL)."
+ ],
+ "evidence": {
+  "entry": "MAIN-PARA",
+  "paragraphs": [
+   "MAIN-PARA",
+   "1000-INITIALIZE",
+   "2000-FIND-NEXT-AUTH-SUMMARY",
+   "3000-FIND-NEXT-AUTH-DTL",
+   "4000-CHECK-IF-EXPIRED",
+   "5000-DELETE-AUTH-DTL",
+   "6000-DELETE-AUTH-SUMMARY",
+   "9000-TAKE-CHECKPOINT",
+   "9999-ABEND"
+  ],
+  "callees": [
+   "CBLTDLI"
+  ],
+  "errors": [],
+  "segments": []
+ }
+}
