@@ -292,3 +292,36 @@ To get a runnable oracle, all of the following would be needed:
 - Get COACTUPC through the converter at all.
 
 The DB effects being compared would then come from our repositories, not from cb2j. That is the "large stub" the brief rules out. The workarounds above are recorded so the converter team can reproduce each item with `tools/cics-oracle-convert.sh`.
+
+## Round 12 IMS batch DL/I shim
+
+Decision A-163 applies to PAUDBUNL, DBUNLDGS, PAUDBLOD and CBPAUP0C: IMS semantics defined by documented-subset shim, not a real IMS.
+
+cb2j attempt (time-boxed): cobol2java master `4c1c32fbf5c636bf7c7d8d95318f8dd2ec9e247e`, convertor jar SHA-256 `339e5fb9b12b236708b6c987a446cf873f12ad9c0ed23ccaaf9167821d661043`, run on scratch copies of the pinned sources.
+
+| Program | Result |
+| --- | --- |
+| PAUDBUNL | Converted (CALL 'CBLTDLI'); generated Java compiles with 0 javac errors. Not run: needs a DL/I runtime. |
+| DBUNLDGS | Converted; compiles with 0 errors. Not run: needs a DL/I runtime with GSAM. |
+| PAUDBLOD | Converted; compiles with 0 errors. Not run: needs a DL/I runtime. |
+| CBPAUP0C | ProLeap rejected `EXEC DLI` at line 223:17 (C14); with `dli_precompile.py` the CHKP command has no conversion form. |
+
+Running the three converted programs would need `Dli.java` to grow GSAM inserts, CHKP, the hold rule and repositioning after DLET (its GN after a deleted root returns GB). GnuCOBOL runs the original source unchanged, so the oracle is GnuCOBOL 3.1.2 (`-std=ibm`) plus:
+
+- `oracle/CBLTDLI.c`: C shim loaded by name from `COB_LIBRARY_PATH`. It is a second implementation of the subset in `oracle/java/free/carddemo/oracle/Dli.java`: unique sequence fields compared as bytes (valid positive packed keys come back in numeric order, as in Dli.java), GN/GNP parentage, II on a duplicate key. It adds what the batch programs need: GSAM ISRT by DBD name (PASFLDBD 100 bytes, PADFLDBD 200 bytes), CHKP, DLET of a segment and its dependents with position after it, REPL, and the hold rule: only a successful get holds a segment and any other call on the PCB releases it (IBM EXEC DLI DLET: no command on the same PCB between the retrieval and the DLET), so DLET or REPL without hold returns DJ. CHKP loses database position (IBM CHKP command), so the next GN starts at the first root.
+- `oracle/IMSBATCH.cob`: stand-in for DFSRRC00. It loads the database image named by `DLI_DATABASE`, calls the program's main entry with the PSB PCB list (PAUTBUNL: DB; DLIGSAMP: DB, GSAM, GSAM; PSBPAUTB: I/O, DB), and writes the after-image to `DLI_AFTER` after the program returns. The image is 201-byte records: `S` + root + 100 spaces, then `D` + child for each child.
+- `tools/prepare_ims_purge.py`: CBPAUP0C only. Converts EXEC DLI CHKP into the CALL form, runs `dli_precompile.py`, moves the generated declarations from LINKAGE to WORKING-STORAGE and bases the PAUTBPCB mask on PGM-PCB-MASK (PCB(2)).
+
+Consequences recorded by the difftests:
+
+- CBPAUP0C: the summary DLET follows the GNP that ended the detail loop, so it has no hold and returns DJ; the job ends through 9999-ABEND with return code 16 (36 of 87 cases).
+- CBPAUP0C: a checkpoint between summaries loses position and the job re-reads the first summary forever. Probe with two summaries and checkpoint frequency `    1`: `CHKP SUCCESS: AUTH COUNT - +0000000001, APP ID - 00000000010`, then `+0000000002`, `+0000000003`, ... with the same APP ID. The case grid keeps the checkpoint frequency above the number of summaries.
+- PAUDBLOD: through `ENTRY 'DLITCBL' USING PAUTBPCB` a BMP with PSBPAUTB (CMPAT=YES) would pass the I/O PCB as the database mask; the oracle uses the main entry (I/O PCB, DB PCB).
+
+GnuCOBOL 3.1.2 against z/OS, as met by these programs:
+
+- DISPLAY of `S9(8) COMP` prints a leading sign and the storage width (`+0000000003`); of `S9(11) COMP-3` `+00000000100`. Enterprise COBOL prints the digits with a trailing overpunch sign.
+- `COMPUTE WS-DAY-DIFF` (`S9(4) COMP`) keeps 10002; TRUNC(STD) keeps 0002, so on z/OS an authorization 10000 YYDDD units old would not expire.
+- MOVE of an F-signed packed key to another `S9(11) COMP-3` copies the bytes; Enterprise COBOL may normalize the sign to C depending on NUMPROC.
+- NUMERIC on `S9(11) COMP-3` accepts signs C, D and F; NUMPROC(PFD) accepts only C and D.
+- Comparing the `9(8)` counters with the `X(5)` frequencies is an alphanumeric comparison (space-padded) on both.

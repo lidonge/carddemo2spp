@@ -25,6 +25,7 @@ from statement_file import statement_file_job
 from system_date import system_date_job
 from csutldtc import date_validation_job
 from cobswait import wait_job
+from pending_auth_batch import IMS_PROGRAMS, pending_auth_job
 from transaction_add import transaction_add_job
 from transaction_browse import transaction_browse_job
 from transaction_view import transaction_view_job
@@ -210,6 +211,8 @@ def candidate(program, case, scenarios):
         return sign_on_job(case, scenarios)
     if program == "CODATE01":
         return system_date_job(case, scenarios)
+    if program in IMS_PROGRAMS:
+        return pending_auth_job(program, case, scenarios)
     if program == "COBSWAIT":
         return wait_job(case, scenarios)
     if program == "CSUTLDTC":

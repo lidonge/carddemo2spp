@@ -1,9 +1,10 @@
 """Deterministic synthetic CardDemo job inputs."""
+from datetime import date, timedelta
 from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CSUTLDTC": 29190, "COBSWAIT": 29191, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CSUTLDTC": 29190, "COBSWAIT": 29191, "PAUDBUNL": 29193, "DBUNLDGS": 29194, "PAUDBLOD": 29195, "CBPAUP0C": 29196, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
 GENERATED = 64
 
 
@@ -1422,6 +1423,167 @@ def generated_admin_menu(rng, index):
                         user_type=rng.choice(("A", "U", "?", "a")))
 
 
+def yyddd(today, days_back):
+    day = date.fromisoformat(today) - timedelta(days=days_back)
+    return (day.year % 100) * 1000 + day.timetuple().tm_yday
+
+
+def pending_detail(today, days_back, second, approved=True, cents=1000, **fields):
+    return dict(date9c=99999 - yyddd(today, days_back), time9c=999999999 - second, respCode="00" if approved else "05",
+                amount=cents, approvedAmount=cents if approved else 0, card="4111111111111111", authType="SALE",
+                messageType="0100", source="POS", authId=f"{second % 1000000:06d}", reason="0000" if approved else "4100",
+                merchantName="CORNER STORE", city="SPRINGFIELD", state="IL", zip="62701") | fields
+
+
+def pending_summary(account, details=(), approved=None, declined=None, **fields):
+    approved_details = [d for d in details if d["respCode"] == "00"]
+    return dict(account=account, customer=account % 1000000000, accountStatus="A0",
+                creditLimit=500000, cashLimit=100000, creditBalance=sum(d["approvedAmount"] for d in details),
+                approvedCount=len(approved_details) if approved is None else approved,
+                declinedCount=len(details) - len(approved_details) if declined is None else declined,
+                approvedAmount=sum(d["approvedAmount"] for d in approved_details),
+                declinedAmount=sum(d["amount"] for d in details if d["respCode"] != "00"),
+                details=list(details)) | fields
+
+
+UNLOAD_TODAY = "2026-03-14"
+
+
+def unload_edges():
+    t, d, s = UNLOAD_TODAY, pending_detail, pending_summary
+    yield "empty_database", dict(today=t, database=[])
+    yield "summary_without_details", dict(today=t, database=[s(10000000001)])
+    yield "summary_with_details", dict(today=t, database=[s(10000000001, [d(t, 1, 5), d(t, 0, 9, False), d(t, 3, 1)])])
+    yield "summaries_out_of_order", dict(today=t, database=[s(30), s(10, [d(t, 2, 2)]), s(20, [d(t, 1, 1)])])
+    yield "details_same_day", dict(today=t, database=[s(7, [d(t, 0, 50), d(t, 0, 10), d(t, 0, 30)])])
+    yield "non_numeric_account", dict(today=t, database=[s(1, [d(t, 1, 1)]), s(0, [d(t, 2, 2)], accountRaw="0000000002ac"),
+                                                       s(3, [d(t, 3, 3)])])
+    yield "unsigned_sign_account", dict(today=t, database=[s(0, [d(t, 1, 1)], accountRaw="00000000500f")])
+    yield "invalid_sign_account", dict(today=t, database=[s(0, [d(t, 1, 1)], accountRaw="00000000600a"), s(5)])
+    yield "negative_account", dict(today=t, database=[s(-42, [d(t, 1, 1)]), s(42, [d(t, 2, 2)])])
+    yield "zero_and_maximum_accounts", dict(today=t, database=[s(99999999999, [d(t, 1, 1)]), s(0, [d(t, 2, 2)])])
+    yield "garbage_text_fields", dict(today=t, database=[s(8, [d(t, 1, 1, merchantName="\x00\xff NAME", city="\t")],
+                                                         authStatus="\x01", accountStatus="ZZ\x00")])
+    yield "all_summaries_skipped", dict(today=t, database=[s(0, [d(t, 1, 1)], accountRaw="ffffffffffff"),
+                                                         s(0, [], accountRaw="404040404040")])
+    yield "many_summaries", dict(today=t, database=[s(n * 1111, [d(t, k, n * 10 + k) for k in range(n % 4)]) for n in range(1, 13)])
+
+
+def generated_unload(rng, index):
+    today = rng.choice(("2026-01-02", "2026-03-14", "2026-12-31"))
+    database = []
+    for _ in range(rng.randint(0, 7)):
+        details = [pending_detail(today, rng.randint(0, 40), rng.randint(0, 86399), rng.random() < 0.7, rng.randint(1, 900000))
+                   for _ in range(rng.randint(0, 5))]
+        summary = pending_summary(rng.randint(1, 10 ** 11 - 1), details)
+        if rng.random() < 0.12:
+            summary["accountRaw"] = rng.choice(("0000000001ac", "00000000020f", "a00000000001", "00000000003b", "000000000000"))
+        database.append(summary)
+    return f"generated_{index:03d}", dict(today=today, database=database)
+
+
+LOAD_TODAY = "2026-02-27"
+
+
+def load_edges():
+    t, d, s = LOAD_TODAY, pending_detail, pending_summary
+
+    def child(root, days_back, second, **fields):
+        return dict(d(t, days_back, second), **({"rootRaw": root} if isinstance(root, str) else {"root": root}), **fields)
+
+    yield "empty_files", dict(today=t, database=[], roots=[], children=[])
+    yield "summaries_only", dict(today=t, database=[], roots=[s(20), s(10)], children=[])
+    yield "summary_and_details", dict(today=t, database=[], roots=[s(10)], children=[child(10, 1, 1), child(10, 2, 2)])
+    yield "summary_already_in_database", dict(today=t, database=[s(10, [d(t, 5, 5)])], roots=[s(10, creditLimit=1)],
+                                              children=[child(10, 1, 1)])
+    yield "duplicate_summary_in_file", dict(today=t, database=[], roots=[s(10), s(10, customer=7)], children=[])
+    yield "detail_already_in_database", dict(today=t, database=[s(10, [d(t, 1, 1)])], roots=[],
+                                             children=[child(10, 1, 1, merchantName="CHANGED")])
+    yield "duplicate_detail_in_file", dict(today=t, database=[], roots=[s(10)], children=[child(10, 1, 1), child(10, 1, 1, amount=5)])
+    yield "detail_without_summary", dict(today=t, database=[s(10)], roots=[], children=[child(99, 1, 1), child(10, 2, 2)])
+    yield "detail_key_not_numeric", dict(today=t, database=[s(10)], roots=[], children=[child("0000000010ac", 1, 1), child(10, 2, 2)])
+    yield "detail_unsigned_key", dict(today=t, database=[s(10)], roots=[s(0, accountRaw="00000000500f")],
+                                      children=[child("00000000010f", 1, 1), child("00000000500f", 2, 2)])
+    yield "summary_key_not_numeric", dict(today=t, database=[], roots=[s(0, accountRaw="0000000077ac")],
+                                          children=[child("0000000077ac", 1, 1)])
+    yield "details_reverse_order", dict(today=t, database=[], roots=[s(10)], children=[child(10, k, 100 - k) for k in range(5)])
+    yield "details_for_several_summaries", dict(today=t, database=[s(30)], roots=[s(10), s(20)],
+                                                children=[child(20, 1, 1), child(30, 1, 1), child(10, 1, 1), child(40, 1, 1)])
+    yield "unloaded_layout_round_trip", dict(today=t, database=[], roots=[s(99999999999), s(1)],
+                                             children=[child(1, 0, 0), child(99999999999, 9, 86399)])
+
+
+def generated_load(rng, index):
+    today, accounts = LOAD_TODAY, [rng.randint(1, 10 ** 11 - 1) for _ in range(5)]
+
+    def detail():
+        return pending_detail(today, rng.randint(0, 9), rng.randint(0, 20), rng.random() < 0.7, rng.randint(1, 50000))
+
+    database = [pending_summary(a, [detail() for _ in range(rng.randint(0, 2))]) for a in accounts if rng.random() < 0.3]
+    roots = [pending_summary(rng.choice(accounts)) for _ in range(rng.randint(0, 5))]
+    children = []
+    for _ in range(rng.randint(0, 8)):
+        item = dict(detail(), root=rng.choice(accounts))
+        if rng.random() < 0.1:
+            del item["root"]
+            item["rootRaw"] = rng.choice(("0000000001ac", "ffffffffffff"))
+        children.append(item)
+    return f"generated_{index:03d}", dict(today=today, database=database, roots=roots, children=children)
+
+
+PURGE_TODAY = "2026-06-15"
+
+
+def purge_edges():
+    t, d, s = PURGE_TODAY, pending_detail, pending_summary
+    kept = s(10, [d(t, 1, 1), d(t, 2, 2, False)], approved=3)
+    yield "nothing_expired", dict(today=t, parm="05,00010,00010,N\n", database=[kept, s(20, [d(t, 0, 3)], approved=2)])
+    yield "empty_database", dict(today=t, parm="05,00010,00010,N\n", database=[])
+    yield "jcl_parameters_purge_everything", dict(today=t, parm="00,00001,00001,Y\n",
+                                                  database=[s(10, [d(t, 0, 1), d(t, 3, 2, False)]), s(20, [d(t, 9, 3)])])
+    yield "expired_declined_only", dict(today=t, parm="05,00010,00010,N\n",
+                                        database=[s(10, [d(t, 9, 1, False), d(t, 1, 2)], approved=1)])
+    yield "expired_approved_summary_kept", dict(today=t, parm="05,00010,00010,Y\n",
+                                                database=[s(10, [d(t, 6, 1), d(t, 1, 2)], approved=2)])
+    yield "approved_count_reaches_zero", dict(today=t, parm="05,00010,00010,Y\n",
+                                              database=[kept, s(20, [d(t, 6, 1), d(t, 7, 2, False), d(t, 1, 3)], approved=1),
+                                                        s(30, [d(t, 9, 4)])])
+    yield "declined_count_not_checked", dict(today=t, parm="05,00010,00010,N\n", database=[s(10, [d(t, 1, 1, False)], approved=0)])
+    yield "summary_without_details_zero", dict(today=t, parm="05,00010,00010,N\n", database=[kept, s(20, approved=0)])
+    yield "age_equals_expiry", dict(today=t, parm="03,00010,00010,N\n", database=[s(10, [d(t, 3, 1), d(t, 2, 2)], approved=5)])
+    yield "expiry_not_numeric", dict(today=t, parm="AB,00010,00010,N\n", database=[s(10, [d(t, 5, 1), d(t, 4, 2)], approved=5)])
+    yield "expiry_blank", dict(today=t, parm="  ,     ,     , \n", database=[s(10, [d(t, 6, 1), d(t, 4, 2)], approved=5)])
+    yield "short_parameter_line", dict(today=t, parm="7\n", database=[s(10, [d(t, 8, 1), d(t, 69, 2)], approved=5)])
+    yield "parameter_without_newline", dict(today=t, parm="02,00010,00010,Y", database=[s(10, [d(t, 2, 1)], approved=5)])
+    yield "future_dated_detail", dict(today=t, parm="00,00010,00010,N\n", database=[s(10, [d(t, -3, 1), d(t, 0, 2)], approved=5)])
+    yield "year_boundary_counts_yyddd", dict(today="2027-01-02", parm="05,00010,00010,N\n",
+                                             database=[s(10, [d("2027-01-02", 2, 1), d("2027-01-02", 1, 2)], approved=5)])
+    yield "ten_thousand_day_wrap", dict(today="2026-01-20", parm="05,00010,00010,N\n",
+                                        database=[s(10, [dict(d("2026-01-20", 0, 1), date9c=99999 - 16018)], approved=5)])
+    yield "report_every_checkpoint", dict(today=t, parm="05,00010,    1,N\n", database=[kept])
+    yield "report_zero_text", dict(today=t, parm="05,00010,00000,N\n", database=[kept])
+    yield "report_one_text", dict(today=t, parm="05,00010,00001,N\n", database=[kept])
+    yield "report_default_low_values", dict(today=t, parm="05,00010,\0\0\0\0\0,N\n", database=[kept])
+    yield "frequency_spaces_first_summary_deleted", dict(today=t, parm="05,    1,    1,Y\n", database=[s(10, approved=0), kept])
+    yield "debug_lowercase", dict(today=t, parm="05,00010,00010,y\n", database=[kept])
+    yield "negative_account_delete", dict(today=t, parm="05,00010,00010,Y\n", database=[s(-77, [d(t, 8, 1)], approved=1)])
+
+
+def generated_purge(rng, index):
+    today = rng.choice(("2026-06-15", "2026-01-03", "2026-12-30"))
+    database = []
+    for _ in range(rng.randint(0, 6)):
+        details = [pending_detail(today, rng.randint(-2, 12), rng.randint(0, 86399), rng.random() < 0.75, rng.randint(1, 200000))
+                   for _ in range(rng.randint(0, 5))]
+        approved = sum(item["respCode"] == "00" for item in details) + rng.choice((0, 0, 1, 2, 3))
+        database.append(pending_summary(rng.randint(1, 10 ** 11 - 1), details, approved=approved))
+    expiry = rng.choice(("05", "03", "07", "10", "00", "  ", "XX", "01"))
+    frequency = rng.choice(("00010", "00001", "     ", "5    ", "00100"))
+    report = rng.choice(("00010", "    1", "00000", "00001", "     ", " 1   "))
+    parm = f"{expiry},{frequency},{report},{rng.choice('YN')}" + ("\n" if index % 7 else "")
+    return f"generated_{index:03d}", dict(today=today, parm=parm, database=database)
+
+
 def cases(program):
     edges, generate = {
         "CBTRN02C": (posting_edges, generated_posting),
@@ -1450,6 +1612,7 @@ def cases(program):
         "CODATE01": (system_date_edges, generated_system_date),
         "CSUTLDTC": (date_validation_edges, generated_date_validation),
         "COBSWAIT": (wait_edges, generated_wait),
+        "PAUDBUNL": (unload_edges, generated_unload),
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),

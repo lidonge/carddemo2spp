@@ -122,3 +122,9 @@ for program in COMEN01C COADM01C; do
     python3 tools/prepare_menu_oracle.py "$upstream/app/cbl/$program.cbl" "$source"
     "${cobc[@]}" -std=ibm -I "$upstream/app/cpy" -I "$upstream/app/cpy-bms" -x -o "$dest/$program-fallback" "$source"
 done
+ims="$upstream/app/app-authorization-ims-db2-mq"
+"${cobc[@]}" -std=ibm -m -o "$dest/CBLTDLI.so" oracle/CBLTDLI.c
+"${cobc[@]}" -std=ibm -free -x -o "$dest/IMSBATCH" oracle/IMSBATCH.cob
+for program in PAUDBUNL DBUNLDGS PAUDBLOD; do
+    "${cobc[@]}" -std=ibm -I "$ims/cpy" -m -o "$dest/$program.so" "$ims/cbl/$program.CBL"
+done

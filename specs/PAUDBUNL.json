@@ -1,0 +1,87 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "PAUDBUNL/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "PAUDBUNL.CBL"
+ },
+ "purpose": "Unload the pending-authorization IMS database (PSB PAUTBUNL) to two sequential files: summaries, and details prefixed with their summary key.",
+ "inputs": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "Root PAUTSUM0 (100 bytes, key ACCNTID) and child PAUTDTL1 (200 bytes, key PAUT9CTS), read with GN and GNP."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "OUTFIL1",
+   "type_or_field": "100-byte summary records."
+  },
+  {
+   "name": "OUTFIL2",
+   "type_or_field": "206-byte records: 6-byte packed summary key + 200-byte detail."
+  },
+  {
+   "name": "Job log",
+   "type_or_field": "Start banner, today's date (YYMMDD), one end-of-details line per exported summary, close line."
+  }
+ ],
+ "rules": [
+  {
+   "when": "A summary's account id (PA-ACCT-ID, S9(11) COMP-3) passes the NUMERIC class test",
+   "then": "The summary is written, then every detail under it in key order; after the last detail the job logs 'CHILD SEG FLAG GE : Y'."
+  },
+  {
+   "when": "The account id is not a valid packed number",
+   "then": "The summary and all of its details are skipped without a message."
+  },
+  {
+   "when": "The end of the database is reached (GB)",
+   "then": "The output is closed and the step ends with return code 0."
+  }
+ ],
+ "branches": [],
+ "errors": [
+  {
+   "name": "Unexpected DL/I status",
+   "type_or_field": "Logs the status and ends through 9999-ABEND with return code 16."
+  }
+ ],
+ "quantum": [],
+ "persistence": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "IMS HIDAM database PAUTSUM0/PAUTDTL1 (DL/I)."
+  }
+ ],
+ "calls": [
+  {
+   "name": "CBLTDLI",
+   "purpose": "IMS DL/I database calls."
+  }
+ ],
+ "invariants": [
+  "The database is read only.",
+  "Detail counts are added to the summary counters, which are never shown."
+ ],
+ "differences": [
+  "The numeric filter and the summary/detail grouping are S++ (planSummaryUnload); file layouts and the job log are migration scaffolding (tools/pending_auth_batch.py)."
+ ],
+ "evidence": {
+  "entry": "MAIN-PARA",
+  "paragraphs": [
+   "MAIN-PARA",
+   "1000-INITIALIZE",
+   "2000-FIND-NEXT-AUTH-SUMMARY",
+   "3000-FIND-NEXT-AUTH-DTL",
+   "4000-FILE-CLOSE",
+   "9999-ABEND"
+  ],
+  "callees": [
+   "CBLTDLI"
+  ],
+  "errors": [],
+  "segments": []
+ }
+}

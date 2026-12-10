@@ -1,0 +1,14 @@
+domain carddemo;
+
+// PAUDBUNL and DBUNLDGS unload the pending-authorization database: every summary whose account id is
+// numeric is exported together with all of its details; any other summary is skipped with its details.
+Role UnloadSummary { boolean accountNumeric; }
+Contract UnloadSelection { boolean exported; }
+
+atomic calculate selectUnloadSummary(UnloadSummary, UnloadSelection) {
+    UnloadSelection.exported = UnloadSummary.accountNumeric;
+}
+
+readonly Scenario serial planSummaryUnload(UnloadSummary, UnloadSelection) {
+    selectUnloadSummary;
+}

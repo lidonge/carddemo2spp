@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 
 from indexed_listing import CUSTOMER, LISTINGS
+from pending_auth_batch import IMS_PROGRAMS, ims_oracle
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = ROOT / ".pilot-scratch"
@@ -234,6 +235,9 @@ def oracle(program, case, work):
         response, commarea = job.stdout.splitlines()
         return dict(exit=job.returncode, abend=None, response=response, commarea=commarea,
                     accounts=dump("account", "ACCTFILE"), transactions=dump("posted", "TRANFILE"))
+
+    if program in IMS_PROGRAMS:
+        return ims_oracle(program, case, work, env, BIN)
 
     if program == "COBSWAIT":
         job = subprocess.run([BIN / "COBSWAIT"], input=case["parm"].encode("latin-1"), capture_output=True, env=env, cwd=work)
