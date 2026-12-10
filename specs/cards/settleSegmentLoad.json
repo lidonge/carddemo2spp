@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "settleSegmentLoad",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Decide what happens to one segment record read by the pending-authorization database load.",
+ "inputs": [
+  {
+   "name": "Load facts",
+   "type_or_field": "SegmentLoad.summaryKeyNumeric (the summary key of the record is a valid number; always true for a summary record), SegmentLoad.summaryFound (the summary is in the database; always true for a summary record), SegmentLoad.alreadyPresent (a segment with the same key is already there)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Result",
+   "type_or_field": "SegmentLoadResult.outcome: Inserted, AlreadyPresent, Skipped or Dropped"
+  }
+ ],
+ "rules": [
+  {
+   "when": "summaryKeyNumeric is false",
+   "then": "The outcome is Skipped."
+  },
+  {
+   "when": "summaryKeyNumeric is true and summaryFound is false",
+   "then": "The outcome is Dropped (the detail is lost without a message)."
+  },
+  {
+   "when": "summaryKeyNumeric and summaryFound are true and alreadyPresent is true",
+   "then": "The outcome is AlreadyPresent."
+  },
+  {
+   "when": "Otherwise",
+   "then": "The outcome is Inserted."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "Check the conditions in the order of the rules."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate settleSegmentLoad(SegmentLoad, SegmentLoadResult)"
+ }
+}

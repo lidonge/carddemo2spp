@@ -1614,6 +1614,7 @@ def cases(program):
         "COBSWAIT": (wait_edges, generated_wait),
         "PAUDBUNL": (unload_edges, generated_unload),
         "DBUNLDGS": (unload_edges, generated_unload),
+        "PAUDBLOD": (load_edges, generated_load),
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),

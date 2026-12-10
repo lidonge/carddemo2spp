@@ -1,0 +1,14 @@
+domain carddemo;
+
+// PAUDBLOD reloads the pending-authorization database: first every unloaded summary, then every detail
+// under its summary. A segment that is already present is kept unchanged and the load continues; a detail
+// whose summary key is not numeric is skipped. Summaries are inserted whatever their key.
+// Source behaviour kept: a detail whose summary is not in the database is dropped without a message.
+Enum SegmentLoadOutcome { Inserted, AlreadyPresent, Skipped, Dropped }
+
+Role SegmentLoad {
+    boolean summaryKeyNumeric;
+    boolean summaryFound;
+    boolean alreadyPresent;
+}
+Contract SegmentLoadResult { SegmentLoadOutcome outcome; }

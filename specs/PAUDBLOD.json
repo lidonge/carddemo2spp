@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "PAUDBLOD/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "PAUDBLOD.CBL"
+ },
+ "purpose": "Load the pending-authorization IMS database (PSB PSBPAUTB) from the PAUDBUNL unload files: all summaries, then each detail under its summary.",
+ "inputs": [
+  {
+   "name": "INFILE1",
+   "type_or_field": "100-byte summary records."
+  },
+  {
+   "name": "INFILE2",
+   "type_or_field": "206-byte records: packed summary key + detail."
+  },
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "The database being loaded (may already hold segments)."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "Inserted summaries and details."
+  },
+  {
+   "name": "Job log",
+   "type_or_field": "Banner lines and one outcome line per insert."
+  }
+ ],
+ "rules": [
+  {
+   "when": "A summary record is read",
+   "then": "ISRT the root; when its key is already present (II) the job logs 'ROOT SEGMENT ALREADY IN DB' and continues. The key is not checked."
+  },
+  {
+   "when": "A detail record's summary key is not a valid packed number",
+   "then": "The record is skipped without a message."
+  },
+  {
+   "when": "The summary is found (qualified GU)",
+   "then": "ISRT the detail under it; a duplicate key (II) logs 'CHILD SEGMENT ALREADY IN DB' and continues."
+  },
+  {
+   "when": "The summary is not in the database (GU returns GE)",
+   "then": "Source behaviour kept: the detail is dropped without a message and without an abend (the second IF in 3100 is nested inside the first)."
+  }
+ ],
+ "branches": [],
+ "errors": [
+  {
+   "name": "Unexpected DL/I status",
+   "type_or_field": "Logs the status and ends through 9999-ABEND with return code 16."
+  }
+ ],
+ "quantum": [],
+ "persistence": [
+  {
+   "name": "DBPAUTP0",
+   "type_or_field": "IMS HIDAM database PAUTSUM0/PAUTDTL1 (DL/I)."
+  }
+ ],
+ "calls": [
+  {
+   "name": "CBLTDLI",
+   "purpose": "IMS DL/I database calls."
+  }
+ ],
+ "invariants": [
+  "Existing segments are never replaced."
+ ],
+ "differences": [
+  "The outcome per segment is S++ (loadSegment/settleSegmentLoad); reading the files and the IMS calls are migration scaffolding.",
+  "The oracle calls the program's main entry with the PSBPAUTB PCB list (I/O PCB, DB PCB). Through ENTRY 'DLITCBL' USING PAUTBPCB the BMP would pass the I/O PCB as the database mask."
+ ],
+ "evidence": {
+  "entry": "MAIN-PARA",
+  "paragraphs": [
+   "MAIN-PARA",
+   "1000-INITIALIZE",
+   "2000-READ-ROOT-SEG-FILE",
+   "2100-INSERT-ROOT-SEG",
+   "3000-READ-CHILD-SEG-FILE",
+   "3100-INSERT-CHILD-SEG",
+   "3200-INSERT-IMS-CALL",
+   "4000-FILE-CLOSE",
+   "9999-ABEND"
+  ],
+  "callees": [
+   "CBLTDLI"
+  ],
+  "errors": [],
+  "segments": []
+ }
+}
