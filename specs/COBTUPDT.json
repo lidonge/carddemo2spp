@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "COBTUPDT/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "COBTUPDT.cbl"
+ },
+ "purpose": "Batch maintenance of the Db2 transaction type table from a sequential file of add, update and delete records.",
+ "inputs": [
+  {
+   "name": "INPFILE record",
+   "type_or_field": "53 bytes: action (1: A, U, D or * for comment), type code (2), description (50)."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "TRANSACTION_TYPE rows",
+   "type_or_field": "Inserted, updated (description) or deleted rows."
+  },
+  {
+   "name": "Job log",
+   "type_or_field": "Per record: PROCESSING echo, action line, success line or 80-byte error message."
+  },
+  {
+   "name": "Return code",
+   "type_or_field": "0, or 4 when a failure follows the last database call."
+  }
+ ],
+ "rules": [
+  {
+   "when": "Action A",
+   "then": "Insert the code and description; a duplicate code is a failure (Db2 SQLCODE -803)."
+  },
+  {
+   "when": "Action U",
+   "then": "Replace the description; no row with the code is a failure ('No records found.')."
+  },
+  {
+   "when": "Action D",
+   "then": "Delete the type; no row is a failure ('No records found.'); a type that still has categories is refused by the RESTRICT foreign key (SQLCODE -532)."
+  },
+  {
+   "when": "Action *",
+   "then": "Log 'IGNORING COMMENTED LINE' and change nothing."
+  },
+  {
+   "when": "Any other action character (lowercase included)",
+   "then": "Failure 'ERROR: TYPE NOT VALID'."
+  },
+  {
+   "when": "A failure",
+   "then": "Display the error message, set return code 4 and continue with the next record."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [
+  {
+   "name": "CARDDEMO.TRANSACTION_TYPE",
+   "purpose": "INSERT, UPDATE description, DELETE by TR_TYPE"
+  },
+  {
+   "name": "CARDDEMO.TRANSACTION_TYPE_CATEGORY",
+   "purpose": "Read only through the RESTRICT foreign key"
+  }
+ ],
+ "calls": [],
+ "invariants": [
+  "Each record is applied on its own; a failed statement does not undo earlier records (one unit of work committed at normal end)."
+ ],
+ "differences": [
+  "Source behaviour kept: every SQL call returns 0 in RETURN-CODE, so a failure is visible in the step return code only when no later A/U/D record reaches the database.",
+  "Source behaviour kept: STRING INTO WS-RETURN-MSG never clears the message, so a shorter message keeps the tail of the previous one (e.g. 'No records found.ALID').",
+  "Source behaviour not exercised: a missing INPFILE leaves the file closed, READ never reaches AT END and the program loops; no case runs it."
+ ],
+ "evidence": {
+  "entry": "0001-OPEN-FILES",
+  "paragraphs": [
+   "1001-READ-NEXT-RECORDS",
+   "1002-READ-RECORDS",
+   "1003-TREAT-RECORD",
+   "10031-INSERT-DB",
+   "10032-UPDATE-DB",
+   "10033-DELETE-DB",
+   "9999-ABEND",
+   "2001-CLOSE-STOP"
+  ],
+  "callees": [],
+  "errors": [],
+  "segments": []
+ }
+}

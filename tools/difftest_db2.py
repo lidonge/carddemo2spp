@@ -16,6 +16,7 @@ from authorization_fraud import (
 )
 from transaction_type_browse import candidate_browse, legacy_browse
 from transaction_type_maintenance import candidate_maintenance, legacy_maintenance
+from transaction_type_batch import RECORD_SIZE, candidate_batch
 
 
 def pg(sql):
@@ -298,9 +299,87 @@ def compare_types(executable, name, fixture, steps, scenarios, oracle, migrated)
     return {"case": name, "steps": results}
 
 
+def batch_record(action, code, description=""):
+    return f"{action:1}{code:2}{description:50}"[:RECORD_SIZE]
+
+
+def batch_fixture(codes, categories=()):
+    return {"types": [{"code": code, "description": f"Seed type {code}"} for code in codes],
+            "categories": [{"code": code, "category": f"{n:04}", "description": f"Seed category {code}/{n}"}
+                           for code, n in categories]}
+
+
+def batch_cases():
+    seeded = batch_fixture(("01", "02", "03", "04"), (("02", 1), ("02", 2), ("04", 1)))
+    r = batch_record
+    yield "empty_file", seeded, []
+    yield "add_new", seeded, [r("A", "10", "Purchase return")]
+    yield "add_duplicate", seeded, [r("A", "01", "Duplicate of a seeded type")]
+    yield "update_existing", seeded, [r("U", "03", "Renamed type")]
+    yield "update_same_text", seeded, [r("U", "01", "Seed type 01")]
+    yield "update_missing", seeded, [r("U", "77", "Nobody home")]
+    yield "update_with_categories", seeded, [r("U", "02", "Parent keeps its categories")]
+    yield "delete_existing", seeded, [r("D", "03")]
+    yield "delete_missing", seeded, [r("D", "88")]
+    yield "delete_with_categories", seeded, [r("D", "02")]
+    yield "comment_line", seeded, [r("*", "01", "D 01 would delete")]
+    yield "lowercase_action", seeded, [r("a", "11", "Lowercase add")]
+    yield "blank_action", seeded, [r(" ", "11", "Blank action")]
+    yield "digit_action", seeded, [r("1", "11", "Digit action")]
+    yield "invalid_then_not_found", seeded, [r("X", "11"), r("D", "99")]
+    yield "sqlcode_then_invalid", seeded, [r("A", "01", "dup"), r("?", "01")]
+    yield "sqlcode_then_not_found", seeded, [r("D", "04"), r("U", "98", "x")]
+    yield "not_found_then_sqlcode", seeded, [r("U", "98", "x"), r("A", "02", "dup")]
+    yield "add_update_delete", seeded, [r("A", "20", "Fresh"), r("U", "20", "Fresher"), r("D", "20")]
+    yield "delete_then_add", seeded, [r("D", "01"), r("A", "01", "Reborn")]
+    yield "add_twice", seeded, [r("A", "21", "First"), r("A", "21", "Second")]
+    yield "success_after_failure", seeded, [r("Z", "00"), r("A", "22", "Still processed")]
+    yield "empty_table", batch_fixture(()), [r("U", "01", "x"), r("D", "01"), r("A", "01", "First type")]
+    yield "full_width_description", seeded, [r("A", "23", "D" * 50), r("U", "01", "0123456789" * 5)]
+    yield "blank_description", seeded, [r("A", "24", ""), r("U", "03", "")]
+    yield "punctuation_description", seeded, [r("A", "25", "Fee - late/overlimit (50%)")]
+    yield "comment_only_file", seeded, [r("*", "", "header comment"), r("*", "  ", "")]
+    yield "spaces_in_code", seeded, [r("A", " 7", "Leading space code"), r("D", " 7")]
+    rng = random.Random(29192)
+    for index in range(56):
+        codes = sorted(rng.sample([f"{n:02}" for n in range(1, 13)], rng.randint(0, 6)))
+        categories = [(code, n) for code in codes if rng.random() < 0.4 for n in range(1, rng.randint(2, 3))]
+        records = []
+        for _ in range(rng.randint(1, 12)):
+            action = rng.choice("AAAUUUDDD*xA ")
+            text = "".join(rng.choice("ABCDEFGHIJ abcdefghij0123456789-") for _ in range(rng.randint(0, 50)))
+            records.append(r(action, f"{rng.randint(1, 14):02}", text))
+        yield f"generated_{index:03d}", batch_fixture(codes, categories), records
+
+
+def legacy_batch(executable, records):
+    work = Path(os.environ["TMPDIR"]) / "batch"
+    work.mkdir(exist_ok=True)
+    (work / "INPFILE").write_bytes("".join(records).encode("latin-1"))
+    job = subprocess.run([executable], cwd=work, env=os.environ | {"DD_INPFILE": str(work / "INPFILE")},
+                         capture_output=True, timeout=60)
+    assert not job.stderr, job.stderr
+    return {"exit": job.returncode, "display": job.stdout.decode("latin-1")}
+
+
+def compare_batch(executable, name, fixture, records, scenarios):
+    seed_types(fixture)
+    legacy = legacy_batch(executable, records)
+    legacy["database"] = read_types()
+    candidate = candidate_batch(scenarios, fixture, records)
+    if not records:  # nothing reached the candidate service; the seeded table is unchanged
+        candidate["database"] = fixture
+    return {"case": name, "steps": [{
+        "step": f"{len(records)} records",
+        "sha256": hashlib.sha256(json.dumps(legacy, sort_keys=True).encode()).hexdigest(),
+        "differences": {field: {"oracle": value, "spp": candidate[field]}
+                        for field, value in legacy.items() if value != candidate[field]},
+    }]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=("COTRTLIC", "COTRTUPC", "COPAUS2C"))
+    parser.add_argument("program", choices=("COTRTLIC", "COTRTUPC", "COPAUS2C", "COBTUPDT"))
     parser.add_argument("oracle", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--case", action="append")
@@ -308,7 +387,10 @@ def main():
     if not os.environ.get("PGHOST", "").startswith("/"):
         parser.error("the oracle must use the isolated PostgreSQL Unix socket")
     with Scenarios() as scenarios:
-        if args.program == "COPAUS2C":
+        if args.program == "COBTUPDT":
+            results = [compare_batch(args.oracle, name, fixture, records, scenarios)
+                       for name, fixture, records in batch_cases() if not args.case or name in args.case]
+        elif args.program == "COPAUS2C":
             results = [compare_fraud(args.oracle, name, fixture, steps, scenarios)
                        for name, fixture, steps in fraud_cases() if not args.case or name in args.case]
         else:

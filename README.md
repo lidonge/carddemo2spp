@@ -41,6 +41,7 @@ the maintainer's NVMe job runner.
 ~/sppj/heavy.sh -- tools/difftest-db2.sh COTRTLIC COTRTLIC-results.json
 ~/sppj/heavy.sh -- tools/difftest-db2.sh COTRTUPC COTRTUPC-results.json
 ~/sppj/heavy.sh -- tools/difftest-db2.sh COPAUS2C COPAUS2C-results.json
+~/sppj/heavy.sh -- tools/difftest-db2.sh COBTUPDT COBTUPDT-results.json
 ```
 
 Each run starts PostgreSQL on a private Unix socket, loads the pinned extension

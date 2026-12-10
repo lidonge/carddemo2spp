@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "settleTypeChange",
+  "kind": "function",
+  "language": "cobol",
+  "file": "none"
+ },
+ "purpose": "Set the batch step return code after one transaction-type change record has been applied.",
+ "inputs": [
+  {
+   "name": "Request",
+   "type_or_field": "TypeChangeRequest.action: Add, Update, Delete, Comment or Unknown (an unrecognised record type)"
+  },
+  {
+   "name": "Result",
+   "type_or_field": "TypeChangeResult.outcome: Inserted, Updated, Deleted, Ignored, InvalidAction, AlreadyExists, NotFound or HasCategories"
+  },
+  {
+   "name": "Job",
+   "type_or_field": "TypeChangeJob.returnCode: the step return code so far"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Job",
+   "type_or_field": "TypeChangeJob.returnCode"
+  }
+ ],
+ "rules": [
+  {
+   "when": "The action is Add, Update or Delete (the record reached the database)",
+   "then": "The return code first goes back to 0, because the database call itself returns 0."
+  },
+  {
+   "when": "The outcome is InvalidAction, AlreadyExists, NotFound or HasCategories",
+   "then": "The return code becomes TypeChangeFailed (4)."
+  },
+  {
+   "when": "The action is Comment or Unknown and the outcome is not a failure",
+   "then": "The return code is left as it was."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [],
+ "invariants": [
+  "Apply the reset before the failure check."
+ ],
+ "differences": [],
+ "target": {
+  "header": "atomic calculate settleTypeChange(TypeChangeRequest, TypeChangeResult, TypeChangeJob)"
+ }
+}

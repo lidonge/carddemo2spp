@@ -9,7 +9,7 @@ program="${1:?usage: difftest-db2.sh PROGRAM REPORT}"
 report="${2:?usage: difftest-db2.sh PROGRAM REPORT}"
 shift 2
 case "$program" in
-    COTRTLIC|COTRTUPC|COPAUS2C) ;;
+    COTRTLIC|COTRTUPC|COPAUS2C|COBTUPDT) ;;
     *) printf 'Unsupported Db2 program %s\n' "$program" >&2; exit 2 ;;
 esac
 
@@ -37,6 +37,7 @@ copy="$prefix/share/open-cobol-esql/copy"
 prepare=prepare_db2_browse_probe
 case "$program" in
     COTRTUPC) prepare=prepare_db2_maintenance ;;
+    COBTUPDT) prepare=prepare_db2_batch ;;
     COPAUS2C)
         prepare=prepare_db2_fraud
         extension="$upstream/app/app-authorization-ims-db2-mq"

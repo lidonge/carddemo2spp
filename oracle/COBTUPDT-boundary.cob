@@ -1,0 +1,15 @@
+       01 DB-NAME PIC X(32) VALUE 'postgres'.
+       01 DB-USER PIC X(32).
+       01 DB-PASS PIC X(32) VALUE SPACES.
+       01 ORACLE-SQLCODE PIC S9(9) COMP-5.
+       01 ORACLE-SQLSTATE PIC X(5).
+      * ---
+       ORACLE-ENTRY.
+           ACCEPT DB-USER FROM ENVIRONMENT 'USER'
+           EXEC SQL CONNECT :DB-USER IDENTIFIED BY :DB-PASS
+                    USING :DB-NAME END-EXEC
+           IF SQLCODE NOT = ZERO
+               DISPLAY 'CONNECT FAILED ' SQLCODE ' ' SQLSTATE
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF.

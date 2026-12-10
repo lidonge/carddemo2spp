@@ -1,0 +1,18 @@
+domain carddemo;
+
+// Batch maintenance of the transaction type table: each input record adds, updates or deletes one type.
+// A failed record sets the step return code to 4 and processing continues with the next record.
+// Source behaviour kept: every database call resets the return code (the call returns 0), so a
+// failure is reported only when no later add, update or delete reaches the database.
+Enum TypeChangeAction { Add, Update, Delete, Comment, Unknown }
+Enum TypeChangeOutcome { Inserted, Updated, Deleted, Ignored, InvalidAction, AlreadyExists, NotFound, HasCategories }
+
+Role TypeChangeRequest {
+    TypeChangeAction action;
+    String code;
+    String description;
+}
+Contract TypeChangeResult { TypeChangeOutcome outcome; }
+Contract TypeChangeJob { int returnCode; }
+
+const int TypeChangeFailed = 4;
