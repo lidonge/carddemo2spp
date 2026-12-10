@@ -8,12 +8,12 @@ Enum TransactionAddOutcome {
     MissingMerchant, MissingName, MissingCity, MissingZip, InvalidType, InvalidCategory,
     InvalidAmount, OriginalDateFormat, ProcessedDateFormat, OriginalDateInvalid,
     ProcessedDateInvalid, InvalidMerchant, ConfirmationRequired, InvalidConfirmation,
-    ValidateFields, Insert, Added, DuplicateTransaction, WriteError
+    ValidateFields, Insert, Added:"Added","Written", DuplicateTransaction:"DuplicateTransaction","Duplicate",
+    WriteError:"WriteError","Failed"
 }
 Enum TransactionAddLookup { Found, Missing, Failed }
 Enum TransactionAddDate { Valid, UnsupportedRange, Invalid }
 Enum TransactionAddConfirmation { Yes, No, Unspecified, Invalid }
-Enum TransactionAddWrite { Written, Duplicate, Failed }
 
 Role TransactionAddKey {
     boolean accountPresent;
@@ -59,7 +59,7 @@ Contract TransactionAddPlan {
 }
 
 Role TransactionAddWriteResult {
-    TransactionAddWrite status;
+    TransactionAddOutcome status;
 }
 
 const int TransactionAddIdWidthFactor = 10000000;
@@ -175,13 +175,7 @@ atomic calculate assignTransactionAddId(TransactionAddFacts, TransactionAddPlan)
 }
 
 atomic calculate completeTransactionAdd(TransactionAddWriteResult, TransactionAddPlan) {
-    if (TransactionAddWriteResult.status == TransactionAddWrite.Duplicate) {
-        TransactionAddPlan.outcome = TransactionAddOutcome.DuplicateTransaction;
-    } else if (TransactionAddWriteResult.status == TransactionAddWrite.Failed) {
-        TransactionAddPlan.outcome = TransactionAddOutcome.WriteError;
-    } else {
-        TransactionAddPlan.outcome = TransactionAddOutcome.Added;
-    }
+    TransactionAddPlan.outcome = TransactionAddWriteResult.status;
 }
 
 readonly Scenario serial routeTransactionAdd(TransactionAddKey, TransactionAddPlan) {

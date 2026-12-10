@@ -49,10 +49,9 @@ atomic calculate planBillPayment(BillPaymentFacts, BillPaymentAccount, BillPayme
         BillPaymentPlan.outcome = BillOutcome.ConfirmationRequired;
         BillPaymentPlan.amount = BillPaymentAccount.balance;
     } else {
-        long amountModulus = DisplayBase * BillAmountWidthFactor;
         long transactionIdModulus = DisplayBase * BillTransactionIdWidthFactor;
         BillPaymentPlan.outcome = BillOutcome.AttemptPayment;
-        BillPaymentPlan.amount = BillPaymentAccount.balance % amountModulus;
+        BillPaymentPlan.amount = BillPaymentAccount.balance % (DisplayBase * BillAmountWidthFactor);
         BillPaymentPlan.transactionId = (BillPaymentFacts.previousTransactionId + 1) % transactionIdModulus;
     }
 }

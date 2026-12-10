@@ -31,6 +31,8 @@ Contract UserUpdateResult {
     String password;
     String userType;
 }
+take UserSecurityRow as UserUpdateResult { mapsame; }
+take UserUpdateRequest as UserSecurityPatch { mapsame; }
 atomic query lockUserSecurityRow(UserSecurityRow);
 atomic update writeUserSecurityRow(UserSecurityRow);
 
@@ -62,10 +64,7 @@ atomic calculate reportUserUpdateLookup(UserSecurityRow[], UserUpdateResult) {
     UserUpdateResult.outcome = UserUpdateOutcome.UserNotFound;
     for (UserSecurityRow user : UserSecurityRow[]) {
         UserUpdateResult.outcome = UserUpdateOutcome.Found;
-        UserUpdateResult.firstName = user.firstName;
-        UserUpdateResult.lastName = user.lastName;
-        UserUpdateResult.password = user.password;
-        UserUpdateResult.userType = user.userType;
+        UserUpdateResult = user;
     }
 }
 
@@ -81,10 +80,7 @@ atomic calculate compareUserUpdate(UserSecurityRow, UserUpdateRequest, UserUpdat
 }
 
 atomic calculate applyUserSecurityPatch(UserSecurityPatch, UserUpdateRequest) {
-    UserSecurityPatch.firstName = UserUpdateRequest.firstName;
-    UserSecurityPatch.lastName = UserUpdateRequest.lastName;
-    UserSecurityPatch.password = UserUpdateRequest.password;
-    UserSecurityPatch.userType = UserUpdateRequest.userType;
+    UserSecurityPatch = UserUpdateRequest;
 }
 
 atomic calculate reportUserUpdated(UserUpdateResult) {

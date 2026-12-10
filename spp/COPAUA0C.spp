@@ -86,13 +86,9 @@ atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) 
     }
 }
 
+take SummaryPosting as SummaryTotals { mapsame; }
 atomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals) {
-    SummaryTotals.approvedCount = SummaryPosting.approvedCount;
-    SummaryTotals.declinedCount = SummaryPosting.declinedCount;
-    SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents;
-    SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents;
-    SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents;
-    SummaryTotals.cashBalanceCents = SummaryPosting.cashBalanceCents;
+    SummaryTotals = SummaryPosting;
     long limit = SummaryCentsLimit;
     if (AuthorizationDecision.approved) {
         SummaryTotals.approvedCount = SummaryPosting.approvedCount + 1;

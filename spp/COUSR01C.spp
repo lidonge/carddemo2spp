@@ -47,13 +47,12 @@ atomic calculate classifyUserAddFailure(UserSecurityRow[], UserAddResult) {
         UserAddResult.outcome = UserAddOutcome.DuplicateUser;
     }
 }
-atomic insert insertUserSecurityRow(UserSecurityRow);
 
 Scenario serial addSecurityUser(UserAddFacts, UserSecurityRow, UserSecurityRow[], UserAddResult) {
     assessUserAdd;
     if (UserAddResult.outcome == UserAddOutcome.Ready) {
         transaction {
-            insertUserSecurityRow;
+            insertUserSecurityRow(UserSecurityRow);
         } fail(UserAddResult) {
             findSignOnUser;
             classifyUserAddFailure;
