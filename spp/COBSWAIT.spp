@@ -1,0 +1,14 @@
+domain carddemo;
+
+// COBSWAIT is a job-step utility: it reads a wait interval from SYSIN and hands it to the platform timer.
+// There is no business rule; the interval is the only fact, and the APP timer performs the wait.
+Role WaitParameter { int centiseconds; }
+Contract WaitStep { int centiseconds; }
+
+atomic calculate planWait(WaitParameter, WaitStep) {
+    WaitStep.centiseconds = WaitParameter.centiseconds;
+}
+
+readonly Scenario serial scheduleWait(WaitParameter, WaitStep) {
+    planWait;
+}

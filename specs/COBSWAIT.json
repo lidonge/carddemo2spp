@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "unit": {
+  "name": "COBSWAIT/PROCEDURE",
+  "kind": "paragraph-group",
+  "language": "cobol",
+  "file": "COBSWAIT.cbl"
+ },
+ "purpose": "Job-step utility: read a wait interval in hundredths of a second from SYSIN and ask the system timer to wait that long.",
+ "inputs": [
+  {
+   "name": "SYSIN line",
+   "type_or_field": "First 8 characters, the interval in centiseconds (JCL WAITSTEP supplies 00003600)."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "Timer request",
+   "type_or_field": "Unsigned binary interval passed to MVSWAIT (STIMER BINTVL units of 0.01 s)."
+  }
+ ],
+ "rules": [
+  {
+   "when": "Always",
+   "then": "The interval read from SYSIN is passed unchanged to the timer; the step ends with return code 0."
+  },
+  {
+   "when": "SYSIN text is not a right-justified 8-digit number",
+   "then": "The value comes from the runtime's alphanumeric-to-numeric MOVE (implementation-defined for non-numeric data); the oracle records GnuCOBOL 3.1.2 de-editing."
+  }
+ ],
+ "branches": [],
+ "errors": [],
+ "quantum": [],
+ "persistence": [],
+ "calls": [
+  {
+   "name": "MVSWAIT",
+   "purpose": "Platform timer wait (assembler)."
+  }
+ ],
+ "invariants": [
+  "No business data is read or written.",
+  "No business rule: the wait itself is an APP/PHY timer concern."
+ ],
+ "differences": [
+  "The S++ side carries only the interval; decoding of the legacy SYSIN text is migration scaffolding (tools/cobswait.py)."
+ ],
+ "evidence": {
+  "entry": "PROCEDURE DIVISION",
+  "paragraphs": [],
+  "callees": [
+   "MVSWAIT"
+  ],
+  "errors": [],
+  "segments": []
+ }
+}

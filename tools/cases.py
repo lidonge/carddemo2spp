@@ -3,7 +3,7 @@ from random import Random
 
 SEEDS = {"CBTRN02C": 29102, "CBACT04C": 29104, "CBACT01C": 29101,
          "CBACT02C": 29112, "CBACT03C": 29113, "CBCUS01C": 29121, "CBTRN01C": 29131, "CBTRN03C": 29133,
-         "CBSTM03A": 29141, "CBSTM03B": 29142, "CSUTLDTC": 29190, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
+         "CBSTM03A": 29141, "CBSTM03B": 29142, "CSUTLDTC": 29190, "COBSWAIT": 29191, "CBEXPORT": 29143, "CBIMPORT": 29144, "COBIL00C": 29145, "COTRN02C": 29146, "COTRN00C": 29147, "COTRN01C": 29148, "COACTVWC": 29149, "COACTUPC": 29150, "COCRDLIC": 29151, "COCRDSLC": 29152, "COCRDUPC": 29153, "CORPT00C": 29154, "COACCT01": 29155, "CODATE01": 29156, "COSGN00C": 29157, "COUSR00C": 29158, "COUSR01C": 29159, "COUSR02C": 29160, "COUSR03C": 29161, "COMEN01C": 29162, "COADM01C": 29163}
 GENERATED = 64
 
 
@@ -1137,6 +1137,28 @@ def date_validation_edges():
         yield name, dict(date=date, mask=mask)
 
 
+def wait_edges():
+    for name, parm in (
+        ("right_justified", "00000100\n"), ("left_justified", "100\n"), ("empty_line", "\n"), ("no_input", ""),
+        ("one", "00000001\n"), ("maximum", "99999999\n"), ("leading_spaces", "     100\n"),
+        ("embedded_space", "0000 100\n"), ("nine_digits", "123456789\n"), ("second_line_ignored", "00000050\n00000099\n"),
+        ("letter", "0000010A\n"), ("word", "WAIT\n"), ("minus", "-100\n"), ("plus", "+5\n"), ("decimal", "1.5\n"),
+        ("zero", "00000000\n"), ("no_newline", "00000250"), ("tab", "\t0000100\n"),
+        ("waitstep_jcl", "00003600      VALUE IN CENTISECONDS\n"), ("comma", "1,234\n"), ("two_points", "1.2.3\n"),
+        ("trailing_sign", "5-\n"), ("sign_only", "+\n"),
+    ):
+        yield name, dict(parm=parm)
+
+
+def generated_wait(rng, index):
+    width = rng.randint(0, 10)
+    alphabet = "0123456789" if index % 3 else "0123456789 ABCabc+-."
+    text = "".join(rng.choice(alphabet) for _ in range(width))
+    if index % 4 == 0:
+        text = text.rjust(8, "0")[:8]
+    return f"generated_{index:03d}", dict(parm=text + ("\n" if index % 5 else ""))
+
+
 def generated_date_validation(rng, index):
     year, month, day = rng.choice((0, 1, 1500, 1582, 1600, 1900, 2000, 2024, 2026, 2100, 9999)), rng.randint(0, 13), rng.randint(0, 32)
     mask = rng.choice(("YYYY-MM-DD", "YYYYMMDD", "YYYYMMDD", "YYYY-MM-DD", "DD/MM/YYYY"))
@@ -1427,6 +1449,7 @@ def cases(program):
         "COACCT01": (account_inquiry_edges, generated_account_inquiry),
         "CODATE01": (system_date_edges, generated_system_date),
         "CSUTLDTC": (date_validation_edges, generated_date_validation),
+        "COBSWAIT": (wait_edges, generated_wait),
         "COSGN00C": (sign_on_edges, generated_sign_on),
         "COUSR00C": (user_browse_edges, generated_user_browse),
         "COUSR01C": (user_add_edges, generated_user_add),

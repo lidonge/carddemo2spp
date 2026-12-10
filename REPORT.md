@@ -248,3 +248,13 @@ Round 10 新增 108 例、354 次程序调用，0 diffs。累计完成 12 个 co
 34 个已转换程序共导出 43 个段落或业务区段的 SPEC → S++ pairs，保存在本地 training 数据目录。每项提供公开源码范围、最终 S++ 片段、通过的 difftest／Basic 用例及 review 标签。43 项均沿用整程序 pair 的 `lead-corrected` 标签，SPEC 全部通过 Leadkit render。三个 IMS 程序仍为 SPEC-only。 [映射、覆盖与导出记录](evidence/paragraph-pairs.md)
 
 早期在线试点（COACTUPC、COCRDUPC 在 cb2j 第一轮停在转换阶段）的原始记录并入 [evidence/cics-oracle.md](evidence/cics-oracle.md) 末节；上表和 Round 3 说明为其后续进展。
+
+## Round 12 · 其余工具与批处理程序
+
+清单中的 44 个 COBOL 源文件在本轮前已有 38 个完成差分（12 个 core batch、25 个 CICS 和 CSUTLDTC）。本轮补齐其余 6 个非 CICS 组件，按源文件行数从小到大处理。
+
+| Program | COBOL 行 | S++ 行 | Cases | Diffs | Defects / 兼容行为 | Qwen |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| COBSWAIT | 41 | 14 | 87 | 0 | 无业务规则。SYSIN 文本经 alphanumeric→`9(8) COMP` MOVE 转成百分之一秒，非右对齐数字属实现定义行为 | 一行传递，未起草 |
+
+COBSWAIT 是作业等待工具，WAITSTEP JCL 以 `00003600` 调用。Oracle 为原程序加本项目的 MVSWAIT shim：公开汇编把调用方的 fullword 交给 STIMER BINTVL，shim 改为打印同一 fullword，差分比较这个间隔值和退出码。87 例覆盖右对齐、左对齐、空行、无输入、9 位截断、只读第一行、带注释的 JCL 行、符号、小数点、逗号、空格、tab 和非法字符。GnuCOBOL 3.1.2 对该 MOVE 做 de-edit：跳过前导空白和一个符号，忽略数字间的空格和逗号，舍去小数部分，遇到其他字符或第二个小数点则得 0。z/OS 对非数字数据的同一 MOVE 结果不同（例如左对齐的 `100` 按字节取数字），因此这部分只代表 oracle 运行时；生产 JCL 的右对齐 8 位值在两者间一致。S++ 只承载间隔这一事实，等待本身由 APP/PHY 的定时器执行；SYSIN 解码为 28 行迁移 scaffolding（`tools/cobswait.py`）。 [规则卡](specs/COBSWAIT.json) · [差分明细](evidence/COBSWAIT-difftest.json) · [MVSWAIT shim](oracle/MVSWAIT.cob)

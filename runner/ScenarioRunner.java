@@ -33,6 +33,7 @@ import demo.carddemo.carddemo.model.ListIndexedRecordRequest;
 import demo.carddemo.carddemo.model.InquireCardAccountRequest;
 import demo.carddemo.carddemo.model.InquireSystemClockRequest;
 import demo.carddemo.carddemo.model.ValidateDateRequest;
+import demo.carddemo.carddemo.model.ScheduleWaitRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
 import demo.carddemo.carddemo.model.ProcessExportRowRequest;
 import demo.carddemo.carddemo.model.ProcessImportRowRequest;
@@ -138,6 +139,7 @@ public final class ScenarioRunner {
                     case "completeCardList" -> mapper.treeToValue(facts, CompleteCardListRequest.class);
                     case "updateCard" -> mapper.treeToValue(facts, UpdateCardRequest.class);
                     case "viewCardDetail" -> mapper.treeToValue(facts, ViewCardDetailRequest.class);
+                    case "scheduleWait" -> mapper.treeToValue(facts, ScheduleWaitRequest.class);
                     case "validateDate" -> mapper.treeToValue(facts, ValidateDateRequest.class);
                     case "inquireSystemClock" -> mapper.treeToValue(facts, InquireSystemClockRequest.class);
                     case "inquireCardAccount" -> mapper.treeToValue(facts, InquireCardAccountRequest.class);
