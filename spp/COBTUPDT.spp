@@ -4,8 +4,8 @@ domain carddemo;
 // A failed record sets the step return code to 4 and processing continues with the next record.
 // Source behaviour kept: every database call resets the return code (the call returns 0), so a
 // failure is reported only when no later add, update or delete reaches the database.
-Enum TypeChangeAction { Add, Update, Delete, Comment, Unknown }
-Enum TypeChangeOutcome { Inserted, Updated, Deleted, Ignored, InvalidAction, AlreadyExists, NotFound, HasCategories }
+Enum TypeChangeAction { ADD:"Add", UPDATE:"Update", DELETE:"Delete", COMMENT:"Comment", UNKNOWN:"Unknown" }
+Enum TypeChangeOutcome { INSERTED:"Inserted", UPDATED:"Updated", DELETED:"Deleted", IGNORED:"Ignored", INVALID_ACTION:"InvalidAction", ALREADY_EXISTS:"AlreadyExists", NOT_FOUND:"NotFound", HAS_CATEGORIES:"HasCategories" }
 
 Role TypeChangeRequest {
     TypeChangeAction action;
@@ -18,41 +18,41 @@ Contract TypeChangeJob { int returnCode; }
 const int TypeChangeFailed = 4;
 
 atomic calculate keyTypeChange(TypeChangeRequest, TransactionTypeRow) {
-    TransactionTypeRow.code = TypeChangeRequest.code;
+    transactionTypeRow.code = typeChangeRequest.code;
 }
 atomic calculate describeTypeChange(TypeChangeRequest, TransactionTypeRow) {
-    TransactionTypeRow.description = TypeChangeRequest.description;
+    transactionTypeRow.description = typeChangeRequest.description;
 }
 atomic calculate settleTypeChange(TypeChangeRequest, TypeChangeResult, TypeChangeJob) {
-    if (TypeChangeRequest.action == TypeChangeAction.Add || TypeChangeRequest.action == TypeChangeAction.Update
-            || TypeChangeRequest.action == TypeChangeAction.Delete) {
-        TypeChangeJob.returnCode = 0;
+    if (typeChangeRequest.action == TypeChangeAction.ADD || typeChangeRequest.action == TypeChangeAction.UPDATE
+            || typeChangeRequest.action == TypeChangeAction.DELETE) {
+        typeChangeJob.returnCode = 0;
     }
-    if (TypeChangeResult.outcome == TypeChangeOutcome.InvalidAction || TypeChangeResult.outcome == TypeChangeOutcome.AlreadyExists
-            || TypeChangeResult.outcome == TypeChangeOutcome.NotFound || TypeChangeResult.outcome == TypeChangeOutcome.HasCategories) {
-        TypeChangeJob.returnCode = TypeChangeFailed;
+    if (typeChangeResult.outcome == TypeChangeOutcome.INVALID_ACTION || typeChangeResult.outcome == TypeChangeOutcome.ALREADY_EXISTS
+            || typeChangeResult.outcome == TypeChangeOutcome.NOT_FOUND || typeChangeResult.outcome == TypeChangeOutcome.HAS_CATEGORIES) {
+        typeChangeJob.returnCode = TypeChangeFailed;
     }
 }
-atomic calculate typeChangeIgnored(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.Ignored; }
-atomic calculate typeChangeInvalidAction(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.InvalidAction; }
-atomic calculate typeChangeAlreadyExists(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.AlreadyExists; }
-atomic calculate typeChangeInserted(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.Inserted; }
-atomic calculate typeChangeNotFound(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.NotFound; }
-atomic calculate typeChangeUpdated(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.Updated; }
-atomic calculate typeChangeHasCategories(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.HasCategories; }
-atomic calculate typeChangeDeleted(TypeChangeResult) { TypeChangeResult.outcome = TypeChangeOutcome.Deleted; }
+atomic calculate typeChangeIgnored(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.IGNORED; }
+atomic calculate typeChangeInvalidAction(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.INVALID_ACTION; }
+atomic calculate typeChangeAlreadyExists(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.ALREADY_EXISTS; }
+atomic calculate typeChangeInserted(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.INSERTED; }
+atomic calculate typeChangeNotFound(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.NOT_FOUND; }
+atomic calculate typeChangeUpdated(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.UPDATED; }
+atomic calculate typeChangeHasCategories(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.HAS_CATEGORIES; }
+atomic calculate typeChangeDeleted(TypeChangeResult) { typeChangeResult.outcome = TypeChangeOutcome.DELETED; }
 
-Scenario serial applyTypeChange(TypeChangeRequest, TransactionTypeRow, TransactionTypeCategory[], TypeChangeResult, TypeChangeJob) {
-    if (TypeChangeRequest.action == TypeChangeAction.Comment) {
+Scenario applyTypeChange(TypeChangeRequest, TransactionTypeRow, TransactionTypeCategory[], TypeChangeResult, TypeChangeJob) {
+    if (typeChangeRequest.action == TypeChangeAction.COMMENT) {
         typeChangeIgnored;
-    } else if (TypeChangeRequest.action == TypeChangeAction.Unknown) {
+    } else if (typeChangeRequest.action == TypeChangeAction.UNKNOWN) {
         typeChangeInvalidAction;
     } else {
         keyTypeChange;
         transaction {
             lockTransactionType;
-            if (TypeChangeRequest.action == TypeChangeAction.Add) {
-                if (TransactionTypeRow) {
+            if (typeChangeRequest.action == TypeChangeAction.ADD) {
+                if (transactionTypeRow) {
                     typeChangeAlreadyExists;
                 } else {
                     keyTypeChange;
@@ -60,15 +60,15 @@ Scenario serial applyTypeChange(TypeChangeRequest, TransactionTypeRow, Transacti
                     addMaintainedType;
                     typeChangeInserted;
                 }
-            } else if (!TransactionTypeRow) {
+            } else if (!transactionTypeRow) {
                 typeChangeNotFound;
-            } else if (TypeChangeRequest.action == TypeChangeAction.Update) {
+            } else if (typeChangeRequest.action == TypeChangeAction.UPDATE) {
                 describeTypeChange;
                 saveTransactionType;
                 typeChangeUpdated;
             } else {
                 readDependentTypeCategories;
-                if (TransactionTypeCategory[].length > 0) {
+                if (transactionTypeCategorys.length > 0) {
                     typeChangeHasCategories;
                 } else {
                     removeTransactionType;

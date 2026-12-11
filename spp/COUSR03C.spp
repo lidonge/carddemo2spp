@@ -1,5 +1,5 @@
 domain carddemo;
-Enum UserDeleteOutcome { Lookup, Delete, MissingUserId, Found, UserNotFound, LookupFailed, Deleted, WriteFailed }
+Enum UserDeleteOutcome { LOOKUP:"Lookup", DELETE:"Delete", MISSING_USER_ID:"MissingUserId", FOUND:"Found", USER_NOT_FOUND:"UserNotFound", LOOKUP_FAILED:"LookupFailed", DELETED:"Deleted", WRITE_FAILED:"WriteFailed" }
 Role UserDeleteRequest {
     business("Exact user security key") String userId;
     boolean deleteRequested;
@@ -15,58 +15,58 @@ Contract UserDeleteResult {
 take UserSecurityRow as UserDeleteResult { mapsame; }
 
 atomic calculate assessUserDelete(UserDeleteRequest, UserSecurityRow, UserDeleteResult) {
-    UserSecurityRow.userId = UserDeleteRequest.userId;
-    if (UserDeleteRequest.userIdMissing) {
-        UserDeleteResult.outcome = UserDeleteOutcome.MissingUserId;
-    } else if (UserDeleteRequest.deleteRequested) {
-        UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
-        if (UserDeleteRequest.securityAvailable) {
-            UserDeleteResult.outcome = UserDeleteOutcome.Delete;
+    userSecurityRow.userId = userDeleteRequest.userId;
+    if (userDeleteRequest.userIdMissing) {
+        userDeleteResult.outcome = UserDeleteOutcome.MISSING_USER_ID;
+    } else if (userDeleteRequest.deleteRequested) {
+        userDeleteResult.outcome = UserDeleteOutcome.WRITE_FAILED;
+        if (userDeleteRequest.securityAvailable) {
+            userDeleteResult.outcome = UserDeleteOutcome.DELETE;
         }
     } else {
-        UserDeleteResult.outcome = UserDeleteOutcome.LookupFailed;
-        if (UserDeleteRequest.securityAvailable) {
-            UserDeleteResult.outcome = UserDeleteOutcome.Lookup;
+        userDeleteResult.outcome = UserDeleteOutcome.LOOKUP_FAILED;
+        if (userDeleteRequest.securityAvailable) {
+            userDeleteResult.outcome = UserDeleteOutcome.LOOKUP;
         }
     }
 }
 
 atomic calculate reportUserDeleteLookup(UserSecurityRow[], UserDeleteResult) {
-    UserDeleteResult.outcome = UserDeleteOutcome.UserNotFound;
-    for (UserSecurityRow user : UserSecurityRow[]) {
-        UserDeleteResult.outcome = UserDeleteOutcome.Found;
-        UserDeleteResult = user;
+    userDeleteResult.outcome = UserDeleteOutcome.USER_NOT_FOUND;
+    for (UserSecurityRow user : userSecurityRows) {
+        userDeleteResult.outcome = UserDeleteOutcome.FOUND;
+        userDeleteResult = user;
     }
 }
 
 atomic calculate requireLockedUserForDelete(UserSecurityRow, UserDeleteResult) {
-    if (!UserSecurityRow) {
-        UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
+    if (!userSecurityRow) {
+        userDeleteResult.outcome = UserDeleteOutcome.WRITE_FAILED;
     }
 }
 
 atomic calculate reportUserDeleted(UserDeleteResult) {
-    UserDeleteResult.outcome = UserDeleteOutcome.Deleted;
+    userDeleteResult.outcome = UserDeleteOutcome.DELETED;
 }
 
 atomic calculate reportUserDeleteFailure(UserDeleteResult) {
-    UserDeleteResult.outcome = UserDeleteOutcome.WriteFailed;
+    userDeleteResult.outcome = UserDeleteOutcome.WRITE_FAILED;
 }
 
-Scenario serial deleteSecurityUser(UserDeleteRequest, UserSecurityRow, UserSecurityRow[], UserDeleteResult) {
+Scenario deleteSecurityUser(UserDeleteRequest, UserSecurityRow, UserSecurityRow[], UserDeleteResult) {
     assessUserDelete;
-    if (UserDeleteResult.outcome == UserDeleteOutcome.Lookup) {
+    if (userDeleteResult.outcome == UserDeleteOutcome.LOOKUP) {
         findSignOnUser;
         reportUserDeleteLookup;
-    } else if (UserDeleteResult.outcome == UserDeleteOutcome.Delete) {
+    } else if (userDeleteResult.outcome == UserDeleteOutcome.DELETE) {
         transaction {
             lockUserSecurityRow;
             requireLockedUserForDelete;
-            if (UserDeleteResult.outcome == UserDeleteOutcome.Delete) {
-                deleteUserSecurityRow(UserSecurityRow);
+            if (userDeleteResult.outcome == UserDeleteOutcome.DELETE) {
+                deleteUserSecurityRow(userSecurityRow);
                 reportUserDeleted;
             }
-        } fail(UserDeleteResult) {
+        } fail(userDeleteResult) {
             reportUserDeleteFailure;
         }
     }

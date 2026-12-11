@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum FraudReportOutcome { CheckDuplicate, Added, Updated, InvalidTimestamp, InsertFailed, UpdateFailed }
+Enum FraudReportOutcome { CHECK_DUPLICATE:"CheckDuplicate", ADDED:"Added", UPDATED:"Updated", INVALID_TIMESTAMP:"InvalidTimestamp", INSERT_FAILED:"InsertFailed", UPDATE_FAILED:"UpdateFailed" }
 Entity AuthorizationFraudRow {
     business("Card number") String cardNumber;
     business("Original authorization timestamp") long authorizationKey;
@@ -66,61 +66,61 @@ atomic query lockFraudReport(AuthorizationFraudRow row);
 atomic update updateFraudReport(AuthorizationFraudRow row);
 
 atomic calculate prepareFraudReport(FraudAuthorizationTime, FraudReportClock, AuthorizationFraudRow, FraudReportIntent, FraudReportResult) {
-    FraudReportResult.reportDate = FraudReportClock.cicsDate;
-    AuthorizationFraudRow.reportDate = FraudReportClock.databaseDate;
-    FraudReportIntent.reportDate = FraudReportClock.databaseDate;
-    FraudReportIntent.fraudAction = AuthorizationFraudRow.fraudAction;
-    long time = (FraudTimeComplement - FraudAuthorizationTime.complementedTime) % FraudTimeWidth;
+    fraudReportResult.reportDate = fraudReportClock.cicsDate;
+    authorizationFraudRow.reportDate = fraudReportClock.databaseDate;
+    fraudReportIntent.reportDate = fraudReportClock.databaseDate;
+    fraudReportIntent.fraudAction = authorizationFraudRow.fraudAction;
+    long time = (FraudTimeComplement - fraudAuthorizationTime.complementedTime) % FraudTimeWidth;
     long hours = (time - time % FraudHoursDivisor) / FraudHoursDivisor;
     long minutes = ((time - time % FraudMinutesDivisor) / FraudMinutesDivisor) % FraudTimeComponentBase;
     long seconds = ((time - time % FraudSecondsDivisor) / FraudSecondsDivisor) % FraudTimeComponentBase;
-    AuthorizationFraudRow.authorizationKey = FraudAuthorizationTime.originalDate * FraudTimeWidth + time;
-    if (!isGregorianDate(FraudAuthorizationTime.originalDate) || hours >= FraudHoursInDay
+    authorizationFraudRow.authorizationKey = fraudAuthorizationTime.originalDate * FraudTimeWidth + time;
+    if (!isDate(fraudAuthorizationTime.originalDate / 10000, fraudAuthorizationTime.originalDate / 100 % 100, fraudAuthorizationTime.originalDate % 100) || hours >= FraudHoursInDay
             || minutes >= FraudMinutesOrSeconds || seconds >= FraudMinutesOrSeconds) {
-        FraudReportResult.outcome = FraudReportOutcome.InvalidTimestamp;
+        fraudReportResult.outcome = FraudReportOutcome.INVALID_TIMESTAMP;
     }
 }
 atomic calculate applyFraudReportPatch(FraudReportIntent, FraudReportPatch) {
-    FraudReportPatch.fraudAction = FraudReportIntent.fraudAction;
-    FraudReportPatch.reportDate = FraudReportIntent.reportDate;
+    fraudReportPatch.fraudAction = fraudReportIntent.fraudAction;
+    fraudReportPatch.reportDate = fraudReportIntent.reportDate;
 }
 atomic calculate reportFraudAdded(FraudReportResult) {
-    FraudReportResult.outcome = FraudReportOutcome.Added;
+    fraudReportResult.outcome = FraudReportOutcome.ADDED;
 }
 atomic calculate checkFraudDuplicate(FraudReportResult) {
-    FraudReportResult.outcome = FraudReportOutcome.CheckDuplicate;
+    fraudReportResult.outcome = FraudReportOutcome.CHECK_DUPLICATE;
 }
 atomic calculate reportFraudInsertFailed(FraudReportResult) {
-    FraudReportResult.outcome = FraudReportOutcome.InsertFailed;
+    fraudReportResult.outcome = FraudReportOutcome.INSERT_FAILED;
 }
 atomic calculate reportFraudUpdated(FraudReportResult) {
-    FraudReportResult.outcome = FraudReportOutcome.Updated;
+    fraudReportResult.outcome = FraudReportOutcome.UPDATED;
 }
 atomic calculate reportFraudUpdateFailed(FraudReportResult) {
-    FraudReportResult.outcome = FraudReportOutcome.UpdateFailed;
+    fraudReportResult.outcome = FraudReportOutcome.UPDATE_FAILED;
 }
 
-Scenario serial reportAuthorizationFraud(FraudAuthorizationTime, FraudReportClock, FraudReportIntent,
+Scenario reportAuthorizationFraud(FraudAuthorizationTime, FraudReportClock, FraudReportIntent,
         AuthorizationFraudRow, FraudReportResult) {
     prepareFraudReport;
-    if (FraudReportResult.outcome != FraudReportOutcome.InvalidTimestamp) {
+    if (fraudReportResult.outcome != FraudReportOutcome.INVALID_TIMESTAMP) {
         transaction {
             insertFraudReport;
             reportFraudAdded;
-        } fail(FraudReportResult) {
+        } fail(fraudReportResult) {
             checkFraudDuplicate;
         }
-        if (FraudReportResult.outcome == FraudReportOutcome.CheckDuplicate) {
+        if (fraudReportResult.outcome == FraudReportOutcome.CHECK_DUPLICATE) {
             transaction {
                 lockFraudReport;
-                if (AuthorizationFraudRow) {
+                if (authorizationFraudRow) {
                     applyFraudReportPatch(fraudReportIntent, authorizationFraudRow);
                     updateFraudReport;
                     reportFraudUpdated;
                 } else {
                     reportFraudInsertFailed;
                 }
-            } fail(FraudReportResult) {
+            } fail(fraudReportResult) {
                 reportFraudUpdateFailed;
             }
         }

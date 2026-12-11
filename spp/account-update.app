@@ -2,10 +2,10 @@ domain carddemo;
 
 scope {
     local {
-        repository(argument(0, CardAccountUpdateRow.id), CardAccountUpdateRow) using journalRecords for update lockCardAccountUpdateRow;
-        repository(argument(0, CardCustomerUpdateRow.customer), CardCustomerUpdateRow) using journalRecords for update lockCardCustomerUpdateRow;
-        at resource(carddemoDb) persist(upsert, argument(0, CardAccountUpdateRow.id)) writeUpdatedCardAccount;
-        at resource(carddemoDb) persist(upsert, argument(0, CardCustomerUpdateRow.customer)) writeUpdatedCardCustomer;
+        repository cardAccountUpdateRow where (id == cardAccountUpdateRow.id) using journalRecords for update lockCardAccountUpdateRow;
+        repository cardCustomerUpdateRow where (customer == cardCustomerUpdateRow.customer) using journalRecords for update lockCardCustomerUpdateRow;
+        at resource(carddemoDb) persist cardAccountUpdateRow upsert keys (id) writeUpdatedCardAccount;
+        at resource(carddemoDb) persist cardCustomerUpdateRow upsert keys (customer) writeUpdatedCardCustomer;
     }
 }
 

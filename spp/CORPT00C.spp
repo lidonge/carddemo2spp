@@ -1,13 +1,13 @@
 domain carddemo;
 
-Enum ReportPeriod { None, Monthly, Yearly, Custom }
-Enum ReportConfirmation { Absent, Accept, Cancel, Invalid }
+Enum ReportPeriod { NONE:"None", MONTHLY:"Monthly", YEARLY:"Yearly", CUSTOM:"Custom" }
+Enum ReportConfirmation { ABSENT:"Absent", ACCEPT:"Accept", CANCEL:"Cancel", INVALID:"Invalid" }
 Enum ReportSubmissionOutcome {
-    ChooseType, StartMonthMissing, StartDayMissing, StartYearMissing,
-    EndMonthMissing, EndDayMissing, EndYearMissing, StartMonthInvalid,
-    StartDayInvalid, EndMonthInvalid, EndDayInvalid, StartDateInvalid,
-    EndDateInvalid, NeedsConfirmation, Cancelled, InvalidConfirmation,
-    Ready, Submitted, QueueFailed
+    CHOOSE_TYPE:"ChooseType", START_MONTH_MISSING:"StartMonthMissing", START_DAY_MISSING:"StartDayMissing", START_YEAR_MISSING:"StartYearMissing",
+    END_MONTH_MISSING:"EndMonthMissing", END_DAY_MISSING:"EndDayMissing", END_YEAR_MISSING:"EndYearMissing", START_MONTH_INVALID:"StartMonthInvalid",
+    START_DAY_INVALID:"StartDayInvalid", END_MONTH_INVALID:"EndMonthInvalid", END_DAY_INVALID:"EndDayInvalid", START_DATE_INVALID:"StartDateInvalid",
+    END_DATE_INVALID:"EndDateInvalid", NEEDS_CONFIRMATION:"NeedsConfirmation", CANCELLED:"Cancelled", INVALID_CONFIRMATION:"InvalidConfirmation",
+    READY:"Ready", SUBMITTED:"Submitted", QUEUE_FAILED:"QueueFailed"
 }
 
 Role ReportSubmissionFacts {
@@ -49,61 +49,61 @@ const int DateYearFactor = 10000;
 const int DateMonthFactor = 100;
 
 atomic calculate selectReportPeriod(ReportSubmissionFacts, ReportSubmissionPlan) {
-    ReportSubmissionPlan.outcome = ReportSubmissionOutcome.Ready;
-    ReportSubmissionPlan.reset = false;
-    if (ReportSubmissionFacts.monthly) {
-        ReportSubmissionPlan.period = ReportPeriod.Monthly;
-    } else if (ReportSubmissionFacts.yearly) {
-        ReportSubmissionPlan.period = ReportPeriod.Yearly;
-    } else if (ReportSubmissionFacts.custom) {
-        ReportSubmissionPlan.period = ReportPeriod.Custom;
+    reportSubmissionPlan.outcome = ReportSubmissionOutcome.READY;
+    reportSubmissionPlan.reset = false;
+    if (reportSubmissionFacts.monthly) {
+        reportSubmissionPlan.period = ReportPeriod.MONTHLY;
+    } else if (reportSubmissionFacts.yearly) {
+        reportSubmissionPlan.period = ReportPeriod.YEARLY;
+    } else if (reportSubmissionFacts.custom) {
+        reportSubmissionPlan.period = ReportPeriod.CUSTOM;
     } else {
-        ReportSubmissionPlan.period = ReportPeriod.None;
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.ChooseType;
+        reportSubmissionPlan.period = ReportPeriod.NONE;
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.CHOOSE_TYPE;
     }
 }
 
 atomic calculate checkCustomDateParts(ReportSubmissionFacts, ReportSubmissionPlan) {
-    if (ReportSubmissionFacts.startMonth < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartMonthMissing;
-    } else if (ReportSubmissionFacts.startDay < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartDayMissing;
-    } else if (ReportSubmissionFacts.startYear < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartYearMissing;
-    } else if (ReportSubmissionFacts.endMonth < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndMonthMissing;
-    } else if (ReportSubmissionFacts.endDay < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndDayMissing;
-    } else if (ReportSubmissionFacts.endYear < 0) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndYearMissing;
-    } else if (ReportSubmissionFacts.startMonth > LastMonthOfYear) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartMonthInvalid;
-    } else if (ReportSubmissionFacts.startDay > LastDayOfDecember) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartDayInvalid;
-    } else if (ReportSubmissionFacts.endMonth > LastMonthOfYear) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndMonthInvalid;
-    } else if (ReportSubmissionFacts.endDay > LastDayOfDecember) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndDayInvalid;
+    if (reportSubmissionFacts.startMonth < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_MONTH_MISSING;
+    } else if (reportSubmissionFacts.startDay < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_DAY_MISSING;
+    } else if (reportSubmissionFacts.startYear < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_YEAR_MISSING;
+    } else if (reportSubmissionFacts.endMonth < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_MONTH_MISSING;
+    } else if (reportSubmissionFacts.endDay < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_DAY_MISSING;
+    } else if (reportSubmissionFacts.endYear < 0) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_YEAR_MISSING;
+    } else if (reportSubmissionFacts.startMonth > LastMonthOfYear) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_MONTH_INVALID;
+    } else if (reportSubmissionFacts.startDay > LastDayOfDecember) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_DAY_INVALID;
+    } else if (reportSubmissionFacts.endMonth > LastMonthOfYear) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_MONTH_INVALID;
+    } else if (reportSubmissionFacts.endDay > LastDayOfDecember) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_DAY_INVALID;
     }
 }
 
 atomic calculate planReportDates(ReportSubmissionFacts, ReportSubmissionPlan) {
-    int startYear = ReportSubmissionFacts.currentYear;
+    int startYear = reportSubmissionFacts.currentYear;
     int startMonth = FirstDayOfMonth;
     int startDay = FirstDayOfMonth;
     int endYear = startYear;
     int endMonth = LastMonthOfYear;
     int endDay = LastDayOfDecember;
-    if (ReportSubmissionPlan.period == ReportPeriod.Monthly) {
-        startMonth = ReportSubmissionFacts.currentMonth;
+    if (reportSubmissionPlan.period == ReportPeriod.MONTHLY) {
+        startMonth = reportSubmissionFacts.currentMonth;
         endMonth = startMonth;
-    } else if (ReportSubmissionPlan.period == ReportPeriod.Custom) {
-        startYear = ReportSubmissionFacts.startYear;
-        startMonth = ReportSubmissionFacts.startMonth;
-        startDay = ReportSubmissionFacts.startDay;
-        endYear = ReportSubmissionFacts.endYear;
-        endMonth = ReportSubmissionFacts.endMonth;
-        endDay = ReportSubmissionFacts.endDay;
+    } else if (reportSubmissionPlan.period == ReportPeriod.CUSTOM) {
+        startYear = reportSubmissionFacts.startYear;
+        startMonth = reportSubmissionFacts.startMonth;
+        startDay = reportSubmissionFacts.startDay;
+        endYear = reportSubmissionFacts.endYear;
+        endMonth = reportSubmissionFacts.endMonth;
+        endDay = reportSubmissionFacts.endDay;
     }
 
     int startLimit = 31;
@@ -124,52 +124,50 @@ atomic calculate planReportDates(ReportSubmissionFacts, ReportSubmissionPlan) {
     } else if (endMonth == 4 || endMonth == 6 || endMonth == 9 || endMonth == 11) {
         endLimit = 30;
     }
-    if (ReportSubmissionPlan.period == ReportPeriod.Monthly) {
+    if (reportSubmissionPlan.period == ReportPeriod.MONTHLY) {
         endDay = endLimit;
     }
     if (startYear == 0 || startMonth == 0 || startDay == 0 || startDay > startLimit) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.StartDateInvalid;
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.START_DATE_INVALID;
     } else if (endYear == 0 || endMonth == 0 || endDay == 0 || endDay > endLimit) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.EndDateInvalid;
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.END_DATE_INVALID;
     } else {
-        ReportSubmissionPlan.startDate = startYear * DateYearFactor + startMonth * DateMonthFactor + startDay;
-        ReportSubmissionPlan.endDate = endYear * DateYearFactor + endMonth * DateMonthFactor + endDay;
+        reportSubmissionPlan.startDate = startYear * DateYearFactor + startMonth * DateMonthFactor + startDay;
+        reportSubmissionPlan.endDate = endYear * DateYearFactor + endMonth * DateMonthFactor + endDay;
     }
 }
 
 atomic calculate confirmReportSubmission(ReportSubmissionFacts, ReportSubmissionPlan) {
-    if (ReportSubmissionFacts.confirmation == ReportConfirmation.Absent) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.NeedsConfirmation;
-    } else if (ReportSubmissionFacts.confirmation == ReportConfirmation.Cancel) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.Cancelled;
-        ReportSubmissionPlan.reset = true;
-    } else if (ReportSubmissionFacts.confirmation == ReportConfirmation.Invalid) {
-        ReportSubmissionPlan.outcome = ReportSubmissionOutcome.InvalidConfirmation;
+    if (reportSubmissionFacts.confirmation == ReportConfirmation.ABSENT) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.NEEDS_CONFIRMATION;
+    } else if (reportSubmissionFacts.confirmation == ReportConfirmation.CANCEL) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.CANCELLED;
+        reportSubmissionPlan.reset = true;
+    } else if (reportSubmissionFacts.confirmation == ReportConfirmation.INVALID) {
+        reportSubmissionPlan.outcome = ReportSubmissionOutcome.INVALID_CONFIRMATION;
     }
 }
 
 atomic calculate finishReportSubmission(ReportDeliveryFacts, ReportDeliveryResult) {
-    ReportDeliveryResult.reset = ReportDeliveryFacts.accepted;
-    if (ReportDeliveryFacts.accepted) {
-        ReportDeliveryResult.outcome = ReportSubmissionOutcome.Submitted;
+    reportDeliveryResult.reset = reportDeliveryFacts.accepted;
+    if (reportDeliveryFacts.accepted) {
+        reportDeliveryResult.outcome = ReportSubmissionOutcome.SUBMITTED;
     } else {
-        ReportDeliveryResult.outcome = ReportSubmissionOutcome.QueueFailed;
+        reportDeliveryResult.outcome = ReportSubmissionOutcome.QUEUE_FAILED;
     }
 }
 
-readonly Scenario serial planReportSubmission(ReportSubmissionFacts, ReportSubmissionPlan) {
+readonly Scenario planReportSubmission(ReportSubmissionFacts, ReportSubmissionPlan) {
     selectReportPeriod;
-    if (ReportSubmissionPlan.period == ReportPeriod.Custom) {
+    if (reportSubmissionPlan.period == ReportPeriod.CUSTOM) {
         checkCustomDateParts;
     }
-    if (ReportSubmissionPlan.outcome == ReportSubmissionOutcome.Ready) {
+    if (reportSubmissionPlan.outcome == ReportSubmissionOutcome.READY) {
         planReportDates;
     }
-    if (ReportSubmissionPlan.outcome == ReportSubmissionOutcome.Ready) {
+    if (reportSubmissionPlan.outcome == ReportSubmissionOutcome.READY) {
         confirmReportSubmission;
     }
 }
 
-readonly Scenario serial completeReportSubmission(ReportDeliveryFacts, ReportDeliveryResult) {
-    finishReportSubmission;
-}
+readonly Scenario completeReportSubmission = finishReportSubmission;

@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum AccountInquiryOutcome { Lookup, InvalidRequest, Found, MissingAccount, ReadFailed }
+Enum AccountInquiryOutcome { LOOKUP:"Lookup", INVALID_REQUEST:"InvalidRequest", FOUND:"Found", MISSING_ACCOUNT:"MissingAccount", READ_FAILED:"ReadFailed" }
 
 Role AccountInquiryFacts {
     boolean inquiry;
@@ -16,27 +16,27 @@ Contract AccountInquiryResult {
 atomic query findInquiryAccount(CardAccountUpdateRow, CardAccountUpdateRow[]);
 
 atomic calculate routeAccountInquiry(AccountInquiryFacts, AccountInquiryResult) {
-    AccountInquiryResult.account = null;
-    if (!AccountInquiryFacts.inquiry || !AccountInquiryFacts.keyAboveZero) {
-        AccountInquiryResult.outcome = AccountInquiryOutcome.InvalidRequest;
-    } else if (!AccountInquiryFacts.fileAvailable) {
-        AccountInquiryResult.outcome = AccountInquiryOutcome.ReadFailed;
+    accountInquiryResult.account = null;
+    if (!accountInquiryFacts.inquiry || !accountInquiryFacts.keyAboveZero) {
+        accountInquiryResult.outcome = AccountInquiryOutcome.INVALID_REQUEST;
+    } else if (!accountInquiryFacts.fileAvailable) {
+        accountInquiryResult.outcome = AccountInquiryOutcome.READ_FAILED;
     } else {
-        AccountInquiryResult.outcome = AccountInquiryOutcome.Lookup;
+        accountInquiryResult.outcome = AccountInquiryOutcome.LOOKUP;
     }
 }
 
 atomic calculate classifyAccountInquiry(CardAccountUpdateRow[], AccountInquiryResult) {
-    AccountInquiryResult.outcome = AccountInquiryOutcome.MissingAccount;
-    for (CardAccountUpdateRow account : CardAccountUpdateRow[]) {
-        AccountInquiryResult.account = account;
-        AccountInquiryResult.outcome = AccountInquiryOutcome.Found;
+    accountInquiryResult.outcome = AccountInquiryOutcome.MISSING_ACCOUNT;
+    for (CardAccountUpdateRow account : cardAccountUpdateRows) {
+        accountInquiryResult.account = account;
+        accountInquiryResult.outcome = AccountInquiryOutcome.FOUND;
     }
 }
 
-readonly Scenario serial inquireCardAccount(CardAccountUpdateRow, CardAccountUpdateRow[], AccountInquiryFacts, AccountInquiryResult) {
+readonly Scenario inquireCardAccount(CardAccountUpdateRow, CardAccountUpdateRow[], AccountInquiryFacts, AccountInquiryResult) {
     routeAccountInquiry;
-    if (AccountInquiryResult.outcome == AccountInquiryOutcome.Lookup) {
+    if (accountInquiryResult.outcome == AccountInquiryOutcome.LOOKUP) {
         findInquiryAccount;
         classifyAccountInquiry;
     }

@@ -1,5 +1,5 @@
 domain carddemo;
-Enum PostingOutcome { Posted, InvalidCard, MissingAccount, OverLimit, Expired }
+Enum PostingOutcome { POSTED:"Posted", INVALID_CARD:"InvalidCard", MISSING_ACCOUNT:"MissingAccount", OVER_LIMIT:"OverLimit", EXPIRED:"Expired" }
 Role PostingFacts {
     business("Batch journal position reference") String positionId;
     boolean cardFound;
@@ -24,29 +24,29 @@ const long DisplayBase = 1000000000;
 atomic calculate decidePosting(PostingFacts, PostingPlan) {
     long accountModulus = DisplayBase * 1000;
     long categoryModulus = DisplayBase * 100;
-    PostingPlan.balanceDelta = 0;
-    PostingPlan.creditDelta = 0;
-    PostingPlan.debitDelta = 0;
-    PostingPlan.categoryDelta = 0;
-    if (!PostingFacts.cardFound) {
-        PostingPlan.outcome = PostingOutcome.InvalidCard;
-    } else if (!PostingFacts.accountFound) {
-        PostingPlan.outcome = PostingOutcome.MissingAccount;
+    postingPlan.balanceDelta = 0;
+    postingPlan.creditDelta = 0;
+    postingPlan.debitDelta = 0;
+    postingPlan.categoryDelta = 0;
+    if (!postingFacts.cardFound) {
+        postingPlan.outcome = PostingOutcome.INVALID_CARD;
+    } else if (!postingFacts.accountFound) {
+        postingPlan.outcome = PostingOutcome.MISSING_ACCOUNT;
     } else {
-        long exposure = (PostingFacts.cycleCredit - PostingFacts.cycleDebit + PostingFacts.amount) % categoryModulus;
-        if (PostingFacts.expired) {
-            PostingPlan.outcome = PostingOutcome.Expired;
-        } else if (exposure > PostingFacts.creditLimit) {
-            PostingPlan.outcome = PostingOutcome.OverLimit;
+        long exposure = (postingFacts.cycleCredit - postingFacts.cycleDebit + postingFacts.amount) % categoryModulus;
+        if (postingFacts.expired) {
+            postingPlan.outcome = PostingOutcome.EXPIRED;
+        } else if (exposure > postingFacts.creditLimit) {
+            postingPlan.outcome = PostingOutcome.OVER_LIMIT;
         } else {
-            PostingPlan.outcome = PostingOutcome.Posted;
-            long amount = PostingFacts.amount;
-            PostingPlan.balanceDelta = (PostingFacts.balance + amount) % accountModulus - PostingFacts.balance;
-            PostingPlan.categoryDelta = (PostingFacts.categoryBalance + amount) % categoryModulus - PostingFacts.categoryBalance;
+            postingPlan.outcome = PostingOutcome.POSTED;
+            long amount = postingFacts.amount;
+            postingPlan.balanceDelta = (postingFacts.balance + amount) % accountModulus - postingFacts.balance;
+            postingPlan.categoryDelta = (postingFacts.categoryBalance + amount) % categoryModulus - postingFacts.categoryBalance;
             if (amount >= 0) {
-                PostingPlan.creditDelta = (PostingFacts.cycleCredit + amount) % accountModulus - PostingFacts.cycleCredit;
+                postingPlan.creditDelta = (postingFacts.cycleCredit + amount) % accountModulus - postingFacts.cycleCredit;
             } else {
-                PostingPlan.debitDelta = (PostingFacts.cycleDebit + amount) % accountModulus - PostingFacts.cycleDebit;
+                postingPlan.debitDelta = (postingFacts.cycleDebit + amount) % accountModulus - postingFacts.cycleDebit;
             }
         }
     }
@@ -61,41 +61,41 @@ Role PostingLegs {
 }
 
 quantum update postMovements(PostingFacts, PostingPlan, PostingLegs) {
-    if (PostingPlan.balanceDelta < 0) {
-        PostingFacts.balance -> PostingLegs.clearing : -PostingPlan.balanceDelta;
+    if (postingPlan.balanceDelta < 0) {
+        postingFacts.balance -> postingLegs.clearing : -postingPlan.balanceDelta;
     } else {
-        PostingLegs.clearing -> PostingFacts.balance : PostingPlan.balanceDelta;
+        postingLegs.clearing -> postingFacts.balance : postingPlan.balanceDelta;
     }
-    if (PostingPlan.creditDelta < 0) {
-        PostingFacts.cycleCredit -> PostingLegs.creditTracking : -PostingPlan.creditDelta;
+    if (postingPlan.creditDelta < 0) {
+        postingFacts.cycleCredit -> postingLegs.creditTracking : -postingPlan.creditDelta;
     } else {
-        PostingLegs.creditTracking -> PostingFacts.cycleCredit : PostingPlan.creditDelta;
+        postingLegs.creditTracking -> postingFacts.cycleCredit : postingPlan.creditDelta;
     }
-    if (PostingPlan.debitDelta < 0) {
-        PostingFacts.cycleDebit -> PostingLegs.debitTracking : -PostingPlan.debitDelta;
+    if (postingPlan.debitDelta < 0) {
+        postingFacts.cycleDebit -> postingLegs.debitTracking : -postingPlan.debitDelta;
     } else {
-        PostingLegs.debitTracking -> PostingFacts.cycleDebit : PostingPlan.debitDelta;
+        postingLegs.debitTracking -> postingFacts.cycleDebit : postingPlan.debitDelta;
     }
-    if (PostingPlan.categoryDelta < 0) {
-        PostingFacts.categoryBalance -> PostingLegs.categoryTracking : -PostingPlan.categoryDelta;
+    if (postingPlan.categoryDelta < 0) {
+        postingFacts.categoryBalance -> postingLegs.categoryTracking : -postingPlan.categoryDelta;
     } else {
-        PostingLegs.categoryTracking -> PostingFacts.categoryBalance : PostingPlan.categoryDelta;
+        postingLegs.categoryTracking -> postingFacts.categoryBalance : postingPlan.categoryDelta;
     }
 }
 
-Scenario serial postCardTransaction(PostingFacts, PostingPlan, PostingLegs) {
+Scenario postCardTransaction(PostingFacts, PostingPlan, PostingLegs) {
     decidePosting;
-    if (PostingPlan.outcome == PostingOutcome.Posted) {
+    if (postingPlan.outcome == PostingOutcome.POSTED) {
         transaction {
             postMovements bounds {
-                PostingFacts.balance: [null, null];
-                PostingFacts.cycleCredit: [null, null];
-                PostingFacts.cycleDebit: [null, null];
-                PostingFacts.categoryBalance: [null, null];
-                PostingLegs.clearing: [null, null];
-                PostingLegs.creditTracking: [null, null];
-                PostingLegs.debitTracking: [null, null];
-                PostingLegs.categoryTracking: [null, null];
+                postingFacts.balance: [null, null];
+                postingFacts.cycleCredit: [null, null];
+                postingFacts.cycleDebit: [null, null];
+                postingFacts.categoryBalance: [null, null];
+                postingLegs.clearing: [null, null];
+                postingLegs.creditTracking: [null, null];
+                postingLegs.debitTracking: [null, null];
+                postingLegs.categoryTracking: [null, null];
             };
         }
     }

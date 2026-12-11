@@ -1,5 +1,5 @@
 domain carddemo;
-Enum InterestOutcome { Emit, Skip, MissingAccount, MissingCard, MissingRate }
+Enum InterestOutcome { EMIT:"Emit", SKIP:"Skip", MISSING_ACCOUNT:"MissingAccount", MISSING_CARD:"MissingCard", MISSING_RATE:"MissingRate" }
 Role InterestFacts {
     boolean accountFound;
     boolean cardFound;
@@ -19,25 +19,25 @@ const long RateDivisor = 120000;
 
 atomic calculate assessInterest(InterestFacts, InterestPlan) {
     long categoryModulus = DisplayBase * 100;
-    InterestPlan.interest = 0;
-    InterestPlan.groupTotal = InterestFacts.groupTotal;
-    if (!InterestFacts.accountFound) {
-        InterestPlan.outcome = InterestOutcome.MissingAccount;
-    } else if (!InterestFacts.cardFound) {
-        InterestPlan.outcome = InterestOutcome.MissingCard;
-    } else if (!InterestFacts.specificFound && !InterestFacts.defaultFound) {
-        InterestPlan.outcome = InterestOutcome.MissingRate;
+    interestPlan.interest = 0;
+    interestPlan.groupTotal = interestFacts.groupTotal;
+    if (!interestFacts.accountFound) {
+        interestPlan.outcome = InterestOutcome.MISSING_ACCOUNT;
+    } else if (!interestFacts.cardFound) {
+        interestPlan.outcome = InterestOutcome.MISSING_CARD;
+    } else if (!interestFacts.specificFound && !interestFacts.defaultFound) {
+        interestPlan.outcome = InterestOutcome.MISSING_RATE;
     } else {
-        long rate = InterestFacts.defaultRate;
-        if (InterestFacts.specificFound) {
-            rate = InterestFacts.specificRate;
+        long rate = interestFacts.defaultRate;
+        if (interestFacts.specificFound) {
+            rate = interestFacts.specificRate;
         }
         if (rate == 0) {
-            InterestPlan.outcome = InterestOutcome.Skip;
+            interestPlan.outcome = InterestOutcome.SKIP;
         } else {
-            InterestPlan.outcome = InterestOutcome.Emit;
-            InterestPlan.interest = (InterestFacts.categoryBalance * rate / RateDivisor) % categoryModulus;
-            InterestPlan.groupTotal = (InterestFacts.groupTotal + InterestPlan.interest) % categoryModulus;
+            interestPlan.outcome = InterestOutcome.EMIT;
+            interestPlan.interest = (interestFacts.categoryBalance * rate / RateDivisor) % categoryModulus;
+            interestPlan.groupTotal = (interestFacts.groupTotal + interestPlan.interest) % categoryModulus;
         }
     }
 }
@@ -63,41 +63,39 @@ Role InterestLegs {
 
 atomic calculate prepareInterestClose(InterestClose, InterestSettlement) {
     long accountModulus = DisplayBase * 1000;
-    InterestSettlement.balanceDelta = (InterestClose.balance + InterestSettlement.groupTotal) % accountModulus - InterestClose.balance;
+    interestSettlement.balanceDelta = (interestClose.balance + interestSettlement.groupTotal) % accountModulus - interestClose.balance;
 }
 
 quantum update closeInterestCycle(InterestClose, InterestLegs, InterestSettlement) {
-    if (InterestSettlement.balanceDelta < 0) {
-        InterestClose.balance -> InterestLegs.clearing : -InterestSettlement.balanceDelta;
+    if (interestSettlement.balanceDelta < 0) {
+        interestClose.balance -> interestLegs.clearing : -interestSettlement.balanceDelta;
     } else {
-        InterestLegs.clearing -> InterestClose.balance : InterestSettlement.balanceDelta;
+        interestLegs.clearing -> interestClose.balance : interestSettlement.balanceDelta;
     }
-    if (InterestClose.cycleCredit < 0) {
-        InterestLegs.settledCredits -> InterestClose.cycleCredit : -InterestClose.cycleCredit;
+    if (interestClose.cycleCredit < 0) {
+        interestLegs.settledCredits -> interestClose.cycleCredit : -interestClose.cycleCredit;
     } else {
-        InterestClose.cycleCredit -> InterestLegs.settledCredits : InterestClose.cycleCredit;
+        interestClose.cycleCredit -> interestLegs.settledCredits : interestClose.cycleCredit;
     }
-    if (InterestClose.cycleDebit < 0) {
-        InterestLegs.settledDebits -> InterestClose.cycleDebit : -InterestClose.cycleDebit;
+    if (interestClose.cycleDebit < 0) {
+        interestLegs.settledDebits -> interestClose.cycleDebit : -interestClose.cycleDebit;
     } else {
-        InterestClose.cycleDebit -> InterestLegs.settledDebits : InterestClose.cycleDebit;
+        interestClose.cycleDebit -> interestLegs.settledDebits : interestClose.cycleDebit;
     }
 }
 
-readonly Scenario serial calculateCategoryInterest(InterestFacts, InterestPlan) {
-    assessInterest;
-}
+readonly Scenario calculateCategoryInterest = assessInterest;
 
-Scenario serial completeInterestGroup(InterestClose, InterestLegs, InterestSettlement) {
+Scenario completeInterestGroup(InterestClose, InterestLegs, InterestSettlement) {
     prepareInterestClose;
     transaction {
         closeInterestCycle bounds {
-            InterestClose.balance: [null, null];
-            InterestClose.cycleCredit: [null, null];
-            InterestClose.cycleDebit: [null, null];
-            InterestLegs.clearing: [null, null];
-            InterestLegs.settledCredits: [null, null];
-            InterestLegs.settledDebits: [null, null];
+            interestClose.balance: [null, null];
+            interestClose.cycleCredit: [null, null];
+            interestClose.cycleDebit: [null, null];
+            interestLegs.clearing: [null, null];
+            interestLegs.settledCredits: [null, null];
+            interestLegs.settledDebits: [null, null];
         };
     }
 }

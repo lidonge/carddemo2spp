@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum VerificationOutcome { MissingCrossReference, MissingAccount, Verified }
+Enum VerificationOutcome { MISSING_CROSS_REFERENCE:"MissingCrossReference", MISSING_ACCOUNT:"MissingAccount", VERIFIED:"Verified" }
 
 Role TransactionCheckFacts {
     boolean atEof;
@@ -14,16 +14,14 @@ Role TransactionCheckPlan {
 }
 
 atomic calculate planDailyVerification(TransactionCheckFacts, TransactionCheckPlan) {
-    TransactionCheckPlan.emitRecord = !TransactionCheckFacts.atEof;
-    if (!TransactionCheckFacts.crossReferenceFound) {
-        TransactionCheckPlan.outcome = VerificationOutcome.MissingCrossReference;
-    } else if (!TransactionCheckFacts.accountFound) {
-        TransactionCheckPlan.outcome = VerificationOutcome.MissingAccount;
+    transactionCheckPlan.emitRecord = !transactionCheckFacts.atEof;
+    if (!transactionCheckFacts.crossReferenceFound) {
+        transactionCheckPlan.outcome = VerificationOutcome.MISSING_CROSS_REFERENCE;
+    } else if (!transactionCheckFacts.accountFound) {
+        transactionCheckPlan.outcome = VerificationOutcome.MISSING_ACCOUNT;
     } else {
-        TransactionCheckPlan.outcome = VerificationOutcome.Verified;
+        transactionCheckPlan.outcome = VerificationOutcome.VERIFIED;
     }
 }
 
-readonly Scenario serial verifyDailyTransaction(TransactionCheckFacts, TransactionCheckPlan) {
-    planDailyVerification;
-}
+readonly Scenario verifyDailyTransaction = planDailyVerification;

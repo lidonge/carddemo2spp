@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum DailyReportOutcome { Detail, Done, OutOfRange, MissingCard, MissingType, MissingCategory }
+Enum DailyReportOutcome { DETAIL:"Detail", DONE:"Done", OUT_OF_RANGE:"OutOfRange", MISSING_CARD:"MissingCard", MISSING_TYPE:"MissingType", MISSING_CATEGORY:"MissingCategory" }
 
 Role DailyReportFacts {
     int fromStart;
@@ -37,54 +37,52 @@ const int ReportTotalWidthFactor = 100;
 
 atomic calculate planDailyReport(DailyReportFacts, DailyReportState, DailyReportPlan) {
     long amountModulus = DisplayBase * ReportTotalWidthFactor;
-    DailyReportPlan.accountBreak = false;
-    DailyReportPlan.initialHeaders = false;
-    DailyReportPlan.pageBreak = false;
-    DailyReportPlan.closedAccount = 0;
-    DailyReportPlan.closedPage = 0;
-    if (DailyReportFacts.fromStart < 0 || DailyReportFacts.fromEnd > 0) {
-        DailyReportPlan.outcome = DailyReportOutcome.OutOfRange;
-    } else if (DailyReportFacts.atEof) {
-        DailyReportPlan.outcome = DailyReportOutcome.Done;
-        DailyReportPlan.closedPage = (DailyReportState.pageTotal + DailyReportFacts.amount) % amountModulus;
-        DailyReportState.accountTotal = (DailyReportState.accountTotal + DailyReportFacts.amount) % amountModulus;
-        DailyReportState.grandTotal = (DailyReportState.grandTotal + DailyReportPlan.closedPage) % amountModulus;
-        DailyReportState.pageTotal = 0;
-        DailyReportState.lines += ReportSubtotalLines;
+    dailyReportPlan.accountBreak = false;
+    dailyReportPlan.initialHeaders = false;
+    dailyReportPlan.pageBreak = false;
+    dailyReportPlan.closedAccount = 0;
+    dailyReportPlan.closedPage = 0;
+    if (dailyReportFacts.fromStart < 0 || dailyReportFacts.fromEnd > 0) {
+        dailyReportPlan.outcome = DailyReportOutcome.OUT_OF_RANGE;
+    } else if (dailyReportFacts.atEof) {
+        dailyReportPlan.outcome = DailyReportOutcome.DONE;
+        dailyReportPlan.closedPage = (dailyReportState.pageTotal + dailyReportFacts.amount) % amountModulus;
+        dailyReportState.accountTotal = (dailyReportState.accountTotal + dailyReportFacts.amount) % amountModulus;
+        dailyReportState.grandTotal = (dailyReportState.grandTotal + dailyReportPlan.closedPage) % amountModulus;
+        dailyReportState.pageTotal = 0;
+        dailyReportState.lines += ReportSubtotalLines;
     } else {
-        if (DailyReportFacts.newCard && !DailyReportState.firstRow) {
-            DailyReportPlan.accountBreak = true;
-            DailyReportPlan.closedAccount = DailyReportState.accountTotal;
-            DailyReportState.accountTotal = 0;
-            DailyReportState.lines += ReportSubtotalLines;
+        if (dailyReportFacts.newCard && !dailyReportState.firstRow) {
+            dailyReportPlan.accountBreak = true;
+            dailyReportPlan.closedAccount = dailyReportState.accountTotal;
+            dailyReportState.accountTotal = 0;
+            dailyReportState.lines += ReportSubtotalLines;
         }
-        if (DailyReportFacts.newCard && !DailyReportFacts.cardFound) {
-            DailyReportPlan.outcome = DailyReportOutcome.MissingCard;
-        } else if (!DailyReportFacts.typeFound) {
-            DailyReportPlan.outcome = DailyReportOutcome.MissingType;
-        } else if (!DailyReportFacts.categoryFound) {
-            DailyReportPlan.outcome = DailyReportOutcome.MissingCategory;
+        if (dailyReportFacts.newCard && !dailyReportFacts.cardFound) {
+            dailyReportPlan.outcome = DailyReportOutcome.MISSING_CARD;
+        } else if (!dailyReportFacts.typeFound) {
+            dailyReportPlan.outcome = DailyReportOutcome.MISSING_TYPE;
+        } else if (!dailyReportFacts.categoryFound) {
+            dailyReportPlan.outcome = DailyReportOutcome.MISSING_CATEGORY;
         } else {
-            DailyReportPlan.outcome = DailyReportOutcome.Detail;
-            if (DailyReportState.firstRow) {
-                DailyReportPlan.initialHeaders = true;
-                DailyReportState.firstRow = false;
-                DailyReportState.lines += ReportHeaderLines;
+            dailyReportPlan.outcome = DailyReportOutcome.DETAIL;
+            if (dailyReportState.firstRow) {
+                dailyReportPlan.initialHeaders = true;
+                dailyReportState.firstRow = false;
+                dailyReportState.lines += ReportHeaderLines;
             }
-            if (DailyReportState.lines % ReportPageSize == 0) {
-                DailyReportPlan.pageBreak = true;
-                DailyReportPlan.closedPage = DailyReportState.pageTotal;
-                DailyReportState.grandTotal = (DailyReportState.grandTotal + DailyReportState.pageTotal) % amountModulus;
-                DailyReportState.pageTotal = 0;
-                DailyReportState.lines += ReportSubtotalLines + ReportHeaderLines;
+            if (dailyReportState.lines % ReportPageSize == 0) {
+                dailyReportPlan.pageBreak = true;
+                dailyReportPlan.closedPage = dailyReportState.pageTotal;
+                dailyReportState.grandTotal = (dailyReportState.grandTotal + dailyReportState.pageTotal) % amountModulus;
+                dailyReportState.pageTotal = 0;
+                dailyReportState.lines += ReportSubtotalLines + ReportHeaderLines;
             }
-            DailyReportState.pageTotal = (DailyReportState.pageTotal + DailyReportFacts.amount) % amountModulus;
-            DailyReportState.accountTotal = (DailyReportState.accountTotal + DailyReportFacts.amount) % amountModulus;
-            DailyReportState.lines += 1;
+            dailyReportState.pageTotal = (dailyReportState.pageTotal + dailyReportFacts.amount) % amountModulus;
+            dailyReportState.accountTotal = (dailyReportState.accountTotal + dailyReportFacts.amount) % amountModulus;
+            dailyReportState.lines += 1;
         }
     }
 }
 
-readonly Scenario serial compileDailyReportRow(DailyReportFacts, DailyReportState, DailyReportPlan) {
-    planDailyReport;
-}
+readonly Scenario compileDailyReportRow = planDailyReport;

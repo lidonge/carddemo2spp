@@ -1,8 +1,8 @@
 domain carddemo;
 
 Enum UserAddOutcome {
-    Ready, MissingFirstName, MissingLastName, MissingUserId, MissingPassword, MissingUserType,
-    Created, DuplicateUser, WriteFailed
+    READY:"Ready", MISSING_FIRST_NAME:"MissingFirstName", MISSING_LAST_NAME:"MissingLastName", MISSING_USER_ID:"MissingUserId", MISSING_PASSWORD:"MissingPassword", MISSING_USER_TYPE:"MissingUserType",
+    CREATED:"Created", DUPLICATE_USER:"DuplicateUser", WRITE_FAILED:"WriteFailed"
 }
 
 Role UserAddFacts {
@@ -20,44 +20,44 @@ Contract UserAddResult {
 }
 
 atomic calculate assessUserAdd(UserAddFacts, UserAddResult) {
-    UserAddResult.cleared = false;
-    if (UserAddFacts.firstNameMissing) {
-        UserAddResult.outcome = UserAddOutcome.MissingFirstName;
-    } else if (UserAddFacts.lastNameMissing) {
-        UserAddResult.outcome = UserAddOutcome.MissingLastName;
-    } else if (UserAddFacts.userIdMissing) {
-        UserAddResult.outcome = UserAddOutcome.MissingUserId;
-    } else if (UserAddFacts.passwordMissing) {
-        UserAddResult.outcome = UserAddOutcome.MissingPassword;
-    } else if (UserAddFacts.userTypeMissing) {
-        UserAddResult.outcome = UserAddOutcome.MissingUserType;
-    } else if (!UserAddFacts.securityAvailable) {
-        UserAddResult.outcome = UserAddOutcome.WriteFailed;
+    userAddResult.cleared = false;
+    if (userAddFacts.firstNameMissing) {
+        userAddResult.outcome = UserAddOutcome.MISSING_FIRST_NAME;
+    } else if (userAddFacts.lastNameMissing) {
+        userAddResult.outcome = UserAddOutcome.MISSING_LAST_NAME;
+    } else if (userAddFacts.userIdMissing) {
+        userAddResult.outcome = UserAddOutcome.MISSING_USER_ID;
+    } else if (userAddFacts.passwordMissing) {
+        userAddResult.outcome = UserAddOutcome.MISSING_PASSWORD;
+    } else if (userAddFacts.userTypeMissing) {
+        userAddResult.outcome = UserAddOutcome.MISSING_USER_TYPE;
+    } else if (!userAddFacts.securityAvailable) {
+        userAddResult.outcome = UserAddOutcome.WRITE_FAILED;
     } else {
-        UserAddResult.outcome = UserAddOutcome.Ready;
+        userAddResult.outcome = UserAddOutcome.READY;
     }
 }
 atomic calculate completeUserAdd(UserAddResult) {
-    UserAddResult.cleared = true;
-    UserAddResult.outcome = UserAddOutcome.Created;
+    userAddResult.cleared = true;
+    userAddResult.outcome = UserAddOutcome.CREATED;
 }
 atomic calculate classifyUserAddFailure(UserSecurityRow[], UserAddResult) {
-    UserAddResult.outcome = UserAddOutcome.WriteFailed;
-    for (UserSecurityRow existing : UserSecurityRow[]) {
-        UserAddResult.outcome = UserAddOutcome.DuplicateUser;
+    userAddResult.outcome = UserAddOutcome.WRITE_FAILED;
+    for (UserSecurityRow existing : userSecurityRows) {
+        userAddResult.outcome = UserAddOutcome.DUPLICATE_USER;
     }
 }
 
-Scenario serial addSecurityUser(UserAddFacts, UserSecurityRow, UserSecurityRow[], UserAddResult) {
+Scenario addSecurityUser(UserAddFacts, UserSecurityRow, UserSecurityRow[], UserAddResult) {
     assessUserAdd;
-    if (UserAddResult.outcome == UserAddOutcome.Ready) {
+    if (userAddResult.outcome == UserAddOutcome.READY) {
         transaction {
-            insertUserSecurityRow(UserSecurityRow);
-        } fail(UserAddResult) {
+            insertUserSecurityRow(userSecurityRow);
+        } fail(userAddResult) {
             findSignOnUser;
             classifyUserAddFailure;
         }
-        if (UserAddResult.outcome == UserAddOutcome.Ready) {
+        if (userAddResult.outcome == UserAddOutcome.READY) {
             completeUserAdd;
         }
     }

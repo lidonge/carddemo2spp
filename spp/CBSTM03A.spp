@@ -1,7 +1,7 @@
 domain carddemo;
 
-Enum StatementStep { FirstTransaction, CrossReference, Transaction, EndCard }
-Enum StatementOutcome { Ready, Done, TransactionReadError, CrossReferenceReadError, MissingCustomer, MissingAccount, Header, Detail, Footer }
+Enum StatementStep { FIRST_TRANSACTION:"FirstTransaction", CROSS_REFERENCE:"CrossReference", TRANSACTION:"Transaction", END_CARD:"EndCard" }
+Enum StatementOutcome { READY:"Ready", DONE:"Done", TRANSACTION_READ_ERROR:"TransactionReadError", CROSS_REFERENCE_READ_ERROR:"CrossReferenceReadError", MISSING_CUSTOMER:"MissingCustomer", MISSING_ACCOUNT:"MissingAccount", HEADER:"Header", DETAIL:"Detail", FOOTER:"Footer" }
 
 Role StatementFacts {
     StatementStep step;
@@ -23,34 +23,32 @@ Role StatementPlan {
 const int StatementTotalWidthFactor = 100;
 
 atomic calculate planStatementStep(StatementFacts, StatementState, StatementPlan) {
-    if (StatementFacts.step == StatementStep.FirstTransaction) {
-        if (StatementFacts.readOk && !StatementFacts.eof) {
-            StatementPlan.outcome = StatementOutcome.Ready;
+    if (statementFacts.step == StatementStep.FIRST_TRANSACTION) {
+        if (statementFacts.readOk && !statementFacts.eof) {
+            statementPlan.outcome = StatementOutcome.READY;
         } else {
-            StatementPlan.outcome = StatementOutcome.TransactionReadError;
+            statementPlan.outcome = StatementOutcome.TRANSACTION_READ_ERROR;
         }
-    } else if (StatementFacts.step == StatementStep.CrossReference) {
-        if (StatementFacts.eof) {
-            StatementPlan.outcome = StatementOutcome.Done;
-        } else if (!StatementFacts.readOk) {
-            StatementPlan.outcome = StatementOutcome.CrossReferenceReadError;
-        } else if (!StatementFacts.customerFound) {
-            StatementPlan.outcome = StatementOutcome.MissingCustomer;
-        } else if (!StatementFacts.accountFound) {
-            StatementPlan.outcome = StatementOutcome.MissingAccount;
+    } else if (statementFacts.step == StatementStep.CROSS_REFERENCE) {
+        if (statementFacts.eof) {
+            statementPlan.outcome = StatementOutcome.DONE;
+        } else if (!statementFacts.readOk) {
+            statementPlan.outcome = StatementOutcome.CROSS_REFERENCE_READ_ERROR;
+        } else if (!statementFacts.customerFound) {
+            statementPlan.outcome = StatementOutcome.MISSING_CUSTOMER;
+        } else if (!statementFacts.accountFound) {
+            statementPlan.outcome = StatementOutcome.MISSING_ACCOUNT;
         } else {
-            StatementState.total = 0;
-            StatementPlan.outcome = StatementOutcome.Header;
+            statementState.total = 0;
+            statementPlan.outcome = StatementOutcome.HEADER;
         }
-    } else if (StatementFacts.step == StatementStep.Transaction) {
+    } else if (statementFacts.step == StatementStep.TRANSACTION) {
         long amountModulus = DisplayBase * StatementTotalWidthFactor;
-        StatementState.total = (StatementState.total + StatementFacts.amount) % amountModulus;
-        StatementPlan.outcome = StatementOutcome.Detail;
+        statementState.total = (statementState.total + statementFacts.amount) % amountModulus;
+        statementPlan.outcome = StatementOutcome.DETAIL;
     } else {
-        StatementPlan.outcome = StatementOutcome.Footer;
+        statementPlan.outcome = StatementOutcome.FOOTER;
     }
 }
 
-readonly Scenario serial compileStatementStep(StatementFacts, StatementState, StatementPlan) {
-    planStatementStep;
-}
+readonly Scenario compileStatementStep = planStatementStep;

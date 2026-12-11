@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum DateOutcome { Valid, BadMask, NonNumeric, YearZero, InvalidMonth, InvalidDay, OutOfRange }
+Enum DateOutcome { VALID:"Valid", BAD_MASK:"BadMask", NON_NUMERIC:"NonNumeric", YEAR_ZERO:"YearZero", INVALID_MONTH:"InvalidMonth", INVALID_DAY:"InvalidDay", OUT_OF_RANGE:"OutOfRange" }
 
 Role DateFacts {
     boolean maskSupported;
@@ -17,40 +17,38 @@ Contract DateVerdict {
 }
 
 atomic calculate validateCalendarDate(DateFacts, DateVerdict) {
-    DateVerdict.outcome = DateOutcome.Valid;
-    DateVerdict.severity = 3;
-    DateVerdict.messageCode = 0;
-    if (!DateFacts.maskSupported) {
-        DateVerdict.outcome = DateOutcome.BadMask;
-        DateVerdict.messageCode = 2518;
-    } else if (!DateFacts.textNumeric) {
-        DateVerdict.outcome = DateOutcome.NonNumeric;
-        DateVerdict.messageCode = 2520;
-    } else if (DateFacts.year == 0) {
-        DateVerdict.outcome = DateOutcome.YearZero;
-        DateVerdict.messageCode = 2521;
-    } else if (DateFacts.month < 1 || DateFacts.month > 12) {
-        DateVerdict.outcome = DateOutcome.InvalidMonth;
-        DateVerdict.messageCode = 2517;
-    } else if (DateFacts.day < 1 || DateFacts.day > 31
-            || (DateFacts.month == 2 && (DateFacts.day > 29
-                || (DateFacts.day == 29 && !((DateFacts.year % 4 == 0 && DateFacts.year % 100 != 0) || DateFacts.year % 400 == 0))))
-            || (DateFacts.month == 4 && DateFacts.day > 30)
-            || (DateFacts.month == 6 && DateFacts.day > 30)
-            || (DateFacts.month == 9 && DateFacts.day > 30)
-            || (DateFacts.month == 11 && DateFacts.day > 30)) {
-        DateVerdict.outcome = DateOutcome.InvalidDay;
-        DateVerdict.messageCode = 2508;
-    } else if (DateFacts.year < 1582
-            || (DateFacts.year == 1582 && DateFacts.month < 10)
-            || (DateFacts.year == 1582 && DateFacts.month == 10 && DateFacts.day < 15)) {
-        DateVerdict.outcome = DateOutcome.OutOfRange;
-        DateVerdict.messageCode = 2513;
+    dateVerdict.outcome = DateOutcome.VALID;
+    dateVerdict.severity = 3;
+    dateVerdict.messageCode = 0;
+    if (!dateFacts.maskSupported) {
+        dateVerdict.outcome = DateOutcome.BAD_MASK;
+        dateVerdict.messageCode = 2518;
+    } else if (!dateFacts.textNumeric) {
+        dateVerdict.outcome = DateOutcome.NON_NUMERIC;
+        dateVerdict.messageCode = 2520;
+    } else if (dateFacts.year == 0) {
+        dateVerdict.outcome = DateOutcome.YEAR_ZERO;
+        dateVerdict.messageCode = 2521;
+    } else if (dateFacts.month < 1 || dateFacts.month > 12) {
+        dateVerdict.outcome = DateOutcome.INVALID_MONTH;
+        dateVerdict.messageCode = 2517;
+    } else if (dateFacts.day < 1 || dateFacts.day > 31
+            || (dateFacts.month == 2 && (dateFacts.day > 29
+                || (dateFacts.day == 29 && !((dateFacts.year % 4 == 0 && dateFacts.year % 100 != 0) || dateFacts.year % 400 == 0))))
+            || (dateFacts.month == 4 && dateFacts.day > 30)
+            || (dateFacts.month == 6 && dateFacts.day > 30)
+            || (dateFacts.month == 9 && dateFacts.day > 30)
+            || (dateFacts.month == 11 && dateFacts.day > 30)) {
+        dateVerdict.outcome = DateOutcome.INVALID_DAY;
+        dateVerdict.messageCode = 2508;
+    } else if (dateFacts.year < 1582
+            || (dateFacts.year == 1582 && dateFacts.month < 10)
+            || (dateFacts.year == 1582 && dateFacts.month == 10 && dateFacts.day < 15)) {
+        dateVerdict.outcome = DateOutcome.OUT_OF_RANGE;
+        dateVerdict.messageCode = 2513;
     } else {
-        DateVerdict.severity = 0;
+        dateVerdict.severity = 0;
     }
 }
 
-readonly Scenario serial validateDate(DateFacts, DateVerdict) {
-    validateCalendarDate;
-}
+readonly Scenario validateDate = validateCalendarDate;

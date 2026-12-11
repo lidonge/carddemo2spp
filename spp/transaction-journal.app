@@ -23,8 +23,8 @@ tables entities {
 
 scope {
     local {
-        at resource(carddemoJournalDb) persist(insert, argument(0, CardJournalRow.id)) insertCardJournalRow;
-        repository(argument(0, CardJournalRow.id), CardJournalRow[]) using journalRecords findCardJournalRows;
+        at resource(carddemoJournalDb) persist cardJournalRow insert keys (id) insertCardJournalRow;
+        repository cardJournalRowArray where (id == cardJournalRow.id) using journalRecords findCardJournalRows;
     }
 }
 

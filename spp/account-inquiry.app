@@ -2,6 +2,6 @@ domain carddemo;
 
 scope {
     local {
-        repository(argument(0, CardAccountUpdateRow.id), CardAccountUpdateRow[]) using journalRecords findInquiryAccount;
+        repository cardAccountUpdateRowArray where (id == cardAccountUpdateRow.id) using journalRecords findInquiryAccount;
     }
 }

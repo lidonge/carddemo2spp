@@ -16,7 +16,7 @@ Entity CardJournalRow {
     String zip;
 }
 
-Enum TransactionViewOutcome { Found, MissingId, MissingTransaction, LookupError }
+Enum TransactionViewOutcome { FOUND:"Found", MISSING_ID:"MissingId", MISSING_TRANSACTION:"MissingTransaction", LOOKUP_ERROR:"LookupError" }
 
 Role TransactionViewFacts {
     boolean referencePresent;
@@ -31,26 +31,26 @@ Contract TransactionViewResult {
 atomic query findCardJournalRows(CardJournalRow, CardJournalRow[]);
 
 atomic calculate assessTransactionView(TransactionViewFacts, TransactionViewResult) {
-    TransactionViewResult.row = null;
-    if (!TransactionViewFacts.referencePresent) {
-        TransactionViewResult.outcome = TransactionViewOutcome.MissingId;
-    } else if (!TransactionViewFacts.journalAvailable) {
-        TransactionViewResult.outcome = TransactionViewOutcome.LookupError;
+    transactionViewResult.row = null;
+    if (!transactionViewFacts.referencePresent) {
+        transactionViewResult.outcome = TransactionViewOutcome.MISSING_ID;
+    } else if (!transactionViewFacts.journalAvailable) {
+        transactionViewResult.outcome = TransactionViewOutcome.LOOKUP_ERROR;
     } else {
-        TransactionViewResult.outcome = TransactionViewOutcome.MissingTransaction;
+        transactionViewResult.outcome = TransactionViewOutcome.MISSING_TRANSACTION;
     }
 }
 
 atomic calculate projectTransactionView(CardJournalRow[], TransactionViewResult) {
-    for (CardJournalRow row : CardJournalRow[]) {
-        TransactionViewResult.row = row;
-        TransactionViewResult.outcome = TransactionViewOutcome.Found;
+    for (CardJournalRow row : cardJournalRows) {
+        transactionViewResult.row = row;
+        transactionViewResult.outcome = TransactionViewOutcome.FOUND;
     }
 }
 
-readonly Scenario serial viewCardTransaction(CardJournalRow, CardJournalRow[], TransactionViewFacts, TransactionViewResult) {
+readonly Scenario viewCardTransaction(CardJournalRow, CardJournalRow[], TransactionViewFacts, TransactionViewResult) {
     assessTransactionView;
-    if (TransactionViewResult.outcome == TransactionViewOutcome.MissingTransaction) {
+    if (transactionViewResult.outcome == TransactionViewOutcome.MISSING_TRANSACTION) {
         findCardJournalRows;
         projectTransactionView;
     }

@@ -1,11 +1,11 @@
 domain carddemo;
 
-Enum TypeMaintenanceAction { Open, Submit, Create, Delete, ConfirmSave, ConfirmDelete, Cancel }
-Enum TypeMaintenancePhase { Search, Missing, Details, Creating, InvalidChanges, Reviewing, Saved, Canceled,
-    ConfirmDelete, Deleting, Deleted, DeleteFailed, SaveFailed }
-Enum TypeKeyEdit { Valid, Missing, Zero, Invalid }
-Enum TypeMaintenanceDiagnostic { Clear, MissingKey, ZeroKey, InvalidKey, NotFound, NoChanges, MissingDescription,
-    InvalidDescription, InvalidAction, UpdateCanceled, DeleteCanceled, DependentRows, SaveFailed, DeleteFailed }
+Enum TypeMaintenanceAction { OPEN:"Open", SUBMIT:"Submit", CREATE:"Create", DELETE:"Delete", CONFIRM_SAVE:"ConfirmSave", CONFIRM_DELETE:"ConfirmDelete", CANCEL:"Cancel" }
+Enum TypeMaintenancePhase { SEARCH:"Search", MISSING:"Missing", DETAILS:"Details", CREATING:"Creating", INVALID_CHANGES:"InvalidChanges", REVIEWING:"Reviewing", SAVED:"Saved", CANCELED:"Canceled",
+    CONFIRM_DELETE:"ConfirmDelete", DELETING:"Deleting", DELETED:"Deleted", DELETE_FAILED:"DeleteFailed", SAVE_FAILED:"SaveFailed" }
+Enum TypeKeyEdit { VALID:"Valid", MISSING:"Missing", ZERO:"Zero", INVALID:"Invalid" }
+Enum TypeMaintenanceDiagnostic { CLEAR:"Clear", MISSING_KEY:"MissingKey", ZERO_KEY:"ZeroKey", INVALID_KEY:"InvalidKey", NOT_FOUND:"NotFound", NO_CHANGES:"NoChanges", MISSING_DESCRIPTION:"MissingDescription",
+    INVALID_DESCRIPTION:"InvalidDescription", INVALID_ACTION:"InvalidAction", UPDATE_CANCELED:"UpdateCanceled", DELETE_CANCELED:"DeleteCanceled", DEPENDENT_ROWS:"DependentRows", SAVE_FAILED:"SaveFailed", DELETE_FAILED:"DeleteFailed" }
 
 Role TypeMaintenanceRequest {
     TypeMaintenanceAction action;
@@ -43,173 +43,173 @@ atomic query findMaintainedType(TransactionTypeRow row);
 atomic insert addMaintainedType(TransactionTypeRow row);
 
 atomic calculate clearTypeMaintenanceDraft(TypeMaintenanceState) {
-    TypeMaintenanceState.draftCode = TypeBrowseEmpty;
-    TypeMaintenanceState.draftDescription = TypeBrowseEmpty;
+    typeMaintenanceState.draftCode = TypeBrowseEmpty;
+    typeMaintenanceState.draftDescription = TypeBrowseEmpty;
 }
 
 atomic calculate resetTypeMaintenance(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Search;
-    TypeMaintenanceState.originalCode = TypeBrowseEmpty;
-    TypeMaintenanceState.originalDescription = TypeBrowseEmpty;
+    typeMaintenanceState.phase = TypeMaintenancePhase.SEARCH;
+    typeMaintenanceState.originalCode = TypeBrowseEmpty;
+    typeMaintenanceState.originalDescription = TypeBrowseEmpty;
     clearTypeMaintenanceDraft;
 }
 
 atomic calculate beginTypeMaintenance(TypeMaintenanceRequest, TypeMaintenanceState, TypeMaintenanceResult) {
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.Clear;
-    if (TypeMaintenanceRequest.action == TypeMaintenanceAction.Open
-            || TypeMaintenanceState.phase == TypeMaintenancePhase.Saved
-            || TypeMaintenanceState.phase == TypeMaintenancePhase.Deleted
-            || TypeMaintenanceState.phase == TypeMaintenancePhase.DeleteFailed
-            || TypeMaintenanceState.phase == TypeMaintenancePhase.SaveFailed) {
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.CLEAR;
+    if (typeMaintenanceRequest.action == TypeMaintenanceAction.OPEN
+            || typeMaintenanceState.phase == TypeMaintenancePhase.SAVED
+            || typeMaintenanceState.phase == TypeMaintenancePhase.DELETED
+            || typeMaintenanceState.phase == TypeMaintenancePhase.DELETE_FAILED
+            || typeMaintenanceState.phase == TypeMaintenancePhase.SAVE_FAILED) {
         resetTypeMaintenance;
     }
 }
 
 atomic calculate editTypeMaintenance(TypeMaintenanceRequest, TypeMaintenanceState,
         TransactionTypeRow, TypeMaintenanceResult) {
-    TypeMaintenanceState.draftCode = TypeMaintenanceRequest.submittedCode;
-    TypeMaintenanceState.draftDescription = TypeMaintenanceRequest.description;
-    if (TypeMaintenanceState.phase != TypeMaintenancePhase.Creating
-            && TypeMaintenanceState.phase != TypeMaintenancePhase.Reviewing) {
-        if (TypeMaintenanceRequest.keyEdit == TypeKeyEdit.Missing) {
-            TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.MissingKey;
-        } else if (TypeMaintenanceRequest.keyEdit == TypeKeyEdit.Zero) {
-            TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.ZeroKey;
-        } else if (TypeMaintenanceRequest.keyEdit == TypeKeyEdit.Invalid) {
-            TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.InvalidKey;
+    typeMaintenanceState.draftCode = typeMaintenanceRequest.submittedCode;
+    typeMaintenanceState.draftDescription = typeMaintenanceRequest.description;
+    if (typeMaintenanceState.phase != TypeMaintenancePhase.CREATING
+            && typeMaintenanceState.phase != TypeMaintenancePhase.REVIEWING) {
+        if (typeMaintenanceRequest.keyEdit == TypeKeyEdit.MISSING) {
+            typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.MISSING_KEY;
+        } else if (typeMaintenanceRequest.keyEdit == TypeKeyEdit.ZERO) {
+            typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.ZERO_KEY;
+        } else if (typeMaintenanceRequest.keyEdit == TypeKeyEdit.INVALID) {
+            typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.INVALID_KEY;
         } else {
-            TypeMaintenanceState.draftCode = TypeMaintenanceRequest.normalizedCode;
+            typeMaintenanceState.draftCode = typeMaintenanceRequest.normalizedCode;
         }
     }
-    TransactionTypeRow.code = TypeMaintenanceState.draftCode;
-    if (TypeMaintenanceResult.diagnostic != TypeMaintenanceDiagnostic.Clear) {
-        TypeMaintenanceState.phase = TypeMaintenancePhase.Search;
-    } else if (TypeMaintenanceState.phase != TypeMaintenancePhase.Search
-            && TypeMaintenanceState.phase != TypeMaintenancePhase.Reviewing) {
-        if (TypeMaintenanceRequest.sameAsOriginal && TypeMaintenanceState.draftCode == TypeMaintenanceState.originalCode) {
-            TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.NoChanges;
-            if (TypeMaintenanceState.phase == TypeMaintenancePhase.Canceled) {
-                TypeMaintenanceState.phase = TypeMaintenancePhase.InvalidChanges;
-            } else if (TypeMaintenanceState.phase == TypeMaintenancePhase.Details) {
+    transactionTypeRow.code = typeMaintenanceState.draftCode;
+    if (typeMaintenanceResult.diagnostic != TypeMaintenanceDiagnostic.CLEAR) {
+        typeMaintenanceState.phase = TypeMaintenancePhase.SEARCH;
+    } else if (typeMaintenanceState.phase != TypeMaintenancePhase.SEARCH
+            && typeMaintenanceState.phase != TypeMaintenancePhase.REVIEWING) {
+        if (typeMaintenanceRequest.sameAsOriginal && typeMaintenanceState.draftCode == typeMaintenanceState.originalCode) {
+            typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.NO_CHANGES;
+            if (typeMaintenanceState.phase == TypeMaintenancePhase.CANCELED) {
+                typeMaintenanceState.phase = TypeMaintenancePhase.INVALID_CHANGES;
+            } else if (typeMaintenanceState.phase == TypeMaintenancePhase.DETAILS) {
                 clearTypeMaintenanceDraft;
             }
         } else {
-            TypeMaintenanceState.phase = TypeMaintenancePhase.InvalidChanges;
-            if (TypeMaintenanceRequest.descriptionEdit == TypeDescriptionEdit.Missing) {
-                TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.MissingDescription;
-            } else if (TypeMaintenanceRequest.descriptionEdit == TypeDescriptionEdit.Invalid) {
-                TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.InvalidDescription;
+            typeMaintenanceState.phase = TypeMaintenancePhase.INVALID_CHANGES;
+            if (typeMaintenanceRequest.descriptionEdit == TypeDescriptionEdit.MISSING) {
+                typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.MISSING_DESCRIPTION;
+            } else if (typeMaintenanceRequest.descriptionEdit == TypeDescriptionEdit.INVALID) {
+                typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.INVALID_DESCRIPTION;
             } else {
-                TypeMaintenanceState.phase = TypeMaintenancePhase.Reviewing;
+                typeMaintenanceState.phase = TypeMaintenancePhase.REVIEWING;
             }
         }
     }
 }
 
 atomic calculate prepareMissingTypeRetry(TypeMaintenanceState, TransactionTypeRow) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Search;
-    TransactionTypeRow.code = TypeMaintenanceState.draftCode;
+    typeMaintenanceState.phase = TypeMaintenancePhase.SEARCH;
+    transactionTypeRow.code = typeMaintenanceState.draftCode;
 }
 
 atomic calculate copyMaintainedType(TypeFoundValues, TypeMaintenanceOriginal) {
-    TypeMaintenanceOriginal.originalCode = TypeFoundValues.originalCode;
-    TypeMaintenanceOriginal.originalDescription = TypeFoundValues.originalDescription;
+    typeMaintenanceOriginal.originalCode = typeFoundValues.originalCode;
+    typeMaintenanceOriginal.originalDescription = typeFoundValues.originalDescription;
 }
 
 atomic calculate reportMaintainedType(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Details;
+    typeMaintenanceState.phase = TypeMaintenancePhase.DETAILS;
     clearTypeMaintenanceDraft;
 }
 atomic calculate reportTypeNotFound(TypeMaintenanceState, TypeMaintenanceResult) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Missing;
-    TypeMaintenanceState.originalCode = TypeBrowseEmpty;
-    TypeMaintenanceState.originalDescription = TypeBrowseEmpty;
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.NotFound;
+    typeMaintenanceState.phase = TypeMaintenancePhase.MISSING;
+    typeMaintenanceState.originalCode = TypeBrowseEmpty;
+    typeMaintenanceState.originalDescription = TypeBrowseEmpty;
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.NOT_FOUND;
 }
 atomic calculate beginTypeCreation(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Creating;
+    typeMaintenanceState.phase = TypeMaintenancePhase.CREATING;
 }
 atomic calculate beginTypeDeletion(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.ConfirmDelete;
+    typeMaintenanceState.phase = TypeMaintenancePhase.CONFIRM_DELETE;
     clearTypeMaintenanceDraft;
 }
 
 atomic calculate cancelTypeMaintenance(TypeMaintenanceState, TypeMaintenanceResult) {
-    if (TypeMaintenanceState.phase == TypeMaintenancePhase.Reviewing) {
-        TypeMaintenanceState.phase = TypeMaintenancePhase.Canceled;
-        TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.UpdateCanceled;
+    if (typeMaintenanceState.phase == TypeMaintenancePhase.REVIEWING) {
+        typeMaintenanceState.phase = TypeMaintenancePhase.CANCELED;
+        typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.UPDATE_CANCELED;
         clearTypeMaintenanceDraft;
-    } else if (TypeMaintenanceState.phase == TypeMaintenancePhase.ConfirmDelete) {
-        TypeMaintenanceState.phase = TypeMaintenancePhase.Search;
-        TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DeleteCanceled;
+    } else if (typeMaintenanceState.phase == TypeMaintenancePhase.CONFIRM_DELETE) {
+        typeMaintenanceState.phase = TypeMaintenancePhase.SEARCH;
+        typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DELETE_CANCELED;
         clearTypeMaintenanceDraft;
     } else {
         resetTypeMaintenance;
     }
 }
 atomic calculate chooseMaintainedTypeWrite(TypeMaintenanceState, TransactionTypeRow) {
-    TransactionTypeRow.code = TypeMaintenanceState.draftCode;
+    transactionTypeRow.code = typeMaintenanceState.draftCode;
 }
 atomic calculate chooseMaintainedTypeDelete(TypeMaintenanceState, TransactionTypeRow) {
-    TransactionTypeRow.code = TypeMaintenanceState.originalCode;
+    transactionTypeRow.code = typeMaintenanceState.originalCode;
 }
 atomic calculate applyMaintainedTypeDescription(TypeMaintenanceState, TransactionTypeRow) {
-    TransactionTypeRow.description = TypeMaintenanceState.draftDescription;
+    transactionTypeRow.description = typeMaintenanceState.draftDescription;
 }
 atomic calculate reportMaintainedTypeSaved(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Saved;
+    typeMaintenanceState.phase = TypeMaintenancePhase.SAVED;
 }
 atomic calculate reportMaintainWriteError(TypeMaintenanceState, TypeMaintenanceResult) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.SaveFailed;
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.SaveFailed;
+    typeMaintenanceState.phase = TypeMaintenancePhase.SAVE_FAILED;
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.SAVE_FAILED;
 }
 atomic calculate reportMaintainDeleteError(TypeMaintenanceState, TypeMaintenanceResult) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.DeleteFailed;
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DeleteFailed;
+    typeMaintenanceState.phase = TypeMaintenancePhase.DELETE_FAILED;
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DELETE_FAILED;
     clearTypeMaintenanceDraft;
 }
 atomic calculate reportMaintainDependents(TypeMaintenanceState, TypeMaintenanceResult) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Deleting;
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DependentRows;
+    typeMaintenanceState.phase = TypeMaintenancePhase.DELETING;
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.DEPENDENT_ROWS;
 }
 atomic calculate reportMaintainedTypeDeleted(TypeMaintenanceState) {
-    TypeMaintenanceState.phase = TypeMaintenancePhase.Deleted;
+    typeMaintenanceState.phase = TypeMaintenancePhase.DELETED;
     clearTypeMaintenanceDraft;
 }
 atomic calculate reportInvalidTypeMaintenance(TypeMaintenanceResult) {
-    TypeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.InvalidAction;
+    typeMaintenanceResult.diagnostic = TypeMaintenanceDiagnostic.INVALID_ACTION;
 }
 
-Scenario serial maintainTransactionType(TypeMaintenanceRequest, TypeMaintenanceState,
+Scenario maintainTransactionType(TypeMaintenanceRequest, TypeMaintenanceState,
         TransactionTypeRow, TransactionTypeCategory[], TypeMaintenanceResult) {
     beginTypeMaintenance;
-    if (TypeMaintenanceRequest.action == TypeMaintenanceAction.Submit && TypeMaintenanceState.phase != TypeMaintenancePhase.ConfirmDelete) {
-        if (TypeMaintenanceState.phase == TypeMaintenancePhase.Missing && TypeMaintenanceRequest.sameAsDraftKey) {
+    if (typeMaintenanceRequest.action == TypeMaintenanceAction.SUBMIT && typeMaintenanceState.phase != TypeMaintenancePhase.CONFIRM_DELETE) {
+        if (typeMaintenanceState.phase == TypeMaintenancePhase.MISSING && typeMaintenanceRequest.sameAsDraftKey) {
             prepareMissingTypeRetry;
         } else {
-            if (TypeMaintenanceState.phase == TypeMaintenancePhase.Missing) {
+            if (typeMaintenanceState.phase == TypeMaintenancePhase.MISSING) {
                 resetTypeMaintenance;
             }
             editTypeMaintenance;
         }
-        if (TypeMaintenanceState.phase == TypeMaintenancePhase.Search && TypeMaintenanceResult.diagnostic == TypeMaintenanceDiagnostic.Clear) {
+        if (typeMaintenanceState.phase == TypeMaintenancePhase.SEARCH && typeMaintenanceResult.diagnostic == TypeMaintenanceDiagnostic.CLEAR) {
             findMaintainedType;
-            if (TransactionTypeRow) {
+            if (transactionTypeRow) {
                 copyMaintainedType(transactionTypeRow, typeMaintenanceState);
                 reportMaintainedType;
             } else {
                 reportTypeNotFound;
             }
         }
-    } else if ((TypeMaintenanceRequest.action == TypeMaintenanceAction.Create || TypeMaintenanceRequest.action == TypeMaintenanceAction.ConfirmSave)
-            && TypeMaintenanceState.phase == TypeMaintenancePhase.Missing) {
+    } else if ((typeMaintenanceRequest.action == TypeMaintenanceAction.CREATE || typeMaintenanceRequest.action == TypeMaintenanceAction.CONFIRM_SAVE)
+            && typeMaintenanceState.phase == TypeMaintenancePhase.MISSING) {
         beginTypeCreation;
-    } else if ((TypeMaintenanceRequest.action == TypeMaintenanceAction.Create || TypeMaintenanceRequest.action == TypeMaintenanceAction.ConfirmSave)
-            && TypeMaintenanceState.phase == TypeMaintenancePhase.Reviewing) {
+    } else if ((typeMaintenanceRequest.action == TypeMaintenanceAction.CREATE || typeMaintenanceRequest.action == TypeMaintenanceAction.CONFIRM_SAVE)
+            && typeMaintenanceState.phase == TypeMaintenancePhase.REVIEWING) {
         chooseMaintainedTypeWrite;
         transaction {
             lockTransactionType;
-            if (TransactionTypeRow) {
+            if (transactionTypeRow) {
                 applyMaintainedTypeDescription;
                 saveTransactionType;
             } else {
@@ -218,39 +218,39 @@ Scenario serial maintainTransactionType(TypeMaintenanceRequest, TypeMaintenanceS
                 addMaintainedType;
             }
             reportMaintainedTypeSaved;
-        } fail(TypeMaintenanceResult) {
+        } fail(typeMaintenanceResult) {
             reportMaintainWriteError;
         }
-    } else if ((TypeMaintenanceRequest.action == TypeMaintenanceAction.Delete || TypeMaintenanceRequest.action == TypeMaintenanceAction.ConfirmDelete)
-            && TypeMaintenanceState.phase == TypeMaintenancePhase.Details) {
+    } else if ((typeMaintenanceRequest.action == TypeMaintenanceAction.DELETE || typeMaintenanceRequest.action == TypeMaintenanceAction.CONFIRM_DELETE)
+            && typeMaintenanceState.phase == TypeMaintenancePhase.DETAILS) {
         beginTypeDeletion;
-    } else if ((TypeMaintenanceRequest.action == TypeMaintenanceAction.Delete || TypeMaintenanceRequest.action == TypeMaintenanceAction.ConfirmDelete)
-            && TypeMaintenanceState.phase == TypeMaintenancePhase.ConfirmDelete) {
+    } else if ((typeMaintenanceRequest.action == TypeMaintenanceAction.DELETE || typeMaintenanceRequest.action == TypeMaintenanceAction.CONFIRM_DELETE)
+            && typeMaintenanceState.phase == TypeMaintenancePhase.CONFIRM_DELETE) {
         chooseMaintainedTypeDelete;
         transaction {
             lockTransactionType;
-            if (!TransactionTypeRow) {
+            if (!transactionTypeRow) {
                 reportMaintainDeleteError;
             } else {
                 readDependentTypeCategories;
-                if (TransactionTypeCategory[].length > 0) {
+                if (transactionTypeCategorys.length > 0) {
                     reportMaintainDependents;
                 } else {
                     removeTransactionType;
                     reportMaintainedTypeDeleted;
                 }
             }
-        } fail(TypeMaintenanceResult) {
+        } fail(typeMaintenanceResult) {
             reportMaintainDeleteError;
         }
-    } else if (TypeMaintenanceRequest.action == TypeMaintenanceAction.Cancel
-            && (TypeMaintenanceState.phase == TypeMaintenancePhase.Reviewing
-                || TypeMaintenanceState.phase == TypeMaintenancePhase.ConfirmDelete
-                || TypeMaintenanceState.phase == TypeMaintenancePhase.Details
-                || TypeMaintenanceState.phase == TypeMaintenancePhase.Creating
-                || TypeMaintenanceState.phase == TypeMaintenancePhase.Missing)) {
+    } else if (typeMaintenanceRequest.action == TypeMaintenanceAction.CANCEL
+            && (typeMaintenanceState.phase == TypeMaintenancePhase.REVIEWING
+                || typeMaintenanceState.phase == TypeMaintenancePhase.CONFIRM_DELETE
+                || typeMaintenanceState.phase == TypeMaintenancePhase.DETAILS
+                || typeMaintenanceState.phase == TypeMaintenancePhase.CREATING
+                || typeMaintenanceState.phase == TypeMaintenancePhase.MISSING)) {
         cancelTypeMaintenance;
-    } else if (TypeMaintenanceRequest.action != TypeMaintenanceAction.Open) {
+    } else if (typeMaintenanceRequest.action != TypeMaintenanceAction.OPEN) {
         reportInvalidTypeMaintenance;
     }
 }

@@ -1,11 +1,11 @@
 domain carddemo;
 
-Enum CardUpdateAction { Search, Select, Review, Cancel, Confirm }
-Enum CardUpdateState { Unloaded, Details, Invalid, AwaitingConfirmation, LockFailed, WriteFailed, Completed }
+Enum CardUpdateAction { SEARCH:"Search", SELECT:"Select", REVIEW:"Review", CANCEL:"Cancel", CONFIRM:"Confirm" }
+Enum CardUpdateState { UNLOADED:"Unloaded", DETAILS:"Details", INVALID:"Invalid", AWAITING_CONFIRMATION:"AwaitingConfirmation", LOCK_FAILED:"LockFailed", WRITE_FAILED:"WriteFailed", COMPLETED:"Completed" }
 Enum CardUpdateOutcome {
-    None, NoInput, AccountRequired, CardRequired, InvalidAccount, InvalidCard, Missing, ReadError,
-    Loaded, NoChange, NameRequired, NameAlphabetic, StatusInvalid, MonthInvalid, YearInvalid,
-    AwaitingConfirmation, LockFailed, Stale, WriteFailed, Saved
+    NONE:"None", NO_INPUT:"NoInput", ACCOUNT_REQUIRED:"AccountRequired", CARD_REQUIRED:"CardRequired", INVALID_ACCOUNT:"InvalidAccount", INVALID_CARD:"InvalidCard", MISSING:"Missing", READ_ERROR:"ReadError",
+    LOADED:"Loaded", NO_CHANGE:"NoChange", NAME_REQUIRED:"NameRequired", NAME_ALPHABETIC:"NameAlphabetic", STATUS_INVALID:"StatusInvalid", MONTH_INVALID:"MonthInvalid", YEAR_INVALID:"YearInvalid",
+    AWAITING_CONFIRMATION:"AwaitingConfirmation", LOCK_FAILED:"LockFailed", STALE:"Stale", WRITE_FAILED:"WriteFailed", SAVED:"Saved"
 }
 
 const String CardUpdateActive = "Y";
@@ -72,150 +72,150 @@ atomic update writeUpdatedCard(CardMasterRow);
 atomic query lockCardMasterRow(CardMasterRow);
 
 atomic calculate routeCardUpdate(CardUpdateFacts, CardUpdateImages, CardUpdateResult, CardMasterRow) {
-    CardUpdateResult.lookup = false;
-    CardUpdateResult.persist = false;
-    CardUpdateResult.noChange = false;
-    CardUpdateResult.outcome = CardUpdateOutcome.None;
-    CardUpdateResult.state = CardUpdateFacts.state;
-    if (CardUpdateFacts.action == CardUpdateAction.Search) {
-        CardUpdateResult.account = CardListZeroAccount;
-        CardUpdateResult.card = CardListZeroCard;
-        if (CardUpdateFacts.accountFilter == CardListFilter.Valid) {
-            CardUpdateResult.account = CardUpdateFacts.account;
+    cardUpdateResult.lookup = false;
+    cardUpdateResult.persist = false;
+    cardUpdateResult.noChange = false;
+    cardUpdateResult.outcome = CardUpdateOutcome.NONE;
+    cardUpdateResult.state = cardUpdateFacts.state;
+    if (cardUpdateFacts.action == CardUpdateAction.SEARCH) {
+        cardUpdateResult.account = CardListZeroAccount;
+        cardUpdateResult.card = CardListZeroCard;
+        if (cardUpdateFacts.accountFilter == CardListFilter.VALID) {
+            cardUpdateResult.account = cardUpdateFacts.account;
         }
-        if (CardUpdateFacts.cardFilter == CardListFilter.Valid) {
-            CardUpdateResult.card = CardUpdateFacts.card;
+        if (cardUpdateFacts.cardFilter == CardListFilter.VALID) {
+            cardUpdateResult.card = cardUpdateFacts.card;
         }
-        if (CardUpdateFacts.accountFilter == CardListFilter.Absent && CardUpdateFacts.cardFilter == CardListFilter.Absent) {
-            CardUpdateResult.outcome = CardUpdateOutcome.NoInput;
-        } else if (CardUpdateFacts.accountFilter == CardListFilter.Absent) {
-            CardUpdateResult.outcome = CardUpdateOutcome.AccountRequired;
-        } else if (CardUpdateFacts.accountFilter == CardListFilter.Invalid) {
-            CardUpdateResult.outcome = CardUpdateOutcome.InvalidAccount;
-        } else if (CardUpdateFacts.cardFilter == CardListFilter.Absent) {
-            CardUpdateResult.outcome = CardUpdateOutcome.CardRequired;
-        } else if (CardUpdateFacts.cardFilter == CardListFilter.Invalid) {
-            CardUpdateResult.outcome = CardUpdateOutcome.InvalidCard;
+        if (cardUpdateFacts.accountFilter == CardListFilter.ABSENT && cardUpdateFacts.cardFilter == CardListFilter.ABSENT) {
+            cardUpdateResult.outcome = CardUpdateOutcome.NO_INPUT;
+        } else if (cardUpdateFacts.accountFilter == CardListFilter.ABSENT) {
+            cardUpdateResult.outcome = CardUpdateOutcome.ACCOUNT_REQUIRED;
+        } else if (cardUpdateFacts.accountFilter == CardListFilter.INVALID) {
+            cardUpdateResult.outcome = CardUpdateOutcome.INVALID_ACCOUNT;
+        } else if (cardUpdateFacts.cardFilter == CardListFilter.ABSENT) {
+            cardUpdateResult.outcome = CardUpdateOutcome.CARD_REQUIRED;
+        } else if (cardUpdateFacts.cardFilter == CardListFilter.INVALID) {
+            cardUpdateResult.outcome = CardUpdateOutcome.INVALID_CARD;
         } else {
-            CardUpdateResult.lookup = true;
+            cardUpdateResult.lookup = true;
         }
-    } else if (CardUpdateFacts.action == CardUpdateAction.Select || CardUpdateFacts.action == CardUpdateAction.Cancel) {
-        CardUpdateResult.account = CardUpdateFacts.account;
-        CardUpdateResult.card = CardUpdateFacts.card;
-        CardUpdateResult.state = CardUpdateState.Details;
-        CardUpdateResult.lookup = true;
+    } else if (cardUpdateFacts.action == CardUpdateAction.SELECT || cardUpdateFacts.action == CardUpdateAction.CANCEL) {
+        cardUpdateResult.account = cardUpdateFacts.account;
+        cardUpdateResult.card = cardUpdateFacts.card;
+        cardUpdateResult.state = CardUpdateState.DETAILS;
+        cardUpdateResult.lookup = true;
     } else {
-        CardUpdateResult.account = CardUpdateFacts.beforeAccount;
-        CardUpdateResult.card = CardUpdateImages.beforeCard.card;
+        cardUpdateResult.account = cardUpdateFacts.beforeAccount;
+        cardUpdateResult.card = cardUpdateImages.beforeCard.card;
     }
-    CardMasterRow.card = CardUpdateFacts.card;
-    if (CardUpdateResult.lookup && !CardUpdateFacts.masterAvailable) {
-        CardUpdateResult.lookup = false;
-        CardUpdateResult.outcome = CardUpdateOutcome.ReadError;
+    cardMasterRow.card = cardUpdateFacts.card;
+    if (cardUpdateResult.lookup && !cardUpdateFacts.masterAvailable) {
+        cardUpdateResult.lookup = false;
+        cardUpdateResult.outcome = CardUpdateOutcome.READ_ERROR;
     }
 }
 
 atomic calculate reportCardUpdateLookup(CardMasterRow[], CardUpdateResult) {
-    CardUpdateResult.outcome = CardUpdateOutcome.Missing;
-    for (CardMasterRow row : CardMasterRow[]) {
-        CardUpdateResult.state = CardUpdateState.Details;
-        CardUpdateResult.outcome = CardUpdateOutcome.Loaded;
+    cardUpdateResult.outcome = CardUpdateOutcome.MISSING;
+    for (CardMasterRow row : cardMasterRows) {
+        cardUpdateResult.state = CardUpdateState.DETAILS;
+        cardUpdateResult.outcome = CardUpdateOutcome.LOADED;
     }
 }
 
 atomic calculate reviewCardUpdate(CardUpdateFacts, CardUpdateImages, CardUpdateResult) {
-    CardUpdateResult.noChange = CardUpdateImages.beforeCard.foldedName == CardUpdateImages.proposedCard.canonicalHolder
-        && CardUpdateFacts.beforeReviewExpiry == CardUpdateFacts.proposalReviewExpiry
-        && CardUpdateFacts.beforeReviewStatus == CardUpdateFacts.proposalReviewStatus;
-    if (CardUpdateResult.noChange) {
-        CardUpdateResult.outcome = CardUpdateOutcome.NoChange;
+    cardUpdateResult.noChange = cardUpdateImages.beforeCard.foldedName == cardUpdateImages.proposedCard.canonicalHolder
+        && cardUpdateFacts.beforeReviewExpiry == cardUpdateFacts.proposalReviewExpiry
+        && cardUpdateFacts.beforeReviewStatus == cardUpdateFacts.proposalReviewStatus;
+    if (cardUpdateResult.noChange) {
+        cardUpdateResult.outcome = CardUpdateOutcome.NO_CHANGE;
     }
-    if (CardUpdateResult.state == CardUpdateState.AwaitingConfirmation) {
-        CardUpdateResult.persist = CardUpdateFacts.action == CardUpdateAction.Confirm;
-        if (!CardUpdateResult.noChange) {
-            CardUpdateResult.outcome = CardUpdateOutcome.AwaitingConfirmation;
+    if (cardUpdateResult.state == CardUpdateState.AWAITING_CONFIRMATION) {
+        cardUpdateResult.persist = cardUpdateFacts.action == CardUpdateAction.CONFIRM;
+        if (!cardUpdateResult.noChange) {
+            cardUpdateResult.outcome = CardUpdateOutcome.AWAITING_CONFIRMATION;
         }
-    } else if (!CardUpdateResult.noChange) {
-        CardUpdateResult.state = CardUpdateState.Invalid;
-        if (!CardUpdateFacts.nameSupplied) {
-            CardUpdateResult.outcome = CardUpdateOutcome.NameRequired;
-        } else if (!CardUpdateFacts.nameAlphabetic) {
-            CardUpdateResult.outcome = CardUpdateOutcome.NameAlphabetic;
-        } else if (CardUpdateImages.proposedCard.status != CardUpdateActive && CardUpdateImages.proposedCard.status != CardUpdateInactive) {
-            CardUpdateResult.outcome = CardUpdateOutcome.StatusInvalid;
-        } else if (CardUpdateFacts.month < 1 || CardUpdateFacts.month > 12) {
-            CardUpdateResult.outcome = CardUpdateOutcome.MonthInvalid;
-        } else if (CardUpdateFacts.year < 1950 || CardUpdateFacts.year > 2099) {
-            CardUpdateResult.outcome = CardUpdateOutcome.YearInvalid;
+    } else if (!cardUpdateResult.noChange) {
+        cardUpdateResult.state = CardUpdateState.INVALID;
+        if (!cardUpdateFacts.nameSupplied) {
+            cardUpdateResult.outcome = CardUpdateOutcome.NAME_REQUIRED;
+        } else if (!cardUpdateFacts.nameAlphabetic) {
+            cardUpdateResult.outcome = CardUpdateOutcome.NAME_ALPHABETIC;
+        } else if (cardUpdateImages.proposedCard.status != CardUpdateActive && cardUpdateImages.proposedCard.status != CardUpdateInactive) {
+            cardUpdateResult.outcome = CardUpdateOutcome.STATUS_INVALID;
+        } else if (cardUpdateFacts.month < 1 || cardUpdateFacts.month > 12) {
+            cardUpdateResult.outcome = CardUpdateOutcome.MONTH_INVALID;
+        } else if (cardUpdateFacts.year < 1950 || cardUpdateFacts.year > 2099) {
+            cardUpdateResult.outcome = CardUpdateOutcome.YEAR_INVALID;
         } else {
-            CardUpdateResult.state = CardUpdateState.AwaitingConfirmation;
-            CardUpdateResult.outcome = CardUpdateOutcome.AwaitingConfirmation;
+            cardUpdateResult.state = CardUpdateState.AWAITING_CONFIRMATION;
+            cardUpdateResult.outcome = CardUpdateOutcome.AWAITING_CONFIRMATION;
         }
     }
 }
 
 atomic calculate checkLockedCardUpdate(CardMasterRow, CardUpdateImages, CardUpdateResult) {
-    CardUpdateResult.persist = false;
-    CardUpdateResult.state = CardUpdateState.LockFailed;
-    CardUpdateResult.outcome = CardUpdateOutcome.LockFailed;
-    if (CardUpdateResult.noChange) {
-        CardUpdateResult.state = CardUpdateState.Completed;
-        CardUpdateResult.outcome = CardUpdateOutcome.NoChange;
+    cardUpdateResult.persist = false;
+    cardUpdateResult.state = CardUpdateState.LOCK_FAILED;
+    cardUpdateResult.outcome = CardUpdateOutcome.LOCK_FAILED;
+    if (cardUpdateResult.noChange) {
+        cardUpdateResult.state = CardUpdateState.COMPLETED;
+        cardUpdateResult.outcome = CardUpdateOutcome.NO_CHANGE;
     }
-    if (CardMasterRow && CardMasterRow.card == CardUpdateImages.proposedCard.card) {
-        if (CardMasterRow.cvv != CardUpdateImages.beforeCard.cvv
-            || CardMasterRow.foldedName != CardUpdateImages.beforeCard.foldedName
-            || CardMasterRow.expiryKey != CardUpdateImages.beforeCard.expiryKey
-            || CardMasterRow.active != CardUpdateImages.beforeCard.active) {
-            CardUpdateResult.state = CardUpdateState.Details;
-            CardUpdateResult.outcome = CardUpdateOutcome.Stale;
+    if (cardMasterRow && cardMasterRow.card == cardUpdateImages.proposedCard.card) {
+        if (cardMasterRow.cvv != cardUpdateImages.beforeCard.cvv
+            || cardMasterRow.foldedName != cardUpdateImages.beforeCard.foldedName
+            || cardMasterRow.expiryKey != cardUpdateImages.beforeCard.expiryKey
+            || cardMasterRow.active != cardUpdateImages.beforeCard.active) {
+            cardUpdateResult.state = CardUpdateState.DETAILS;
+            cardUpdateResult.outcome = CardUpdateOutcome.STALE;
         } else {
-            CardUpdateResult.persist = true;
+            cardUpdateResult.persist = true;
         }
     }
 }
 
 atomic calculate applyApprovedCardUpdate(CardMasterPatch, CardUpdateImages) {
-    CardMasterPatch.account = CardUpdateImages.proposedCard.submittedAccount;
-    CardMasterPatch.name = CardUpdateImages.proposedCard.holder;
-    CardMasterPatch.foldedName = CardUpdateImages.proposedCard.canonicalHolder;
-    CardMasterPatch.cvv = CardUpdateBlankVerification;
-    CardMasterPatch.expires = CardUpdateImages.proposedCard.expiration;
-    CardMasterPatch.expiryKey = CardUpdateImages.proposedCard.expirationComponents;
-    CardMasterPatch.active = CardUpdateImages.proposedCard.status;
+    cardMasterPatch.account = cardUpdateImages.proposedCard.submittedAccount;
+    cardMasterPatch.name = cardUpdateImages.proposedCard.holder;
+    cardMasterPatch.foldedName = cardUpdateImages.proposedCard.canonicalHolder;
+    cardMasterPatch.cvv = CardUpdateBlankVerification;
+    cardMasterPatch.expires = cardUpdateImages.proposedCard.expiration;
+    cardMasterPatch.expiryKey = cardUpdateImages.proposedCard.expirationComponents;
+    cardMasterPatch.active = cardUpdateImages.proposedCard.status;
 }
 
 atomic calculate reportCardUpdateSaved(CardUpdateResult) {
-    CardUpdateResult.state = CardUpdateState.Completed;
-    CardUpdateResult.outcome = CardUpdateOutcome.Saved;
-    if (CardUpdateResult.noChange) {
-        CardUpdateResult.outcome = CardUpdateOutcome.NoChange;
+    cardUpdateResult.state = CardUpdateState.COMPLETED;
+    cardUpdateResult.outcome = CardUpdateOutcome.SAVED;
+    if (cardUpdateResult.noChange) {
+        cardUpdateResult.outcome = CardUpdateOutcome.NO_CHANGE;
     }
 }
 
 atomic calculate reportCardUpdateWriteFailure(CardUpdateResult) {
-    CardUpdateResult.persist = false;
-    CardUpdateResult.state = CardUpdateState.WriteFailed;
-    CardUpdateResult.outcome = CardUpdateOutcome.WriteFailed;
+    cardUpdateResult.persist = false;
+    cardUpdateResult.state = CardUpdateState.WRITE_FAILED;
+    cardUpdateResult.outcome = CardUpdateOutcome.WRITE_FAILED;
 }
 
-Scenario serial updateCard(CardUpdateFacts, CardUpdateImages, CardMasterRow, CardMasterRow[], CardUpdateResult) {
+Scenario updateCard(CardUpdateFacts, CardUpdateImages, CardMasterRow, CardMasterRow[], CardUpdateResult) {
     routeCardUpdate;
-    if (CardUpdateResult.lookup) {
+    if (cardUpdateResult.lookup) {
         findCardMasterRow;
         reportCardUpdateLookup;
-    } else if (CardUpdateFacts.action == CardUpdateAction.Review || CardUpdateFacts.action == CardUpdateAction.Confirm) {
+    } else if (cardUpdateFacts.action == CardUpdateAction.REVIEW || cardUpdateFacts.action == CardUpdateAction.CONFIRM) {
         reviewCardUpdate;
-        if (CardUpdateResult.persist) {
+        if (cardUpdateResult.persist) {
             transaction {
                 lockCardMasterRow;
                 checkLockedCardUpdate;
-                if (CardUpdateResult.persist) {
-                    applyApprovedCardUpdate(CardMasterRow, CardUpdateImages);
+                if (cardUpdateResult.persist) {
+                    applyApprovedCardUpdate(cardMasterRow, cardUpdateImages);
                     writeUpdatedCard;
                     reportCardUpdateSaved;
                 }
-            } fail(CardUpdateResult) {
+            } fail(cardUpdateResult) {
                 reportCardUpdateWriteFailure;
             }
         }

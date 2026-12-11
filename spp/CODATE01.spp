@@ -10,9 +10,7 @@ Contract SystemClockReply {
 }
 
 atomic calculate publishSystemClock(SystemClockSample, SystemClockReply) {
-    SystemClockReply.clock = SystemClockSample;
+    systemClockReply.clock = systemClockSample;
 }
 
-readonly Scenario serial inquireSystemClock(SystemClockSample, SystemClockReply) {
-    publishSystemClock;
-}
+readonly Scenario inquireSystemClock = publishSystemClock;

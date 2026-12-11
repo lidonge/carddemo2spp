@@ -2,9 +2,9 @@ domain carddemo;
 
 scope {
     local {
-        repository(argument(0, CardMasterRow.card), CardMasterRow[]) using journalRecords findCardMasterRow;
-        repository(argument(0, CardMasterRow.card), CardMasterRow) using journalRecords for update optional lockCardMasterRow;
-        at resource(carddemoDb) persist(upsert, argument(0, CardMasterRow.card)) writeUpdatedCard;
+        repository cardMasterRowArray where (card == cardMasterRow.card) using journalRecords findCardMasterRow;
+        repository cardMasterRow where (card == cardMasterRow.card) using journalRecords for update optional lockCardMasterRow;
+        at resource(carddemoDb) persist cardMasterRow upsert keys (card) writeUpdatedCard;
     }
 }
 

@@ -23,18 +23,16 @@ const long ThirdBalanceMagnitude = 102500;
 const long ThirdDebitMagnitude = 250000;
 
 atomic calculate planAccountExtract(AccountExtractFacts, AccountExtractPlan) {
-    if (AccountExtractFacts.cycleDebit == 0) {
-        AccountExtractPlan.retainedDebit = DefaultExtractDebit;
+    if (accountExtractFacts.cycleDebit == 0) {
+        accountExtractPlan.retainedDebit = DefaultExtractDebit;
     }
-    AccountExtractPlan.firstBalance = AccountExtractFacts.balance;
-    AccountExtractPlan.firstDebit = FirstArrayDebit;
-    AccountExtractPlan.secondBalance = AccountExtractFacts.balance;
-    AccountExtractPlan.secondDebit = SecondArrayDebit;
-    AccountExtractPlan.thirdBalance = -ThirdBalanceMagnitude;
-    AccountExtractPlan.thirdDebit = -ThirdDebitMagnitude;
-    AccountExtractPlan.emptyAmount = 0;
+    accountExtractPlan.firstBalance = accountExtractFacts.balance;
+    accountExtractPlan.firstDebit = FirstArrayDebit;
+    accountExtractPlan.secondBalance = accountExtractFacts.balance;
+    accountExtractPlan.secondDebit = SecondArrayDebit;
+    accountExtractPlan.thirdBalance = -ThirdBalanceMagnitude;
+    accountExtractPlan.thirdDebit = -ThirdDebitMagnitude;
+    accountExtractPlan.emptyAmount = 0;
 }
 
-readonly Scenario serial extractAccount(AccountExtractFacts, AccountExtractPlan) {
-    planAccountExtract;
-}
+readonly Scenario extractAccount = planAccountExtract;

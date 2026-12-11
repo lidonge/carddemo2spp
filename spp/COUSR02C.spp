@@ -1,7 +1,7 @@
 domain carddemo;
 Enum UserUpdateOutcome {
-    Lookup, Save, MissingUserId, MissingFirstName, MissingLastName, MissingPassword, MissingUserType,
-    Found, UserNotFound, LookupFailed, NoChanges, Updated, WriteFailed
+    LOOKUP:"Lookup", SAVE:"Save", MISSING_USER_ID:"MissingUserId", MISSING_FIRST_NAME:"MissingFirstName", MISSING_LAST_NAME:"MissingLastName", MISSING_PASSWORD:"MissingPassword", MISSING_USER_TYPE:"MissingUserType",
+    FOUND:"Found", USER_NOT_FOUND:"UserNotFound", LOOKUP_FAILED:"LookupFailed", NO_CHANGES:"NoChanges", UPDATED:"Updated", WRITE_FAILED:"WriteFailed"
 }
 Role UserUpdateRequest {
     business("Exact user security key") String userId;
@@ -37,75 +37,75 @@ atomic query lockUserSecurityRow(UserSecurityRow);
 atomic update writeUserSecurityRow(UserSecurityRow);
 
 atomic calculate assessUserUpdate(UserUpdateRequest, UserSecurityRow, UserUpdateResult) {
-    UserSecurityRow.userId = UserUpdateRequest.userId;
-    if (UserUpdateRequest.userIdMissing) {
-        UserUpdateResult.outcome = UserUpdateOutcome.MissingUserId;
-    } else if (!UserUpdateRequest.save) {
-        UserUpdateResult.outcome = UserUpdateOutcome.LookupFailed;
-        if (UserUpdateRequest.securityAvailable) {
-            UserUpdateResult.outcome = UserUpdateOutcome.Lookup;
+    userSecurityRow.userId = userUpdateRequest.userId;
+    if (userUpdateRequest.userIdMissing) {
+        userUpdateResult.outcome = UserUpdateOutcome.MISSING_USER_ID;
+    } else if (!userUpdateRequest.save) {
+        userUpdateResult.outcome = UserUpdateOutcome.LOOKUP_FAILED;
+        if (userUpdateRequest.securityAvailable) {
+            userUpdateResult.outcome = UserUpdateOutcome.LOOKUP;
         }
-    } else if (UserUpdateRequest.firstNameMissing) {
-        UserUpdateResult.outcome = UserUpdateOutcome.MissingFirstName;
-    } else if (UserUpdateRequest.lastNameMissing) {
-        UserUpdateResult.outcome = UserUpdateOutcome.MissingLastName;
-    } else if (UserUpdateRequest.passwordMissing) {
-        UserUpdateResult.outcome = UserUpdateOutcome.MissingPassword;
-    } else if (UserUpdateRequest.userTypeMissing) {
-        UserUpdateResult.outcome = UserUpdateOutcome.MissingUserType;
-    } else if (UserUpdateRequest.securityAvailable) {
-        UserUpdateResult.outcome = UserUpdateOutcome.Save;
+    } else if (userUpdateRequest.firstNameMissing) {
+        userUpdateResult.outcome = UserUpdateOutcome.MISSING_FIRST_NAME;
+    } else if (userUpdateRequest.lastNameMissing) {
+        userUpdateResult.outcome = UserUpdateOutcome.MISSING_LAST_NAME;
+    } else if (userUpdateRequest.passwordMissing) {
+        userUpdateResult.outcome = UserUpdateOutcome.MISSING_PASSWORD;
+    } else if (userUpdateRequest.userTypeMissing) {
+        userUpdateResult.outcome = UserUpdateOutcome.MISSING_USER_TYPE;
+    } else if (userUpdateRequest.securityAvailable) {
+        userUpdateResult.outcome = UserUpdateOutcome.SAVE;
     } else {
-        UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
+        userUpdateResult.outcome = UserUpdateOutcome.WRITE_FAILED;
     }
 }
 
 atomic calculate reportUserUpdateLookup(UserSecurityRow[], UserUpdateResult) {
-    UserUpdateResult.outcome = UserUpdateOutcome.UserNotFound;
-    for (UserSecurityRow user : UserSecurityRow[]) {
-        UserUpdateResult.outcome = UserUpdateOutcome.Found;
-        UserUpdateResult = user;
+    userUpdateResult.outcome = UserUpdateOutcome.USER_NOT_FOUND;
+    for (UserSecurityRow user : userSecurityRows) {
+        userUpdateResult.outcome = UserUpdateOutcome.FOUND;
+        userUpdateResult = user;
     }
 }
 
 atomic calculate compareUserUpdate(UserSecurityRow, UserUpdateRequest, UserUpdateResult) {
-    if (!UserSecurityRow) {
-        UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
-    } else if (UserSecurityRow.firstName == UserUpdateRequest.firstName
-        && UserSecurityRow.lastName == UserUpdateRequest.lastName
-        && UserSecurityRow.password == UserUpdateRequest.password
-        && UserSecurityRow.userType == UserUpdateRequest.userType) {
-        UserUpdateResult.outcome = UserUpdateOutcome.NoChanges;
+    if (!userSecurityRow) {
+        userUpdateResult.outcome = UserUpdateOutcome.WRITE_FAILED;
+    } else if (userSecurityRow.firstName == userUpdateRequest.firstName
+        && userSecurityRow.lastName == userUpdateRequest.lastName
+        && userSecurityRow.password == userUpdateRequest.password
+        && userSecurityRow.userType == userUpdateRequest.userType) {
+        userUpdateResult.outcome = UserUpdateOutcome.NO_CHANGES;
     }
 }
 
 atomic calculate applyUserSecurityPatch(UserSecurityPatch, UserUpdateRequest) {
-    UserSecurityPatch = UserUpdateRequest;
+    userSecurityPatch = userUpdateRequest;
 }
 
 atomic calculate reportUserUpdated(UserUpdateResult) {
-    UserUpdateResult.outcome = UserUpdateOutcome.Updated;
+    userUpdateResult.outcome = UserUpdateOutcome.UPDATED;
 }
 
 atomic calculate reportUserUpdateFailure(UserUpdateResult) {
-    UserUpdateResult.outcome = UserUpdateOutcome.WriteFailed;
+    userUpdateResult.outcome = UserUpdateOutcome.WRITE_FAILED;
 }
 
-Scenario serial updateSecurityUser(UserUpdateRequest, UserSecurityRow, UserSecurityRow[], UserUpdateResult) {
+Scenario updateSecurityUser(UserUpdateRequest, UserSecurityRow, UserSecurityRow[], UserUpdateResult) {
     assessUserUpdate;
-    if (UserUpdateResult.outcome == UserUpdateOutcome.Lookup) {
+    if (userUpdateResult.outcome == UserUpdateOutcome.LOOKUP) {
         findSignOnUser;
         reportUserUpdateLookup;
-    } else if (UserUpdateResult.outcome == UserUpdateOutcome.Save) {
+    } else if (userUpdateResult.outcome == UserUpdateOutcome.SAVE) {
         transaction {
             lockUserSecurityRow;
             compareUserUpdate;
-            if (UserUpdateResult.outcome == UserUpdateOutcome.Save) {
-                applyUserSecurityPatch(UserSecurityRow, UserUpdateRequest);
+            if (userUpdateResult.outcome == UserUpdateOutcome.SAVE) {
+                applyUserSecurityPatch(userSecurityRow, userUpdateRequest);
                 writeUserSecurityRow;
                 reportUserUpdated;
             }
-        } fail(UserUpdateResult) {
+        } fail(userUpdateResult) {
             reportUserUpdateFailure;
         }
     }

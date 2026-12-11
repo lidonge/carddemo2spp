@@ -11,9 +11,9 @@ Entity CardMasterRow {
     String expiryKey;
 }
 
-Enum CardDetailInput { Direct, Selected }
+Enum CardDetailInput { DIRECT:"Direct", SELECTED:"Selected" }
 Enum CardDetailOutcome {
-    Found, NoInput, AccountRequired, CardRequired, InvalidAccount, InvalidCard, Missing, ReadError
+    FOUND:"Found", NO_INPUT:"NoInput", ACCOUNT_REQUIRED:"AccountRequired", CARD_REQUIRED:"CardRequired", INVALID_ACCOUNT:"InvalidAccount", INVALID_CARD:"InvalidCard", MISSING:"Missing", READ_ERROR:"ReadError"
 }
 
 Role CardDetailRequest {
@@ -37,52 +37,52 @@ Contract CardDetailResult {
 atomic query findCardMasterRow(CardMasterRow, CardMasterRow[]);
 
 atomic calculate validateCardDetail(CardDetailRequest, CardDetailResult, CardMasterRow) {
-    CardDetailResult.outcome = CardDetailOutcome.Missing;
-    CardDetailResult.holder = null;
-    CardDetailResult.expiry = null;
-    CardDetailResult.status = null;
-    CardDetailResult.account = CardListZeroAccount;
-    CardDetailResult.card = CardListZeroCard;
-    if (CardDetailRequest.input == CardDetailInput.Selected) {
-        CardDetailResult.account = CardDetailRequest.account;
-        CardDetailResult.card = CardDetailRequest.card;
+    cardDetailResult.outcome = CardDetailOutcome.MISSING;
+    cardDetailResult.holder = null;
+    cardDetailResult.expiry = null;
+    cardDetailResult.status = null;
+    cardDetailResult.account = CardListZeroAccount;
+    cardDetailResult.card = CardListZeroCard;
+    if (cardDetailRequest.input == CardDetailInput.SELECTED) {
+        cardDetailResult.account = cardDetailRequest.account;
+        cardDetailResult.card = cardDetailRequest.card;
     } else {
-        if (CardDetailRequest.accountFilter == CardListFilter.Valid) {
-            CardDetailResult.account = CardDetailRequest.account;
+        if (cardDetailRequest.accountFilter == CardListFilter.VALID) {
+            cardDetailResult.account = cardDetailRequest.account;
         }
-        if (CardDetailRequest.cardFilter == CardListFilter.Valid) {
-            CardDetailResult.card = CardDetailRequest.card;
+        if (cardDetailRequest.cardFilter == CardListFilter.VALID) {
+            cardDetailResult.card = cardDetailRequest.card;
         }
-        if (CardDetailRequest.accountFilter == CardListFilter.Absent && CardDetailRequest.cardFilter == CardListFilter.Absent) {
-            CardDetailResult.outcome = CardDetailOutcome.NoInput;
-        } else if (CardDetailRequest.accountFilter == CardListFilter.Absent) {
-            CardDetailResult.outcome = CardDetailOutcome.AccountRequired;
-        } else if (CardDetailRequest.accountFilter == CardListFilter.Invalid) {
-            CardDetailResult.outcome = CardDetailOutcome.InvalidAccount;
-        } else if (CardDetailRequest.cardFilter == CardListFilter.Absent) {
-            CardDetailResult.outcome = CardDetailOutcome.CardRequired;
-        } else if (CardDetailRequest.cardFilter == CardListFilter.Invalid) {
-            CardDetailResult.outcome = CardDetailOutcome.InvalidCard;
+        if (cardDetailRequest.accountFilter == CardListFilter.ABSENT && cardDetailRequest.cardFilter == CardListFilter.ABSENT) {
+            cardDetailResult.outcome = CardDetailOutcome.NO_INPUT;
+        } else if (cardDetailRequest.accountFilter == CardListFilter.ABSENT) {
+            cardDetailResult.outcome = CardDetailOutcome.ACCOUNT_REQUIRED;
+        } else if (cardDetailRequest.accountFilter == CardListFilter.INVALID) {
+            cardDetailResult.outcome = CardDetailOutcome.INVALID_ACCOUNT;
+        } else if (cardDetailRequest.cardFilter == CardListFilter.ABSENT) {
+            cardDetailResult.outcome = CardDetailOutcome.CARD_REQUIRED;
+        } else if (cardDetailRequest.cardFilter == CardListFilter.INVALID) {
+            cardDetailResult.outcome = CardDetailOutcome.INVALID_CARD;
         }
     }
-    CardMasterRow.card = CardDetailResult.card;
-    if (CardDetailResult.outcome == CardDetailOutcome.Missing && !CardDetailRequest.masterAvailable) {
-        CardDetailResult.outcome = CardDetailOutcome.ReadError;
+    cardMasterRow.card = cardDetailResult.card;
+    if (cardDetailResult.outcome == CardDetailOutcome.MISSING && !cardDetailRequest.masterAvailable) {
+        cardDetailResult.outcome = CardDetailOutcome.READ_ERROR;
     }
 }
 
 atomic calculate projectCardDetail(CardMasterRow[], CardDetailResult) {
-    for (CardMasterRow row : CardMasterRow[]) {
-        CardDetailResult.holder = row.name;
-        CardDetailResult.expiry = row.expires;
-        CardDetailResult.status = row.active;
-        CardDetailResult.outcome = CardDetailOutcome.Found;
+    for (CardMasterRow row : cardMasterRows) {
+        cardDetailResult.holder = row.name;
+        cardDetailResult.expiry = row.expires;
+        cardDetailResult.status = row.active;
+        cardDetailResult.outcome = CardDetailOutcome.FOUND;
     }
 }
 
-readonly Scenario serial viewCardDetail(CardDetailRequest, CardMasterRow, CardMasterRow[], CardDetailResult) {
+readonly Scenario viewCardDetail(CardDetailRequest, CardMasterRow, CardMasterRow[], CardDetailResult) {
     validateCardDetail;
-    if (CardDetailResult.outcome == CardDetailOutcome.Missing) {
+    if (cardDetailResult.outcome == CardDetailOutcome.MISSING) {
         findCardMasterRow;
         projectCardDetail;
     }

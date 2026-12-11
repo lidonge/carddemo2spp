@@ -1,9 +1,9 @@
 domain carddemo;
 
-Enum CardListAction { Refresh, Next, Previous }
-Enum CardListFilter { Absent, Valid, Invalid }
-Enum CardListRead { End, Failed }
-Enum CardListOutcome { Listed, InvalidAccount, InvalidCard, NoMore, NoMatches, AtStart, ReadEnd, ReadError }
+Enum CardListAction { REFRESH:"Refresh", NEXT:"Next", PREVIOUS:"Previous" }
+Enum CardListFilter { ABSENT:"Absent", VALID:"Valid", INVALID:"Invalid" }
+Enum CardListRead { END:"End", FAILED:"Failed" }
+Enum CardListOutcome { LISTED:"Listed", INVALID_ACCOUNT:"InvalidAccount", INVALID_CARD:"InvalidCard", NO_MORE:"NoMore", NO_MATCHES:"NoMatches", AT_START:"AtStart", READ_END:"ReadEnd", READ_ERROR:"ReadError" }
 
 Role CardListRequest {
     CardListAction action;
@@ -49,42 +49,42 @@ const String CardListZeroAccount = "00000000000";
 const String CardListZeroCard = "0000000000000000";
 
 atomic calculate prepareCardList(CardListRequest, CardListCursor, CardListResponse) {
-    CardListResponse.account = CardListZeroAccount;
-    CardListResponse.card = CardListZeroCard;
-    CardListResponse.outcome = CardListOutcome.Listed;
-    CardListResponse.rowCount = 0;
-    CardListResponse.anchor = CardListEmptyKey;
-    CardListResponse.browse = false;
-    CardListResponse.descending = false;
-    CardListResponse.atStart = false;
+    cardListResponse.account = CardListZeroAccount;
+    cardListResponse.card = CardListZeroCard;
+    cardListResponse.outcome = CardListOutcome.LISTED;
+    cardListResponse.rowCount = 0;
+    cardListResponse.anchor = CardListEmptyKey;
+    cardListResponse.browse = false;
+    cardListResponse.descending = false;
+    cardListResponse.atStart = false;
 
-    if (CardListRequest.accountFilter == CardListFilter.Valid) {
-        CardListResponse.account = CardListRequest.account;
+    if (cardListRequest.accountFilter == CardListFilter.VALID) {
+        cardListResponse.account = cardListRequest.account;
     }
-    if (CardListRequest.cardFilter == CardListFilter.Valid) {
-        CardListResponse.card = CardListRequest.card;
+    if (cardListRequest.cardFilter == CardListFilter.VALID) {
+        cardListResponse.card = cardListRequest.card;
     }
-    if (CardListRequest.accountFilter == CardListFilter.Invalid) {
-        CardListResponse.outcome = CardListOutcome.InvalidAccount;
-    } else if (CardListRequest.cardFilter == CardListFilter.Invalid) {
-        CardListResponse.outcome = CardListOutcome.InvalidCard;
+    if (cardListRequest.accountFilter == CardListFilter.INVALID) {
+        cardListResponse.outcome = CardListOutcome.INVALID_ACCOUNT;
+    } else if (cardListRequest.cardFilter == CardListFilter.INVALID) {
+        cardListResponse.outcome = CardListOutcome.INVALID_CARD;
     } else {
-        CardListResponse.browse = true;
-        CardListResponse.anchor = CardListCursor.firstCard;
-        if (CardListRequest.action == CardListAction.Next && CardListCursor.hasNext) {
-            CardListResponse.anchor = CardListCursor.lastCard;
-            CardListCursor.page = (CardListCursor.page + 1) % CardListPageModulus;
-        } else if (CardListRequest.action == CardListAction.Previous) {
-            CardListResponse.atStart = CardListCursor.page == 1;
-            if (!CardListResponse.atStart) {
-                CardListResponse.descending = true;
-                if (CardListCursor.page == 0) {
-                    CardListCursor.page = 1;
+        cardListResponse.browse = true;
+        cardListResponse.anchor = cardListCursor.firstCard;
+        if (cardListRequest.action == CardListAction.NEXT && cardListCursor.hasNext) {
+            cardListResponse.anchor = cardListCursor.lastCard;
+            cardListCursor.page = (cardListCursor.page + 1) % CardListPageModulus;
+        } else if (cardListRequest.action == CardListAction.PREVIOUS) {
+            cardListResponse.atStart = cardListCursor.page == 1;
+            if (!cardListResponse.atStart) {
+                cardListResponse.descending = true;
+                if (cardListCursor.page == 0) {
+                    cardListCursor.page = 1;
                 } else {
-                    CardListCursor.page = CardListCursor.page - 1;
+                    cardListCursor.page = cardListCursor.page - 1;
                 }
-                CardListCursor.lastCard = CardListCursor.firstCard;
-                CardListCursor.lastAccount = CardListCursor.firstAccount;
+                cardListCursor.lastCard = cardListCursor.firstCard;
+                cardListCursor.lastAccount = cardListCursor.firstAccount;
             }
         }
     }
@@ -94,77 +94,75 @@ atomic calculate readForwardCardPage(CardListRequest, CardListCursor, CardListRe
     String lastCard = CardListEmptyKey;
     String lastAccount = CardListZeroAccount;
     boolean lookahead = false;
-    for (CardListRow row : CardListRow[]) {
+    for (CardListRow row : cardListRows) {
         row.position = 0;
         if (!lookahead) {
             lastCard = row.card;
             lastAccount = row.account;
-            if (CardListResponse.rowCount == CardListPageSize) {
+            if (cardListResponse.rowCount == CardListPageSize) {
                 lookahead = true;
-            } else if ((CardListRequest.accountFilter == CardListFilter.Absent || row.account == CardListResponse.account)
-                    && (CardListRequest.cardFilter == CardListFilter.Absent || row.card == CardListResponse.card)) {
-                CardListResponse.rowCount = CardListResponse.rowCount + 1;
-                row.position = CardListResponse.rowCount;
+            } else if ((cardListRequest.accountFilter == CardListFilter.ABSENT || row.account == cardListResponse.account)
+                    && (cardListRequest.cardFilter == CardListFilter.ABSENT || row.card == cardListResponse.card)) {
+                cardListResponse.rowCount = cardListResponse.rowCount + 1;
+                row.position = cardListResponse.rowCount;
                 if (row.position == 1) {
-                    CardListCursor.firstCard = row.card;
-                    CardListCursor.firstAccount = row.account;
+                    cardListCursor.firstCard = row.card;
+                    cardListCursor.firstAccount = row.account;
                 }
             }
         }
     }
-    if (CardListResponse.rowCount > 0 && CardListCursor.page == 0) {
-        CardListCursor.page = 1;
+    if (cardListResponse.rowCount > 0 && cardListCursor.page == 0) {
+        cardListCursor.page = 1;
     }
-    CardListCursor.hasNext = lookahead || CardListReadResult.status == CardListRead.Failed;
-    if (CardListReadResult.status != CardListRead.Failed || CardListResponse.rowCount == CardListPageSize) {
-        CardListCursor.lastCard = lastCard;
-        CardListCursor.lastAccount = lastAccount;
+    cardListCursor.hasNext = lookahead || cardListReadResult.status == CardListRead.FAILED;
+    if (cardListReadResult.status != CardListRead.FAILED || cardListResponse.rowCount == CardListPageSize) {
+        cardListCursor.lastCard = lastCard;
+        cardListCursor.lastAccount = lastAccount;
     }
     if (!lookahead) {
-        if (CardListReadResult.status == CardListRead.Failed) {
-            CardListResponse.outcome = CardListOutcome.ReadError;
-        } else if (CardListCursor.page == 1 && CardListResponse.rowCount == 0) {
-            CardListResponse.outcome = CardListOutcome.NoMatches;
+        if (cardListReadResult.status == CardListRead.FAILED) {
+            cardListResponse.outcome = CardListOutcome.READ_ERROR;
+        } else if (cardListCursor.page == 1 && cardListResponse.rowCount == 0) {
+            cardListResponse.outcome = CardListOutcome.NO_MATCHES;
         } else {
-            CardListResponse.outcome = CardListOutcome.NoMore;
+            cardListResponse.outcome = CardListOutcome.NO_MORE;
         }
     }
-    if (CardListResponse.atStart) {
-        CardListResponse.outcome = CardListOutcome.AtStart;
+    if (cardListResponse.atStart) {
+        cardListResponse.outcome = CardListOutcome.AT_START;
     }
 }
 
 atomic calculate readPreviousCardPage(CardListRequest, CardListCursor, CardListReadResult, CardListRow[], CardListResponse) {
-    CardListCursor.hasNext = true;
-    for (CardListRow row : CardListRow[]) {
+    cardListCursor.hasNext = true;
+    for (CardListRow row : cardListRows) {
         row.position = 0;
-        if (CardListResponse.rowCount < CardListPageSize
-                && (CardListRequest.accountFilter == CardListFilter.Absent || row.account == CardListResponse.account)
-                && (CardListRequest.cardFilter == CardListFilter.Absent || row.card == CardListResponse.card)) {
-            row.position = CardListPageSize - CardListResponse.rowCount;
-            CardListResponse.rowCount = CardListResponse.rowCount + 1;
+        if (cardListResponse.rowCount < CardListPageSize
+                && (cardListRequest.accountFilter == CardListFilter.ABSENT || row.account == cardListResponse.account)
+                && (cardListRequest.cardFilter == CardListFilter.ABSENT || row.card == cardListResponse.card)) {
+            row.position = CardListPageSize - cardListResponse.rowCount;
+            cardListResponse.rowCount = cardListResponse.rowCount + 1;
             if (row.position == 1) {
-                CardListCursor.firstCard = row.card;
-                CardListCursor.firstAccount = row.account;
+                cardListCursor.firstCard = row.card;
+                cardListCursor.firstAccount = row.account;
             }
         }
     }
-    if (CardListResponse.rowCount < CardListPageSize) {
-        if (CardListReadResult.status == CardListRead.Failed) {
-            CardListResponse.outcome = CardListOutcome.ReadError;
+    if (cardListResponse.rowCount < CardListPageSize) {
+        if (cardListReadResult.status == CardListRead.FAILED) {
+            cardListResponse.outcome = CardListOutcome.READ_ERROR;
         } else {
-            CardListResponse.outcome = CardListOutcome.ReadEnd;
+            cardListResponse.outcome = CardListOutcome.READ_END;
         }
     }
 }
 
-readonly Scenario serial planCardList(CardListRequest, CardListCursor, CardListResponse) {
-    prepareCardList;
-}
+readonly Scenario planCardList = prepareCardList;
 
-readonly Scenario serial completeCardList(CardListRequest, CardListCursor, CardListReadResult, CardListRow[], CardListResponse) {
-    if (CardListResponse.browse) {
-        if (CardListResponse.descending) {
+readonly Scenario completeCardList(CardListRequest, CardListCursor, CardListReadResult, CardListRow[], CardListResponse) {
+    if (cardListResponse.browse) {
+        if (cardListResponse.descending) {
             readPreviousCardPage;
         } else {
             readForwardCardPage;

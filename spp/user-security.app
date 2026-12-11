@@ -2,11 +2,11 @@ domain carddemo;
 
 scope {
     local {
-        at resource(carddemoDb) persist(insert, argument(0, UserSecurityRow.userId)) insertUserSecurityRow;
-        repository(argument(0, UserSecurityRow.userId), UserSecurityRow) using journalRecords for update optional lockUserSecurityRow;
-        at resource(carddemoDb) persist(upsert, argument(0, UserSecurityRow.userId)) writeUserSecurityRow;
-        at resource(carddemoDb) persist(delete, argument(0, UserSecurityRow.userId)) deleteUserSecurityRow;
-        repository(argument(0, UserSecurityRow.userId), UserSecurityRow[]) using journalRecords findSignOnUser;
+        at resource(carddemoDb) persist userSecurityRow insert keys (userId) insertUserSecurityRow;
+        repository userSecurityRow where (userId == userSecurityRow.userId) using journalRecords for update optional lockUserSecurityRow;
+        at resource(carddemoDb) persist userSecurityRow upsert keys (userId) writeUserSecurityRow;
+        at resource(carddemoDb) persist userSecurityRow delete keys (userId) deleteUserSecurityRow;
+        repository userSecurityRowArray where (userId == userSecurityRow.userId) using journalRecords findSignOnUser;
     }
 }
 

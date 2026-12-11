@@ -1,10 +1,10 @@
 domain carddemo;
 
-Enum UserBrowseDirection { Search, Next, Previous }
-Enum UserBrowseStart { Ready, Missing, Failed, ReverseKeyMissing }
+Enum UserBrowseDirection { SEARCH:"Search", NEXT:"Next", PREVIOUS:"Previous" }
+Enum UserBrowseStart { READY:"Ready", MISSING:"Missing", FAILED:"Failed", REVERSE_KEY_MISSING:"ReverseKeyMissing" }
 Enum UserBrowseOutcome {
-    Listed, InvalidSelection, AlreadyAtTop, AlreadyAtBottom,
-    StartNotFound, BrowseFailed, ReachedTop, ReachedBottom, UpdateUser, DeleteUser
+    LISTED:"Listed", INVALID_SELECTION:"InvalidSelection", ALREADY_AT_TOP:"AlreadyAtTop", ALREADY_AT_BOTTOM:"AlreadyAtBottom",
+    START_NOT_FOUND:"StartNotFound", BROWSE_FAILED:"BrowseFailed", REACHED_TOP:"ReachedTop", REACHED_BOTTOM:"ReachedBottom", UPDATE_USER:"UpdateUser", DELETE_USER:"DeleteUser"
 }
 
 Role UserBrowseFacts {
@@ -34,88 +34,88 @@ const String UppercaseDeleteSelection = "D";
 const String LowercaseDeleteSelection = "d";
 
 atomic calculate selectUserBrowseAction(UserBrowseFacts, UserBrowsePlan) {
-    UserBrowsePlan.outcome = UserBrowseOutcome.Listed;
-    UserBrowsePlan.page = UserBrowseFacts.priorPage;
-    UserBrowsePlan.hasNext = UserBrowseFacts.priorHasNext;
-    UserBrowsePlan.rowCount = 0;
-    UserBrowsePlan.saveFirst = false;
-    UserBrowsePlan.saveLast = false;
-    if (UserBrowseFacts.direction == UserBrowseDirection.Search) {
-        if (UserBrowseFacts.selected) {
-            if (UserBrowseFacts.selectionCode == UppercaseUpdateSelection
-                || UserBrowseFacts.selectionCode == LowercaseUpdateSelection) {
-                UserBrowsePlan.outcome = UserBrowseOutcome.UpdateUser;
-            } else if (UserBrowseFacts.selectionCode == UppercaseDeleteSelection
-                || UserBrowseFacts.selectionCode == LowercaseDeleteSelection) {
-                UserBrowsePlan.outcome = UserBrowseOutcome.DeleteUser;
+    userBrowsePlan.outcome = UserBrowseOutcome.LISTED;
+    userBrowsePlan.page = userBrowseFacts.priorPage;
+    userBrowsePlan.hasNext = userBrowseFacts.priorHasNext;
+    userBrowsePlan.rowCount = 0;
+    userBrowsePlan.saveFirst = false;
+    userBrowsePlan.saveLast = false;
+    if (userBrowseFacts.direction == UserBrowseDirection.SEARCH) {
+        if (userBrowseFacts.selected) {
+            if (userBrowseFacts.selectionCode == UppercaseUpdateSelection
+                || userBrowseFacts.selectionCode == LowercaseUpdateSelection) {
+                userBrowsePlan.outcome = UserBrowseOutcome.UPDATE_USER;
+            } else if (userBrowseFacts.selectionCode == UppercaseDeleteSelection
+                || userBrowseFacts.selectionCode == LowercaseDeleteSelection) {
+                userBrowsePlan.outcome = UserBrowseOutcome.DELETE_USER;
             } else {
-                UserBrowsePlan.outcome = UserBrowseOutcome.InvalidSelection;
+                userBrowsePlan.outcome = UserBrowseOutcome.INVALID_SELECTION;
             }
         }
-        if (UserBrowsePlan.outcome != UserBrowseOutcome.UpdateUser
-            && UserBrowsePlan.outcome != UserBrowseOutcome.DeleteUser) {
-            UserBrowsePlan.page = 0;
+        if (userBrowsePlan.outcome != UserBrowseOutcome.UPDATE_USER
+            && userBrowsePlan.outcome != UserBrowseOutcome.DELETE_USER) {
+            userBrowsePlan.page = 0;
         }
-    } else if (UserBrowseFacts.direction == UserBrowseDirection.Previous) {
-        UserBrowsePlan.hasNext = true;
-        if (UserBrowseFacts.priorPage <= 1) {
-            UserBrowsePlan.outcome = UserBrowseOutcome.AlreadyAtTop;
+    } else if (userBrowseFacts.direction == UserBrowseDirection.PREVIOUS) {
+        userBrowsePlan.hasNext = true;
+        if (userBrowseFacts.priorPage <= 1) {
+            userBrowsePlan.outcome = UserBrowseOutcome.ALREADY_AT_TOP;
         }
-    } else if (!UserBrowseFacts.priorHasNext) {
-        UserBrowsePlan.outcome = UserBrowseOutcome.AlreadyAtBottom;
+    } else if (!userBrowseFacts.priorHasNext) {
+        userBrowsePlan.outcome = UserBrowseOutcome.ALREADY_AT_BOTTOM;
     }
 }
 
 atomic calculate completeUserBrowse(UserBrowseFacts, UserBrowsePlan) {
-    boolean backward = UserBrowseFacts.direction == UserBrowseDirection.Previous;
-    if (UserBrowseFacts.startResult == UserBrowseStart.Failed
-        || UserBrowseFacts.startResult == UserBrowseStart.ReverseKeyMissing) {
-        UserBrowsePlan.outcome = UserBrowseOutcome.BrowseFailed;
-    } else if (UserBrowseFacts.startResult == UserBrowseStart.Missing) {
-        UserBrowsePlan.outcome = UserBrowseOutcome.StartNotFound;
-        if (UserBrowseFacts.direction == UserBrowseDirection.Next) {
-            UserBrowsePlan.outcome = UserBrowseOutcome.BrowseFailed;
+    boolean backward = userBrowseFacts.direction == UserBrowseDirection.PREVIOUS;
+    if (userBrowseFacts.startResult == UserBrowseStart.FAILED
+        || userBrowseFacts.startResult == UserBrowseStart.REVERSE_KEY_MISSING) {
+        userBrowsePlan.outcome = UserBrowseOutcome.BROWSE_FAILED;
+    } else if (userBrowseFacts.startResult == UserBrowseStart.MISSING) {
+        userBrowsePlan.outcome = UserBrowseOutcome.START_NOT_FOUND;
+        if (userBrowseFacts.direction == UserBrowseDirection.NEXT) {
+            userBrowsePlan.outcome = UserBrowseOutcome.BROWSE_FAILED;
         }
         if (!backward) {
-            UserBrowsePlan.hasNext = false;
+            userBrowsePlan.hasNext = false;
         }
     } else {
-        int rows = UserBrowseFacts.availableRows;
+        int rows = userBrowseFacts.availableRows;
         boolean full = rows >= UserBrowsePageSize;
         boolean more = rows > UserBrowsePageSize;
-        UserBrowsePlan.rowCount = rows;
+        userBrowsePlan.rowCount = rows;
         if (full) {
-            UserBrowsePlan.rowCount = UserBrowsePageSize;
+            userBrowsePlan.rowCount = UserBrowsePageSize;
         }
         if (backward) {
-            UserBrowsePlan.saveFirst = full;
-            UserBrowsePlan.saveLast = rows > 0;
+            userBrowsePlan.saveFirst = full;
+            userBrowsePlan.saveLast = rows > 0;
             if (more) {
-                UserBrowsePlan.page = UserBrowsePlan.page - 1;
+                userBrowsePlan.page = userBrowsePlan.page - 1;
             } else {
-                UserBrowsePlan.outcome = UserBrowseOutcome.ReachedTop;
+                userBrowsePlan.outcome = UserBrowseOutcome.REACHED_TOP;
                 if (full) {
-                    UserBrowsePlan.page = 1;
+                    userBrowsePlan.page = 1;
                 }
             }
         } else {
-            UserBrowsePlan.saveFirst = rows > 0;
-            UserBrowsePlan.saveLast = full;
-            UserBrowsePlan.hasNext = more;
+            userBrowsePlan.saveFirst = rows > 0;
+            userBrowsePlan.saveLast = full;
+            userBrowsePlan.hasNext = more;
             if (rows > 0) {
-                UserBrowsePlan.page = (UserBrowsePlan.page + 1) % UserBrowsePageModulus;
+                userBrowsePlan.page = (userBrowsePlan.page + 1) % UserBrowsePageModulus;
             }
             if (!more) {
-                UserBrowsePlan.outcome = UserBrowseOutcome.ReachedBottom;
+                userBrowsePlan.outcome = UserBrowseOutcome.REACHED_BOTTOM;
             }
         }
     }
 }
 
-readonly Scenario serial browseSecurityUsers(UserBrowseFacts, UserBrowsePlan) {
+readonly Scenario browseSecurityUsers(UserBrowseFacts, UserBrowsePlan) {
     selectUserBrowseAction;
-    if (UserBrowsePlan.outcome == UserBrowseOutcome.Listed
-        || UserBrowsePlan.outcome == UserBrowseOutcome.InvalidSelection) {
+    if (userBrowsePlan.outcome == UserBrowseOutcome.LISTED
+        || userBrowsePlan.outcome == UserBrowseOutcome.INVALID_SELECTION) {
         completeUserBrowse;
     }
 }

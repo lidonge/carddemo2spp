@@ -6,9 +6,7 @@ Role UnloadSummary { boolean accountNumeric; }
 Contract UnloadSelection { boolean exported; }
 
 atomic calculate selectUnloadSummary(UnloadSummary, UnloadSelection) {
-    UnloadSelection.exported = UnloadSummary.accountNumeric;
+    unloadSelection.exported = unloadSummary.accountNumeric;
 }
 
-readonly Scenario serial planSummaryUnload(UnloadSummary, UnloadSelection) {
-    selectUnloadSummary;
-}
+readonly Scenario planSummaryUnload = selectUnloadSummary;

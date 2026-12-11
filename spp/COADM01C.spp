@@ -7,13 +7,11 @@ Role AdminMenuOption {
 }
 
 atomic calculate assessAdminMenuOption(AdminMenuOption, MenuOptionResult) {
-    if (AdminMenuOption.option < 1 || AdminMenuOption.option > AdminMenuOptionCount) {
-        MenuOptionResult.outcome = MenuOptionOutcome.Invalid;
+    if (adminMenuOption.option < 1 || adminMenuOption.option > AdminMenuOptionCount) {
+        menuOptionResult.outcome = MenuOptionOutcome.INVALID;
     } else {
-        MenuOptionResult.outcome = MenuOptionOutcome.Accepted;
+        menuOptionResult.outcome = MenuOptionOutcome.ACCEPTED;
     }
 }
 
-readonly Scenario serial validateAdminMenuOption(AdminMenuOption, MenuOptionResult) {
-    assessAdminMenuOption;
-}
+readonly Scenario validateAdminMenuOption = assessAdminMenuOption;

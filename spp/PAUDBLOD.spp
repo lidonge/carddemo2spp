@@ -4,7 +4,7 @@ domain carddemo;
 // under its summary. A segment that is already present is kept unchanged and the load continues; a detail
 // whose summary key is not numeric is skipped. Summaries are inserted whatever their key.
 // Source behaviour kept: a detail whose summary is not in the database is dropped without a message.
-Enum SegmentLoadOutcome { Inserted, AlreadyPresent, Skipped, Dropped }
+Enum SegmentLoadOutcome { INSERTED:"Inserted", ALREADY_PRESENT:"AlreadyPresent", SKIPPED:"Skipped", DROPPED:"Dropped" }
 
 Role SegmentLoad {
     boolean summaryKeyNumeric;
@@ -14,17 +14,15 @@ Role SegmentLoad {
 Contract SegmentLoadResult { SegmentLoadOutcome outcome; }
 
 atomic calculate settleSegmentLoad(SegmentLoad, SegmentLoadResult) {
-    if (!SegmentLoad.summaryKeyNumeric) {
-        SegmentLoadResult.outcome = SegmentLoadOutcome.Skipped;
-    } else if (!SegmentLoad.summaryFound) {
-        SegmentLoadResult.outcome = SegmentLoadOutcome.Dropped;
-    } else if (SegmentLoad.alreadyPresent) {
-        SegmentLoadResult.outcome = SegmentLoadOutcome.AlreadyPresent;
+    if (!segmentLoad.summaryKeyNumeric) {
+        segmentLoadResult.outcome = SegmentLoadOutcome.SKIPPED;
+    } else if (!segmentLoad.summaryFound) {
+        segmentLoadResult.outcome = SegmentLoadOutcome.DROPPED;
+    } else if (segmentLoad.alreadyPresent) {
+        segmentLoadResult.outcome = SegmentLoadOutcome.ALREADY_PRESENT;
     } else {
-        SegmentLoadResult.outcome = SegmentLoadOutcome.Inserted;
+        segmentLoadResult.outcome = SegmentLoadOutcome.INSERTED;
     }
 }
 
-readonly Scenario serial loadSegment(SegmentLoad, SegmentLoadResult) {
-    settleSegmentLoad;
-}
+readonly Scenario loadSegment = settleSegmentLoad;

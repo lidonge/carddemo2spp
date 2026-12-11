@@ -1,8 +1,8 @@
 domain carddemo;
 
-Enum ExportDataset { Customer, Account, CrossReference, Transaction, Card, Done }
-Enum ExportRead { Row, End, Error }
-Enum ExportOutcome { Emit, Advance, Done, Abort }
+Enum ExportDataset { CUSTOMER:"Customer", ACCOUNT:"Account", CROSS_REFERENCE:"CrossReference", TRANSACTION:"Transaction", CARD:"Card", DONE:"Done" }
+Enum ExportRead { ROW:"Row", END:"End", ERROR:"Error" }
+Enum ExportOutcome { EMIT:"Emit", ADVANCE:"Advance", DONE:"Done", ABORT:"Abort" }
 
 Role ExportFacts {
     ExportRead status;
@@ -20,34 +20,32 @@ Role ExportPlan {
 }
 
 atomic calculate planExportRow(ExportFacts, ExportState, ExportPlan) {
-    ExportPlan.closedCount = 0;
-    if (ExportFacts.status == ExportRead.Error) {
-        ExportPlan.outcome = ExportOutcome.Abort;
-    } else if (ExportState.dataset == ExportDataset.Done) {
-        ExportPlan.outcome = ExportOutcome.Done;
-    } else if (ExportFacts.status == ExportRead.Row) {
-        ExportPlan.outcome = ExportOutcome.Emit;
-        ExportState.sequence = (ExportState.sequence + 1) % DisplayBase;
-        ExportState.datasetCount = (ExportState.datasetCount + 1) % DisplayBase;
+    exportPlan.closedCount = 0;
+    if (exportFacts.status == ExportRead.ERROR) {
+        exportPlan.outcome = ExportOutcome.ABORT;
+    } else if (exportState.dataset == ExportDataset.DONE) {
+        exportPlan.outcome = ExportOutcome.DONE;
+    } else if (exportFacts.status == ExportRead.ROW) {
+        exportPlan.outcome = ExportOutcome.EMIT;
+        exportState.sequence = (exportState.sequence + 1) % DisplayBase;
+        exportState.datasetCount = (exportState.datasetCount + 1) % DisplayBase;
     } else {
-        ExportPlan.closedCount = ExportState.datasetCount;
-        ExportState.datasetCount = 0;
-        ExportPlan.outcome = ExportOutcome.Advance;
-        if (ExportState.dataset == ExportDataset.Customer) {
-            ExportState.dataset = ExportDataset.Account;
-        } else if (ExportState.dataset == ExportDataset.Account) {
-            ExportState.dataset = ExportDataset.CrossReference;
-        } else if (ExportState.dataset == ExportDataset.CrossReference) {
-            ExportState.dataset = ExportDataset.Transaction;
-        } else if (ExportState.dataset == ExportDataset.Transaction) {
-            ExportState.dataset = ExportDataset.Card;
+        exportPlan.closedCount = exportState.datasetCount;
+        exportState.datasetCount = 0;
+        exportPlan.outcome = ExportOutcome.ADVANCE;
+        if (exportState.dataset == ExportDataset.CUSTOMER) {
+            exportState.dataset = ExportDataset.ACCOUNT;
+        } else if (exportState.dataset == ExportDataset.ACCOUNT) {
+            exportState.dataset = ExportDataset.CROSS_REFERENCE;
+        } else if (exportState.dataset == ExportDataset.CROSS_REFERENCE) {
+            exportState.dataset = ExportDataset.TRANSACTION;
+        } else if (exportState.dataset == ExportDataset.TRANSACTION) {
+            exportState.dataset = ExportDataset.CARD;
         } else {
-            ExportState.dataset = ExportDataset.Done;
-            ExportPlan.outcome = ExportOutcome.Done;
+            exportState.dataset = ExportDataset.DONE;
+            exportPlan.outcome = ExportOutcome.DONE;
         }
     }
 }
 
-readonly Scenario serial processExportRow(ExportFacts, ExportState, ExportPlan) {
-    planExportRow;
-}
+readonly Scenario processExportRow = planExportRow;

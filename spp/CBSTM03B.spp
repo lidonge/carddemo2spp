@@ -1,8 +1,8 @@
 domain carddemo;
 
-Enum StatementFile { Transaction, CrossReference, Customer, Account, Unknown }
-Enum StatementFileOperation { Open, Close, ReadNext, ReadKey, Write, Rewrite, Unknown }
-Enum StatementFileAction { PreserveReply, ReturnStatus, OpenInput, CloseInput, ReadNext, ReadKey }
+Enum StatementFile { TRANSACTION:"Transaction", CROSS_REFERENCE:"CrossReference", CUSTOMER:"Customer", ACCOUNT:"Account", UNKNOWN:"Unknown" }
+Enum StatementFileOperation { OPEN:"Open", CLOSE:"Close", READ_NEXT:"ReadNext", READ_KEY:"ReadKey", WRITE:"Write", REWRITE:"Rewrite", UNKNOWN:"Unknown" }
+Enum StatementFileAction { PRESERVE_REPLY:"PreserveReply", RETURN_STATUS:"ReturnStatus", OPEN_INPUT:"OpenInput", CLOSE_INPUT:"CloseInput", READ_NEXT:"ReadNext", READ_KEY:"ReadKey" }
 
 Role StatementFileRequest {
     StatementFile file;
@@ -14,26 +14,24 @@ Role StatementFilePlan {
 }
 
 atomic calculate planStatementFile(StatementFileRequest, StatementFilePlan) {
-    StatementFilePlan.action = StatementFileAction.ReturnStatus;
-    if (StatementFileRequest.file == StatementFile.Unknown) {
-        StatementFilePlan.action = StatementFileAction.PreserveReply;
-    } else if (StatementFileRequest.operation == StatementFileOperation.Open) {
-        StatementFilePlan.action = StatementFileAction.OpenInput;
-    } else if (StatementFileRequest.operation == StatementFileOperation.Close) {
-        StatementFilePlan.action = StatementFileAction.CloseInput;
-    } else if (StatementFileRequest.operation == StatementFileOperation.ReadNext) {
-        if (StatementFileRequest.file == StatementFile.Transaction ||
-            StatementFileRequest.file == StatementFile.CrossReference) {
-            StatementFilePlan.action = StatementFileAction.ReadNext;
+    statementFilePlan.action = StatementFileAction.RETURN_STATUS;
+    if (statementFileRequest.file == StatementFile.UNKNOWN) {
+        statementFilePlan.action = StatementFileAction.PRESERVE_REPLY;
+    } else if (statementFileRequest.operation == StatementFileOperation.OPEN) {
+        statementFilePlan.action = StatementFileAction.OPEN_INPUT;
+    } else if (statementFileRequest.operation == StatementFileOperation.CLOSE) {
+        statementFilePlan.action = StatementFileAction.CLOSE_INPUT;
+    } else if (statementFileRequest.operation == StatementFileOperation.READ_NEXT) {
+        if (statementFileRequest.file == StatementFile.TRANSACTION ||
+            statementFileRequest.file == StatementFile.CROSS_REFERENCE) {
+            statementFilePlan.action = StatementFileAction.READ_NEXT;
         }
-    } else if (StatementFileRequest.operation == StatementFileOperation.ReadKey) {
-        if (StatementFileRequest.file == StatementFile.Customer ||
-            StatementFileRequest.file == StatementFile.Account) {
-            StatementFilePlan.action = StatementFileAction.ReadKey;
+    } else if (statementFileRequest.operation == StatementFileOperation.READ_KEY) {
+        if (statementFileRequest.file == StatementFile.CUSTOMER ||
+            statementFileRequest.file == StatementFile.ACCOUNT) {
+            statementFilePlan.action = StatementFileAction.READ_KEY;
         }
     }
 }
 
-readonly Scenario serial dispatchStatementFile(StatementFileRequest, StatementFilePlan) {
-    planStatementFile;
-}
+readonly Scenario dispatchStatementFile = planStatementFile;

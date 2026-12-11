@@ -61,59 +61,59 @@ const int MillisecondsPerSecond = 1000;
 
 atomic calculate decideAuthorization(AuthorizationFacts, AuthorizationDecision) {
     boolean declined = false;
-    if (AuthorizationFacts.summaryKnown) {
-        declined = AuthorizationFacts.amountCents
-            > AuthorizationFacts.summaryLimitCents - AuthorizationFacts.summaryBalanceCents;
-    } else if (AuthorizationFacts.accountKnown) {
-        declined = AuthorizationFacts.amountCents
-            > AuthorizationFacts.accountLimitCents - AuthorizationFacts.accountBalanceCents;
+    if (authorizationFacts.summaryKnown) {
+        declined = authorizationFacts.amountCents
+            > authorizationFacts.summaryLimitCents - authorizationFacts.summaryBalanceCents;
+    } else if (authorizationFacts.accountKnown) {
+        declined = authorizationFacts.amountCents
+            > authorizationFacts.accountLimitCents - authorizationFacts.accountBalanceCents;
     } else {
         declined = true;
     }
-    AuthorizationDecision.approved = !declined;
+    authorizationDecision.approved = !declined;
     if (declined) {
-        AuthorizationDecision.responseCode = ResponseCodeDeclined;
-        AuthorizationDecision.approvedCents = 0;
-        if (!AuthorizationFacts.cardKnown || !AuthorizationFacts.accountKnown || !AuthorizationFacts.customerKnown) {
-            AuthorizationDecision.reason = ReasonUnknownParty;
+        authorizationDecision.responseCode = ResponseCodeDeclined;
+        authorizationDecision.approvedCents = 0;
+        if (!authorizationFacts.cardKnown || !authorizationFacts.accountKnown || !authorizationFacts.customerKnown) {
+            authorizationDecision.reason = ReasonUnknownParty;
         } else {
-            AuthorizationDecision.reason = ReasonInsufficientFunds;
+            authorizationDecision.reason = ReasonInsufficientFunds;
         }
     } else {
-        AuthorizationDecision.responseCode = ResponseCodeApproved;
-        AuthorizationDecision.approvedCents = AuthorizationFacts.amountCents;
-        AuthorizationDecision.reason = ReasonApproved;
+        authorizationDecision.responseCode = ResponseCodeApproved;
+        authorizationDecision.approvedCents = authorizationFacts.amountCents;
+        authorizationDecision.reason = ReasonApproved;
     }
 }
 
 take SummaryPosting as SummaryTotals { mapsame; }
 atomic calculate updateAuthorizationSummary(AuthorizationDecision, SummaryPosting, SummaryTotals) {
-    SummaryTotals = SummaryPosting;
+    summaryTotals = summaryPosting;
     long limit = SummaryCentsLimit;
-    if (AuthorizationDecision.approved) {
-        SummaryTotals.approvedCount = SummaryPosting.approvedCount + 1;
-        if (SummaryPosting.approvedAmountCents + AuthorizationDecision.approvedCents <= limit) {
-            SummaryTotals.approvedAmountCents = SummaryPosting.approvedAmountCents + AuthorizationDecision.approvedCents;
+    if (authorizationDecision.approved) {
+        summaryTotals.approvedCount = summaryPosting.approvedCount + 1;
+        if (summaryPosting.approvedAmountCents + authorizationDecision.approvedCents <= limit) {
+            summaryTotals.approvedAmountCents = summaryPosting.approvedAmountCents + authorizationDecision.approvedCents;
         }
-        if (SummaryPosting.creditBalanceCents + AuthorizationDecision.approvedCents <= limit) {
-            SummaryTotals.creditBalanceCents = SummaryPosting.creditBalanceCents + AuthorizationDecision.approvedCents;
+        if (summaryPosting.creditBalanceCents + authorizationDecision.approvedCents <= limit) {
+            summaryTotals.creditBalanceCents = summaryPosting.creditBalanceCents + authorizationDecision.approvedCents;
         }
-        SummaryTotals.cashBalanceCents = 0;
+        summaryTotals.cashBalanceCents = 0;
     } else {
-        SummaryTotals.declinedCount = SummaryPosting.declinedCount + 1;
-        if (SummaryPosting.declinedAmountCents + SummaryPosting.amountCents <= limit) {
-            SummaryTotals.declinedAmountCents = SummaryPosting.declinedAmountCents + SummaryPosting.amountCents;
+        summaryTotals.declinedCount = summaryPosting.declinedCount + 1;
+        if (summaryPosting.declinedAmountCents + summaryPosting.amountCents <= limit) {
+            summaryTotals.declinedAmountCents = summaryPosting.declinedAmountCents + summaryPosting.amountCents;
         }
     }
 }
 
 atomic calculate deriveAuthorizationKey(AuthorizationClock, AuthorizationKey) {
-    AuthorizationKey.dateComplement = DateComplementBase - AuthorizationClock.julianDay;
-    int millisecondsOfDay = AuthorizationClock.timeOfDay * MillisecondsPerSecond + AuthorizationClock.milliseconds;
-    AuthorizationKey.timeComplement = TimeComplementBase - millisecondsOfDay;
+    authorizationKey.dateComplement = DateComplementBase - authorizationClock.julianDay;
+    int millisecondsOfDay = authorizationClock.timeOfDay * MillisecondsPerSecond + authorizationClock.milliseconds;
+    authorizationKey.timeComplement = TimeComplementBase - millisecondsOfDay;
 }
 
-readonly Scenario serial authorizeCard(AuthorizationFacts, AuthorizationDecision, SummaryPosting, SummaryTotals,
+readonly Scenario authorizeCard(AuthorizationFacts, AuthorizationDecision, SummaryPosting, SummaryTotals,
         AuthorizationClock, AuthorizationKey) {
     decideAuthorization;
     updateAuthorizationSummary;

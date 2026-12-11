@@ -45,56 +45,48 @@ Contract CheckpointResult { boolean report; }
 const int DefaultExpiryDays = 5;
 
 atomic calculate countPurgeSummary(PurgeRun) {
-    PurgeRun.summariesRead = PurgeRun.summariesRead + 1;
-    PurgeRun.sinceCheckpoint = PurgeRun.sinceCheckpoint + 1;
+    purgeRun.summariesRead = purgeRun.summariesRead + 1;
+    purgeRun.sinceCheckpoint = purgeRun.sinceCheckpoint + 1;
 }
 
 atomic calculate expireDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {
     int expiry = DefaultExpiryDays;
-    if (PurgeParameters.expiryGiven) {
-        expiry = PurgeParameters.expiryDays;
+    if (purgeParameters.expiryGiven) {
+        expiry = purgeParameters.expiryDays;
     }
-    int age = PurgeParameters.today - (DateComplementBase - PurgeDetail.authDateComplement);
-    PurgeRun.detailsRead = PurgeRun.detailsRead + 1;
-    DetailPurge.expired = age >= expiry;
-    if (DetailPurge.expired) {
-        PurgeRun.detailsDeleted = PurgeRun.detailsDeleted + 1;
-        if (PurgeDetail.approved) {
-            SummaryCounters.approvedCount = SummaryCounters.approvedCount - 1;
-            SummaryCounters.approvedAmountCents = SummaryCounters.approvedAmountCents - PurgeDetail.approvedCents;
+    int age = purgeParameters.today - (DateComplementBase - purgeDetail.authDateComplement);
+    purgeRun.detailsRead = purgeRun.detailsRead + 1;
+    detailPurge.expired = age >= expiry;
+    if (detailPurge.expired) {
+        purgeRun.detailsDeleted = purgeRun.detailsDeleted + 1;
+        if (purgeDetail.approved) {
+            summaryCounters.approvedCount = summaryCounters.approvedCount - 1;
+            summaryCounters.approvedAmountCents = summaryCounters.approvedAmountCents - purgeDetail.approvedCents;
         } else {
-            SummaryCounters.declinedCount = SummaryCounters.declinedCount - 1;
-            SummaryCounters.declinedAmountCents = SummaryCounters.declinedAmountCents - PurgeDetail.transactionCents;
+            summaryCounters.declinedCount = summaryCounters.declinedCount - 1;
+            summaryCounters.declinedAmountCents = summaryCounters.declinedAmountCents - purgeDetail.transactionCents;
         }
     }
 }
 
 atomic calculate settleSummaryPurge(PurgeParameters, SummaryCounters, SummaryPurge, PurgeRun) {
-    SummaryPurge.deleteSummary = SummaryCounters.approvedCount <= 0;
-    SummaryPurge.takeCheckpoint = PurgeRun.sinceCheckpoint > PurgeParameters.checkpointAfter;
+    summaryPurge.deleteSummary = summaryCounters.approvedCount <= 0;
+    summaryPurge.takeCheckpoint = purgeRun.sinceCheckpoint > purgeParameters.checkpointAfter;
 }
 
 atomic calculate recordCheckpoint(PurgeParameters, PurgeRun, CheckpointResult) {
-    PurgeRun.sinceCheckpoint = 0;
-    PurgeRun.checkpoints = PurgeRun.checkpoints + 1;
-    CheckpointResult.report = PurgeRun.checkpoints >= PurgeParameters.reportAt;
-    if (CheckpointResult.report) {
-        PurgeRun.checkpoints = 0;
+    purgeRun.sinceCheckpoint = 0;
+    purgeRun.checkpoints = purgeRun.checkpoints + 1;
+    checkpointResult.report = purgeRun.checkpoints >= purgeParameters.reportAt;
+    if (checkpointResult.report) {
+        purgeRun.checkpoints = 0;
     }
 }
 
-readonly Scenario serial openPurgeSummary(PurgeRun) {
-    countPurgeSummary;
-}
+readonly Scenario openPurgeSummary = countPurgeSummary;
 
-readonly Scenario serial purgeAuthorizationDetail(PurgeParameters, PurgeDetail, DetailPurge, SummaryCounters, PurgeRun) {
-    expireDetail;
-}
+readonly Scenario purgeAuthorizationDetail = expireDetail;
 
-readonly Scenario serial closePurgeSummary(PurgeParameters, SummaryCounters, SummaryPurge, PurgeRun) {
-    settleSummaryPurge;
-}
+readonly Scenario closePurgeSummary = settleSummaryPurge;
 
-readonly Scenario serial takePurgeCheckpoint(PurgeParameters, PurgeRun, CheckpointResult) {
-    recordCheckpoint;
-}
+readonly Scenario takePurgeCheckpoint = recordCheckpoint;

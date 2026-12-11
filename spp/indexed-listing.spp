@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum ListingReadStatus { Record, EndOfFile, IoError }
+Enum ListingReadStatus { RECORD:"Record", END_OF_FILE:"EndOfFile", IO_ERROR:"IoError" }
 
 Role ListingRead {
     ListingReadStatus status;
@@ -13,13 +13,11 @@ Role ListingPlan {
 }
 
 atomic calculate planIndexedListing(ListingRead, ListingPlan) {
-    ListingPlan.finished = ListingRead.status != ListingReadStatus.Record;
-    ListingPlan.copies = 0;
-    if (!ListingPlan.finished) {
-        ListingPlan.copies = ListingRead.copiesPerRecord;
+    listingPlan.finished = listingRead.status != ListingReadStatus.RECORD;
+    listingPlan.copies = 0;
+    if (!listingPlan.finished) {
+        listingPlan.copies = listingRead.copiesPerRecord;
     }
 }
 
-readonly Scenario serial listIndexedRecord(ListingRead, ListingPlan) {
-    planIndexedListing;
-}
+readonly Scenario listIndexedRecord = planIndexedListing;

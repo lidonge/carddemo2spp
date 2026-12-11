@@ -1,6 +1,6 @@
 domain carddemo;
 
-Enum ImportDestination { Customer, Account, CrossReference, Transaction, Card, Error }
+Enum ImportDestination { CUSTOMER:"Customer", ACCOUNT:"Account", CROSS_REFERENCE:"CrossReference", TRANSACTION:"Transaction", CARD:"Card", ERROR:"Error" }
 
 Role ImportFacts {
     ImportDestination kind;
@@ -20,15 +20,13 @@ Role ImportPlan {
 const int ImportErrorSequenceModulus = 10000000;
 
 atomic calculate planImportRow(ImportFacts, ImportState, ImportPlan) {
-    ImportState.total = (ImportState.total + 1) % DisplayBase;
-    ImportPlan.destination = ImportFacts.kind;
-    ImportPlan.errorSequence = 0;
-    if (ImportFacts.kind == ImportDestination.Error) {
-        ImportState.unknownCount = (ImportState.unknownCount + 1) % DisplayBase;
-        ImportPlan.errorSequence = ImportFacts.sequence % ImportErrorSequenceModulus;
+    importState.total = (importState.total + 1) % DisplayBase;
+    importPlan.destination = importFacts.kind;
+    importPlan.errorSequence = 0;
+    if (importFacts.kind == ImportDestination.ERROR) {
+        importState.unknownCount = (importState.unknownCount + 1) % DisplayBase;
+        importPlan.errorSequence = importFacts.sequence % ImportErrorSequenceModulus;
     }
 }
 
-readonly Scenario serial processImportRow(ImportFacts, ImportState, ImportPlan) {
-    planImportRow;
-}
+readonly Scenario processImportRow = planImportRow;

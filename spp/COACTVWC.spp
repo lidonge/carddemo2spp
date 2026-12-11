@@ -1,9 +1,9 @@
 domain carddemo;
 
-Enum AccountViewLookup { Found, Missing, Failed }
+Enum AccountViewLookup { FOUND:"Found", MISSING:"Missing", FAILED:"Failed" }
 Enum AccountViewOutcome {
-    Found, MissingAccountId, InvalidAccountId, MissingCrossReference, CrossReferenceError,
-    MissingAccount, AccountReadError, MissingCustomer, CustomerReadError
+    FOUND:"Found", MISSING_ACCOUNT_ID:"MissingAccountId", INVALID_ACCOUNT_ID:"InvalidAccountId", MISSING_CROSS_REFERENCE:"MissingCrossReference", CROSS_REFERENCE_ERROR:"CrossReferenceError",
+    MISSING_ACCOUNT:"MissingAccount", ACCOUNT_READ_ERROR:"AccountReadError", MISSING_CUSTOMER:"MissingCustomer", CUSTOMER_READ_ERROR:"CustomerReadError"
 }
 
 Role AccountViewFacts {
@@ -24,39 +24,37 @@ Contract AccountViewPlan {
 }
 
 atomic calculate assessAccountView(AccountViewFacts, AccountViewPlan) {
-    AccountViewPlan.clearAccountId = false;
-    AccountViewPlan.useCrossReferenceIdentity = false;
-    AccountViewPlan.includeAccount = false;
-    AccountViewPlan.includeCustomer = false;
-    if (!AccountViewFacts.supplied) {
-        AccountViewPlan.outcome = AccountViewOutcome.MissingAccountId;
-        AccountViewPlan.clearAccountId = true;
-    } else if (!AccountViewFacts.numeric || !AccountViewFacts.nonzero) {
-        AccountViewPlan.outcome = AccountViewOutcome.InvalidAccountId;
-        AccountViewPlan.clearAccountId = true;
-    } else if (AccountViewFacts.crossReference == AccountViewLookup.Missing) {
-        AccountViewPlan.outcome = AccountViewOutcome.MissingCrossReference;
-    } else if (AccountViewFacts.crossReference == AccountViewLookup.Failed) {
-        AccountViewPlan.outcome = AccountViewOutcome.CrossReferenceError;
+    accountViewPlan.clearAccountId = false;
+    accountViewPlan.useCrossReferenceIdentity = false;
+    accountViewPlan.includeAccount = false;
+    accountViewPlan.includeCustomer = false;
+    if (!accountViewFacts.supplied) {
+        accountViewPlan.outcome = AccountViewOutcome.MISSING_ACCOUNT_ID;
+        accountViewPlan.clearAccountId = true;
+    } else if (!accountViewFacts.numeric || !accountViewFacts.nonzero) {
+        accountViewPlan.outcome = AccountViewOutcome.INVALID_ACCOUNT_ID;
+        accountViewPlan.clearAccountId = true;
+    } else if (accountViewFacts.crossReference == AccountViewLookup.MISSING) {
+        accountViewPlan.outcome = AccountViewOutcome.MISSING_CROSS_REFERENCE;
+    } else if (accountViewFacts.crossReference == AccountViewLookup.FAILED) {
+        accountViewPlan.outcome = AccountViewOutcome.CROSS_REFERENCE_ERROR;
     } else {
-        AccountViewPlan.useCrossReferenceIdentity = true;
-        AccountViewPlan.includeCustomer = AccountViewFacts.customer == AccountViewLookup.Found;
-        AccountViewPlan.includeAccount = AccountViewFacts.account == AccountViewLookup.Found
-            || AccountViewPlan.includeCustomer;
-        if (AccountViewFacts.customer == AccountViewLookup.Failed) {
-            AccountViewPlan.outcome = AccountViewOutcome.CustomerReadError;
-        } else if (AccountViewFacts.account == AccountViewLookup.Failed) {
-            AccountViewPlan.outcome = AccountViewOutcome.AccountReadError;
-        } else if (AccountViewFacts.account == AccountViewLookup.Missing) {
-            AccountViewPlan.outcome = AccountViewOutcome.MissingAccount;
-        } else if (AccountViewFacts.customer == AccountViewLookup.Missing) {
-            AccountViewPlan.outcome = AccountViewOutcome.MissingCustomer;
+        accountViewPlan.useCrossReferenceIdentity = true;
+        accountViewPlan.includeCustomer = accountViewFacts.customer == AccountViewLookup.FOUND;
+        accountViewPlan.includeAccount = accountViewFacts.account == AccountViewLookup.FOUND
+            || accountViewPlan.includeCustomer;
+        if (accountViewFacts.customer == AccountViewLookup.FAILED) {
+            accountViewPlan.outcome = AccountViewOutcome.CUSTOMER_READ_ERROR;
+        } else if (accountViewFacts.account == AccountViewLookup.FAILED) {
+            accountViewPlan.outcome = AccountViewOutcome.ACCOUNT_READ_ERROR;
+        } else if (accountViewFacts.account == AccountViewLookup.MISSING) {
+            accountViewPlan.outcome = AccountViewOutcome.MISSING_ACCOUNT;
+        } else if (accountViewFacts.customer == AccountViewLookup.MISSING) {
+            accountViewPlan.outcome = AccountViewOutcome.MISSING_CUSTOMER;
         } else {
-            AccountViewPlan.outcome = AccountViewOutcome.Found;
+            accountViewPlan.outcome = AccountViewOutcome.FOUND;
         }
     }
 }
 
-readonly Scenario serial viewCardAccount(AccountViewFacts, AccountViewPlan) {
-    assessAccountView;
-}
+readonly Scenario viewCardAccount = assessAccountView;

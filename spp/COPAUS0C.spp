@@ -1,9 +1,9 @@
 domain carddemo;
 
-Enum AccountEntryOutcome { Accepted, Missing, NotNumeric }
-Enum SelectionAction { NoSelection, OpenDetail, InvalidSelection }
-Enum PageMoveDirection { Backward, Forward }
-Enum PageMoveAction { AlreadyAtTop, ShowPrevious, AlreadyAtBottom, ShowNext }
+Enum AccountEntryOutcome { ACCEPTED:"Accepted", MISSING:"Missing", NOT_NUMERIC:"NotNumeric" }
+Enum SelectionAction { NO_SELECTION:"NoSelection", OPEN_DETAIL:"OpenDetail", INVALID_SELECTION:"InvalidSelection" }
+Enum PageMoveDirection { BACKWARD:"Backward", FORWARD:"Forward" }
+Enum PageMoveAction { ALREADY_AT_TOP:"AlreadyAtTop", SHOW_PREVIOUS:"ShowPrevious", ALREADY_AT_BOTTOM:"AlreadyAtBottom", SHOW_NEXT:"ShowNext" }
 
 Role AccountEntry {
     boolean blank;
@@ -46,12 +46,12 @@ Contract PageMoveResult {
 }
 
 atomic calculate validateAccountEntry(AccountEntry, AccountEntryResult) {
-    if (AccountEntry.blank) {
-        AccountEntryResult.outcome = AccountEntryOutcome.Missing;
-    } else if (!AccountEntry.numeric) {
-        AccountEntryResult.outcome = AccountEntryOutcome.NotNumeric;
+    if (accountEntry.blank) {
+        accountEntryResult.outcome = AccountEntryOutcome.MISSING;
+    } else if (!accountEntry.numeric) {
+        accountEntryResult.outcome = AccountEntryOutcome.NOT_NUMERIC;
     } else {
-        AccountEntryResult.outcome = AccountEntryOutcome.Accepted;
+        accountEntryResult.outcome = AccountEntryOutcome.ACCEPTED;
     }
 }
 
@@ -59,64 +59,58 @@ atomic calculate resolveSelection(SelectionFacts, SelectionResult) {
     int row = 0;
     String selector = "";
     boolean present = false;
-    if (SelectionFacts.selector1 != "") {
+    if (selectionFacts.selector1 != "") {
         row = 1;
-        selector = SelectionFacts.selector1;
-        present = SelectionFacts.rowPresent1;
-    } else if (SelectionFacts.selector2 != "") {
+        selector = selectionFacts.selector1;
+        present = selectionFacts.rowPresent1;
+    } else if (selectionFacts.selector2 != "") {
         row = 2;
-        selector = SelectionFacts.selector2;
-        present = SelectionFacts.rowPresent2;
-    } else if (SelectionFacts.selector3 != "") {
+        selector = selectionFacts.selector2;
+        present = selectionFacts.rowPresent2;
+    } else if (selectionFacts.selector3 != "") {
         row = 3;
-        selector = SelectionFacts.selector3;
-        present = SelectionFacts.rowPresent3;
-    } else if (SelectionFacts.selector4 != "") {
+        selector = selectionFacts.selector3;
+        present = selectionFacts.rowPresent3;
+    } else if (selectionFacts.selector4 != "") {
         row = 4;
-        selector = SelectionFacts.selector4;
-        present = SelectionFacts.rowPresent4;
-    } else if (SelectionFacts.selector5 != "") {
+        selector = selectionFacts.selector4;
+        present = selectionFacts.rowPresent4;
+    } else if (selectionFacts.selector5 != "") {
         row = 5;
-        selector = SelectionFacts.selector5;
-        present = SelectionFacts.rowPresent5;
+        selector = selectionFacts.selector5;
+        present = selectionFacts.rowPresent5;
     }
-    SelectionResult.row = row;
-    SelectionResult.action = SelectionAction.NoSelection;
+    selectionResult.row = row;
+    selectionResult.action = SelectionAction.NO_SELECTION;
     if (row > 0 && present) {
         if (selector == "S" || selector == "s") {
-            SelectionResult.action = SelectionAction.OpenDetail;
+            selectionResult.action = SelectionAction.OPEN_DETAIL;
         } else {
-            SelectionResult.action = SelectionAction.InvalidSelection;
+            selectionResult.action = SelectionAction.INVALID_SELECTION;
         }
     }
 }
 
 atomic calculate planPageMove(PageMoveFacts, PageMoveResult) {
-    PageMoveResult.pageNumber = PageMoveFacts.pageNumber;
-    PageMoveResult.repositionFromLastKey = false;
-    if (PageMoveFacts.direction == PageMoveDirection.Backward) {
-        if (PageMoveFacts.pageNumber > 1) {
-            PageMoveResult.action = PageMoveAction.ShowPrevious;
-            PageMoveResult.pageNumber = PageMoveFacts.pageNumber - 1;
+    pageMoveResult.pageNumber = pageMoveFacts.pageNumber;
+    pageMoveResult.repositionFromLastKey = false;
+    if (pageMoveFacts.direction == PageMoveDirection.BACKWARD) {
+        if (pageMoveFacts.pageNumber > 1) {
+            pageMoveResult.action = PageMoveAction.SHOW_PREVIOUS;
+            pageMoveResult.pageNumber = pageMoveFacts.pageNumber - 1;
         } else {
-            PageMoveResult.action = PageMoveAction.AlreadyAtTop;
+            pageMoveResult.action = PageMoveAction.ALREADY_AT_TOP;
         }
-    } else if (PageMoveFacts.nextPageAvailable) {
-        PageMoveResult.action = PageMoveAction.ShowNext;
-        PageMoveResult.repositionFromLastKey = PageMoveFacts.lastKeyKnown;
+    } else if (pageMoveFacts.nextPageAvailable) {
+        pageMoveResult.action = PageMoveAction.SHOW_NEXT;
+        pageMoveResult.repositionFromLastKey = pageMoveFacts.lastKeyKnown;
     } else {
-        PageMoveResult.action = PageMoveAction.AlreadyAtBottom;
+        pageMoveResult.action = PageMoveAction.ALREADY_AT_BOTTOM;
     }
 }
 
-readonly Scenario serial validateSummaryAccount(AccountEntry, AccountEntryResult) {
-    validateAccountEntry;
-}
+readonly Scenario validateSummaryAccount = validateAccountEntry;
 
-readonly Scenario serial selectSummaryRow(SelectionFacts, SelectionResult) {
-    resolveSelection;
-}
+readonly Scenario selectSummaryRow = resolveSelection;
 
-readonly Scenario serial moveSummaryPage(PageMoveFacts, PageMoveResult) {
-    planPageMove;
-}
+readonly Scenario moveSummaryPage = planPageMove;

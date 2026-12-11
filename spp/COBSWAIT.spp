@@ -6,9 +6,7 @@ Role WaitParameter { int centiseconds; }
 Contract WaitStep { int centiseconds; }
 
 atomic calculate planWait(WaitParameter, WaitStep) {
-    WaitStep.centiseconds = WaitParameter.centiseconds;
+    waitStep.centiseconds = waitParameter.centiseconds;
 }
 
-readonly Scenario serial scheduleWait(WaitParameter, WaitStep) {
-    planWait;
-}
+readonly Scenario scheduleWait = planWait;
