@@ -1,9 +1,9 @@
 # CardDemo Basic functional test results
 
-All 2,693 archived difftest cases were replayed through the S++ candidate.
+All 3,558 archived difftest cases (44 programs) were replayed through the S++ candidate.
 The replay matched the archived exit status, abend and available per-output
-SHA-256 hashes for batch and CICS, and all 354 archived step fingerprints for
-the three Db2 programs. The capture did not invoke a COBOL oracle or PostgreSQL.
+SHA-256 hashes for batch and CICS, and the archived step fingerprints for
+the four Db2 programs. The capture did not invoke a COBOL oracle or PostgreSQL.
 
 The native export executes the typed requests through the stock Basic
 `spp test --functional` command. It uses the typed semantic outcomes, changed
@@ -14,16 +14,12 @@ only the S++ snapshot as its source. The test-only APP supplies the technical
 request header, missing fixture insert services, and an isolated H2 datasource.
 The runtime and functional runner are unmodified.
 
-**3,481 native tests passed**, with zero failures and zero skips across 115
-files. The table combines the original matrix run with the final reruns of the
-affected COACTUPC, COCRDSLC and COCRDUPC suites. Each native test can carry
+**4,404 native tests passed**, with zero failures and zero skips across 146
+files, run on Basic main 5e34bb2 with JDK 25. Each native test can carry
 multiple calls. The exporter groups larger batch cases into named parts and
 preserves Db2 request sequences with their seeded rows and writes in the same
-test. Across the 2,693 original case IDs, 2,652 have a complete native scenario
-projection, 13 have a partial projection and 28 have no native projection.
-
-The pinned tools were JDK Temurin 25.0.5.1 and Basic CLI 1.0-SNAPSHOT with
-SHA-256 `777963e8e9baa43ad9d615c0be33c60e5b8ed39e9cbaa0b93f2c092e532f7cad`.
+test. Across the 3,558 case IDs, 3,467 have a complete native scenario
+projection, 13 have a partial projection and 78 have no native projection.
 
 | Program | Difftest cases | Native pass | Native fail | Native skip | Partial cases | Unexpressed cases |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -48,6 +44,7 @@ SHA-256 `777963e8e9baa43ad9d615c0be33c60e5b8ed39e9cbaa0b93f2c092e532f7cad`.
 | COCRDSLC | 87 | 87 | 0 | 0 | 0 | 0 |
 | COCRDUPC | 108 | 103 | 0 | 0 | 0 | 5 |
 | CODATE01 | 70 | 70 | 0 | 0 | 0 | 0 |
+| CSUTLDTC | 94 | 94 | 0 | 0 | 0 | 0 |
 | COMEN01C | 92 | 92 | 0 | 0 | 0 | 0 |
 | COPAUS2C | 30 | 28 | 0 | 0 | 0 | 2 |
 | CORPT00C | 109 | 109 | 0 | 0 | 0 | 0 |
@@ -61,18 +58,9 @@ SHA-256 `777963e8e9baa43ad9d615c0be33c60e5b8ed39e9cbaa0b93f2c092e532f7cad`.
 | COUSR01C | 82 | 81 | 0 | 0 | 0 | 1 |
 | COUSR02C | 85 | 84 | 0 | 0 | 0 | 1 |
 | COUSR03C | 78 | 77 | 0 | 0 | 0 | 1 |
-
-## Later additions (round 12)
-
-Seven programs converted after the matrix run were exported the same way
-(replay with archived fingerprint verification, then the native exporter) and
-run on Basic main 5e34bb2 with JDK 25: **581 native tests passed**, zero failed
-or skipped. The combined suite, including the three IMS online suites,
-now runs 4,404 native tests, all passing. No business .spp was changed.
-
-| Program | Difftest cases | Native pass | Native fail | Native skip | Partial cases | Unexpressed cases |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CSUTLDTC | 94 | 94 | 0 | 0 | 0 | 0 |
+| COPAUA0C | 93 | 164 | 0 | 0 | 0 | 11 |
+| COPAUS0C | 102 | 96 | 0 | 0 | 0 | 6 |
+| COPAUS1C | 86 | 82 | 0 | 0 | 0 | 7 |
 | COBSWAIT | 87 | 87 | 0 | 0 | 0 | 0 |
 | COBTUPDT | 84 | 83 | 0 | 0 | 0 | 1 |
 | PAUDBUNL | 77 | 68 | 0 | 0 | 0 | 9 |
@@ -84,9 +72,10 @@ now runs 4,404 native tests, all passing. No business .spp was changed.
 
 [spptest-results.json](spptest-results.json) lists each original case,
 its native test parts and their results, and the precise reason for each
-omitted projection. The 18 cases with no S++ call complete in the Python job
-boundary, for example on a missing DD or empty batch. The other 10 cases with
-no native projection depend on fixture-only SQL check or foreign-key faults.
+omitted projection. Cases with no S++ call complete in the Python job boundary, for example
+on a missing DD or empty batch. Others with no native projection depend on
+fixture-only SQL check, foreign-key or IMS call faults, or have no scenario
+reply to assert.
 The 13 partial COACTUPC cases still exercise validation and planning. Their
 save steps need the injected account or customer write failure.
 
@@ -94,5 +83,4 @@ The original difftest remains the evidence for job and protocol boundaries,
 including fixed-width file and queue bytes, renderer diagnostics, raw
 COMMAREA encoding, process exit status, and DB row absence. Native assertions
 use supported reply values and present rows. They omit vendor SQL diagnostic
-text and physical failure injection. The three IMS programs have SPEC cards
-and no candidate flow or difftest to export.
+text and physical failure injection.
