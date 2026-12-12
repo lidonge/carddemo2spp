@@ -1,0 +1,1878 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "summaries_only" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "summary_and_details" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "summary_already_in_database" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "duplicate_summary_in_file" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+}
+
+test "detail_already_in_database" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+}
+
+test "duplicate_detail_in_file" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+}
+
+test "detail_without_summary" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "detail_key_not_numeric" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "detail_unsigned_key" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "summary_key_not_numeric" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+}
+
+test "details_reverse_order" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "details_for_several_summaries" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}
+
+test "unloaded_layout_round_trip" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_000" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_001" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_002" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}
+
+test "generated_003" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+}
+
+test "generated_004" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_005" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+}
+
+test "generated_006" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_007" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_008" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_009" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_010" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}
+
+test "generated_011" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+}
+
+test "generated_012" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_013" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_014" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_015" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_016" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_017" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+}
+
+test "generated_018" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+}
+
+test "generated_019" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}
+
+test "generated_020" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = false;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Skipped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}
+
+test "generated_021" scenario loadSegment {
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = true;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "AlreadyPresent";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = true;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Inserted";
+    request {
+        segmentLoad = {
+            summaryKeyNumeric = true;
+            summaryFound = false;
+            alreadyPresent = false;
+        };
+        segmentLoadResult = {};
+    };
+    expect accepted;
+    expect reply.segmentLoadResult.outcome == "Dropped";
+}

@@ -1,0 +1,804 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_059" scenario openPurgeSummary {
+    request {
+        purgeRun = {
+            summariesRead = 0;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 0;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 1;
+    expect reply.purgeRun.sinceCheckpoint == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73634;
+            approved = true;
+            approvedCents = 76124;
+            transactionCents = 76124;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 3;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 240684;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == false;
+    expect reply.purgeRun.detailsRead == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73634;
+            approved = true;
+            approvedCents = 65064;
+            transactionCents = 65064;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 3;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 240684;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 1;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == false;
+    expect reply.purgeRun.detailsRead == 2;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73640;
+            approved = false;
+            approvedCents = 0;
+            transactionCents = 43251;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 3;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 240684;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 2;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.declinedCount == 2;
+    expect reply.summaryCounters.declinedAmountCents == 197433;
+    expect reply.purgeRun.detailsRead == 3;
+    expect reply.purgeRun.detailsDeleted == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73641;
+            approved = false;
+            approvedCents = 0;
+            transactionCents = 186892;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 2;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 197433;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 3;
+            detailsDeleted = 1;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.declinedCount == 1;
+    expect reply.summaryCounters.declinedAmountCents == 10541;
+    expect reply.purgeRun.detailsRead == 4;
+    expect reply.purgeRun.detailsDeleted == 2;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73647;
+            approved = false;
+            approvedCents = 0;
+            transactionCents = 10541;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 1;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 10541;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 4;
+            detailsDeleted = 2;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.declinedCount == 0;
+    expect reply.summaryCounters.declinedAmountCents == 0;
+    expect reply.purgeRun.detailsRead == 5;
+    expect reply.purgeRun.detailsDeleted == 3;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 0;
+            approvedAmountCents = 141188;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 5;
+            detailsDeleted = 3;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == false;
+    expect reply.summaryPurge.takeCheckpoint == false;
+    request takePurgeCheckpoint {
+        purgeParameters = {
+            today = 26364;
+            expiryGiven = false;
+            expiryDays = 0;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 5;
+            detailsDeleted = 3;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+        checkpointResult = {};
+    };
+    expect accepted;
+    expect reply.purgeRun.sinceCheckpoint == 0;
+    expect reply.checkpointResult.report == true;
+}
+
+test "generated_060" scenario openPurgeSummary {
+    request {
+        purgeRun = {
+            summariesRead = 0;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 0;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 1;
+    expect reply.purgeRun.sinceCheckpoint == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 7;
+            checkpointAfter = 9999;
+            reportAt = 1000;
+        };
+        purgeDetail = {
+            authDateComplement = 73836;
+            approved = true;
+            approvedCents = 163406;
+            transactionCents = 163406;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 3;
+            declinedCount = 0;
+            approvedAmountCents = 280942;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == false;
+    expect reply.purgeRun.detailsRead == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 7;
+            checkpointAfter = 9999;
+            reportAt = 1000;
+        };
+        purgeDetail = {
+            authDateComplement = 73845;
+            approved = true;
+            approvedCents = 117536;
+            transactionCents = 117536;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 3;
+            declinedCount = 0;
+            approvedAmountCents = 280942;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 1;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 2;
+    expect reply.summaryCounters.approvedAmountCents == 163406;
+    expect reply.purgeRun.detailsRead == 2;
+    expect reply.purgeRun.detailsDeleted == 1;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 7;
+            checkpointAfter = 9999;
+            reportAt = 1000;
+        };
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 0;
+            approvedAmountCents = 163406;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 2;
+            detailsDeleted = 1;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == false;
+    expect reply.summaryPurge.takeCheckpoint == false;
+    request {
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 2;
+            detailsDeleted = 1;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 2;
+    expect reply.purgeRun.sinceCheckpoint == 2;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 7;
+            checkpointAfter = 9999;
+            reportAt = 1000;
+        };
+        summaryCounters = {
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 2;
+            detailsDeleted = 1;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == true;
+    expect reply.summaryPurge.takeCheckpoint == false;
+}
+
+test "generated_061" scenario openPurgeSummary {
+    request {
+        purgeRun = {
+            summariesRead = 0;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 0;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 1;
+    expect reply.purgeRun.sinceCheckpoint == 1;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == false;
+    expect reply.summaryPurge.takeCheckpoint == false;
+    request {
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 2;
+    expect reply.purgeRun.sinceCheckpoint == 2;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 74635;
+            approved = true;
+            approvedCents = 47477;
+            transactionCents = 47477;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 4;
+            declinedCount = 0;
+            approvedAmountCents = 148129;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 3;
+    expect reply.summaryCounters.approvedAmountCents == 100652;
+    expect reply.purgeRun.detailsRead == 1;
+    expect reply.purgeRun.detailsDeleted == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 74642;
+            approved = true;
+            approvedCents = 100652;
+            transactionCents = 100652;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 3;
+            declinedCount = 0;
+            approvedAmountCents = 100652;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 1;
+            detailsDeleted = 1;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 2;
+    expect reply.summaryCounters.approvedAmountCents == 0;
+    expect reply.purgeRun.detailsRead == 2;
+    expect reply.purgeRun.detailsDeleted == 2;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 2;
+            detailsDeleted = 2;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == false;
+    expect reply.summaryPurge.takeCheckpoint == false;
+    request {
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 2;
+            detailsDeleted = 2;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 3;
+    expect reply.purgeRun.sinceCheckpoint == 3;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73995;
+            approved = false;
+            approvedCents = 0;
+            transactionCents = 125755;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 0;
+            declinedCount = 1;
+            approvedAmountCents = 0;
+            declinedAmountCents = 125755;
+        };
+        purgeRun = {
+            summariesRead = 3;
+            detailsRead = 2;
+            detailsDeleted = 2;
+            sinceCheckpoint = 3;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == false;
+    expect reply.purgeRun.detailsRead == 3;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26003;
+            expiryGiven = true;
+            expiryDays = 0;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 0;
+            declinedCount = 1;
+            approvedAmountCents = 0;
+            declinedAmountCents = 125755;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 3;
+            detailsRead = 3;
+            detailsDeleted = 2;
+            sinceCheckpoint = 3;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == true;
+    expect reply.summaryPurge.takeCheckpoint == false;
+}
+
+test "generated_062" scenario openPurgeSummary {
+    request {
+        purgeRun = {
+            summariesRead = 0;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 0;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 1;
+    expect reply.purgeRun.sinceCheckpoint == 1;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 1;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73837;
+            approved = true;
+            approvedCents = 69141;
+            transactionCents = 69141;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 4;
+            declinedCount = 0;
+            approvedAmountCents = 69141;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 3;
+    expect reply.summaryCounters.approvedAmountCents == 0;
+    expect reply.purgeRun.detailsRead == 1;
+    expect reply.purgeRun.detailsDeleted == 1;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 1;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 3;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 1;
+            detailsDeleted = 1;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == false;
+    expect reply.summaryPurge.takeCheckpoint == false;
+    request {
+        purgeRun = {
+            summariesRead = 1;
+            detailsRead = 1;
+            detailsDeleted = 1;
+            sinceCheckpoint = 1;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.purgeRun.summariesRead == 2;
+    expect reply.purgeRun.sinceCheckpoint == 2;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 1;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73839;
+            approved = true;
+            approvedCents = 59267;
+            transactionCents = 59267;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 2;
+            declinedCount = 0;
+            approvedAmountCents = 205534;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 1;
+            detailsDeleted = 1;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 1;
+    expect reply.summaryCounters.approvedAmountCents == 146267;
+    expect reply.purgeRun.detailsRead == 2;
+    expect reply.purgeRun.detailsDeleted == 2;
+    request purgeAuthorizationDetail {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 1;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        purgeDetail = {
+            authDateComplement = 73840;
+            approved = true;
+            approvedCents = 146267;
+            transactionCents = 146267;
+        };
+        detailPurge = {};
+        summaryCounters = {
+            approvedCount = 1;
+            declinedCount = 0;
+            approvedAmountCents = 146267;
+            declinedAmountCents = 0;
+        };
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 2;
+            detailsDeleted = 2;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.detailPurge.expired == true;
+    expect reply.summaryCounters.approvedCount == 0;
+    expect reply.summaryCounters.approvedAmountCents == 0;
+    expect reply.purgeRun.detailsRead == 3;
+    expect reply.purgeRun.detailsDeleted == 3;
+    request closePurgeSummary {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 1;
+            checkpointAfter = 49999999;
+            reportAt = 0;
+        };
+        summaryCounters = {
+            approvedCount = 0;
+            declinedCount = 0;
+            approvedAmountCents = 0;
+            declinedAmountCents = 0;
+        };
+        summaryPurge = {};
+        purgeRun = {
+            summariesRead = 2;
+            detailsRead = 3;
+            detailsDeleted = 3;
+            sinceCheckpoint = 2;
+            checkpoints = 0;
+        };
+    };
+    expect accepted;
+    expect reply.summaryPurge.deleteSummary == true;
+    expect reply.summaryPurge.takeCheckpoint == false;
+}
+
+test "generated_063" scenario takePurgeCheckpoint {
+    request {
+        purgeParameters = {
+            today = 26166;
+            expiryGiven = true;
+            expiryDays = 3;
+            checkpointAfter = 9999;
+            reportAt = 0;
+        };
+        purgeRun = {
+            summariesRead = 0;
+            detailsRead = 0;
+            detailsDeleted = 0;
+            sinceCheckpoint = 0;
+            checkpoints = 0;
+        };
+        checkpointResult = {};
+    };
+    expect accepted;
+    expect reply.checkpointResult.report == true;
+}

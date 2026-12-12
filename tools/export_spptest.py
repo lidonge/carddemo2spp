@@ -197,11 +197,14 @@ def main():
     parser.add_argument("captures", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("inventory", type=Path)
+    parser.add_argument("--program", action="append", help="export only these programs (default: all)")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     programs = json.loads((ROOT / "tests/programs.json").read_text())
     inventory = {}
     for program, descriptor in programs.items():
+        if args.program and program not in args.program:
+            continue
         rows = json.loads((args.captures / f"{program}.json").read_text())
         if len(rows) != descriptor["cases"]:
             raise ValueError(f"{program}: fixture case count differs from descriptor")

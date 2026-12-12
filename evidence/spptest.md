@@ -62,6 +62,24 @@ SHA-256 `777963e8e9baa43ad9d615c0be33c60e5b8ed39e9cbaa0b93f2c092e532f7cad`.
 | COUSR02C | 85 | 84 | 0 | 0 | 0 | 1 |
 | COUSR03C | 78 | 77 | 0 | 0 | 0 | 1 |
 
+## Later additions (round 12)
+
+Seven programs converted after the matrix run were exported the same way
+(replay with archived fingerprint verification, then the native exporter) and
+run on Basic main 5e34bb2 with JDK 25: **581 native tests passed**, zero failed
+or skipped. The combined suite, including the three IMS online suites,
+now runs 4,404 native tests, all passing. No business .spp was changed.
+
+| Program | Difftest cases | Native pass | Native fail | Native skip | Partial cases | Unexpressed cases |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CSUTLDTC | 94 | 94 | 0 | 0 | 0 | 0 |
+| COBSWAIT | 87 | 87 | 0 | 0 | 0 | 0 |
+| COBTUPDT | 84 | 83 | 0 | 0 | 0 | 1 |
+| PAUDBUNL | 77 | 68 | 0 | 0 | 0 | 9 |
+| DBUNLDGS | 77 | 63 | 0 | 0 | 0 | 14 |
+| PAUDBLOD | 78 | 76 | 0 | 0 | 0 | 2 |
+| CBPAUP0C | 87 | 110 | 0 | 0 | 0 | 0 |
+
 ## Case-level gaps
 
 [spptest-results.json](spptest-results.json) lists each original case,

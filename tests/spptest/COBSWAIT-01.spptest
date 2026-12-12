@@ -1,0 +1,388 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "right_justified" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "left_justified" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "empty_line" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "no_input" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "one" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 1;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 1;
+}
+
+test "maximum" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 99999999;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 99999999;
+}
+
+test "leading_spaces" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "embedded_space" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "nine_digits" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 12345678;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 12345678;
+}
+
+test "second_line_ignored" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 50;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 50;
+}
+
+test "letter" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "word" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "minus" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "plus" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 5;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 5;
+}
+
+test "decimal" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 1;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 1;
+}
+
+test "zero" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "no_newline" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 250;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 250;
+}
+
+test "tab" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 100;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 100;
+}
+
+test "waitstep_jcl" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 3600;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 3600;
+}
+
+test "comma" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 1234;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 1234;
+}
+
+test "two_points" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "trailing_sign" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "sign_only" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_000" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_001" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 699;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 699;
+}
+
+test "generated_002" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 7;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 7;
+}
+
+test "generated_003" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_004" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 15512300;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 15512300;
+}
+
+test "generated_005" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 32567373;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 32567373;
+}
+
+test "generated_006" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_007" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_008" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 24499;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 24499;
+}
+
+test "generated_009" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 0;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 0;
+}
+
+test "generated_010" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 14136177;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 14136177;
+}
+
+test "generated_011" scenario scheduleWait {
+    request {
+        waitParameter = {
+            centiseconds = 46004302;
+        };
+        waitStep = {};
+    };
+    expect accepted;
+    expect reply.waitStep.centiseconds == 46004302;
+}

@@ -1,0 +1,1672 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "generated_043" scenario applyTypeChange {
+    given TransactionTypeRow "01" {
+        code = "01";
+        description = "Seed type 01";
+    };
+    given TransactionTypeRow "06" {
+        code = "06";
+        description = "Seed type 06";
+    };
+    given TransactionTypeRow "08" {
+        code = "08";
+        description = "Seed type 08";
+    };
+    given TransactionTypeRow "10" {
+        code = "10";
+        description = "Seed type 10";
+    };
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Seed type 11";
+    };
+    given TransactionTypeCategory "spp-composite:MDY.MDAwMQ" {
+        typeCode = "06";
+        categoryCode = "0001";
+        description = "Seed category 06/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "09";
+            description = "ae6eiBDgiIJad- Jh3iad                             ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "04";
+            description = "Ii5h 5                                            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "08";
+            description = "aG7HBbi05cC9AD7AC f6DHcbaja4-8JF7ai53DFe2j4       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "08";
+    expect reply.transactionTypeRow.description == "Seed type 08";
+    expect reply.typeChangeResult.outcome == "Deleted";
+    expect reply.typeChangeJob.returnCode == 0;
+}
+
+test "generated_044" scenario applyTypeChange {
+    given TransactionTypeRow "05" {
+        code = "05";
+        description = "Seed type 05";
+    };
+    given TransactionTypeRow "06" {
+        code = "06";
+        description = "Seed type 06";
+    };
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Seed type 11";
+    };
+    given TransactionTypeCategory "spp-composite:MDU.MDAwMQ" {
+        typeCode = "05";
+        categoryCode = "0001";
+        description = "Seed category 05/1";
+    };
+    given TransactionTypeCategory "spp-composite:MTE.MDAwMQ" {
+        typeCode = "11";
+        categoryCode = "0001";
+        description = "Seed category 11/1";
+    };
+    given TransactionTypeCategory "spp-composite:MTE.MDAwMg" {
+        typeCode = "11";
+        categoryCode = "0002";
+        description = "Seed category 11/2";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "03";
+            description = "I2G575HJf1jHEdcAB1HJcAbi0 jb                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Comment";
+            code = "01";
+            description = "bceIf5Ih9FD7729I 9bJE-eab20DiJ86aiecB0hCjIa4077   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "Ignored";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "01";
+            description = "C EH9fgb4I 1I biD9HAFg0hjbe1 2I51JF004D4c-0D82giB3";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "07";
+            description = "4i6IBe920eaa5A Gh-g59j3hFCJa9A78                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "07";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "14";
+            description = "36d2Acda88FJ9F4                                   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "07";
+            description = "2bI521Id1- cca1ffC7F4ag3j 5F33DifDIeC9aAhAA3      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "14";
+            description = "f-95H4E22a-e91G8I                                 ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "03";
+            description = "9geggCAICeAb                                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "07";
+            description = "G 12j3290EA9Gehgee70EgB3gaEB Bbd B6eecC 7F-cdgeB4h";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "07";
+    expect reply.transactionTypeRow.description == "G 12j3290EA9Gehgee70EgB3gaEB Bbd B6eecC 7F-cdgeB4h";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "07".code == "07";
+    expect TransactionTypeRow "07".description == "G 12j3290EA9Gehgee70EgB3gaEB Bbd B6eecC 7F-cdgeB4h";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "04";
+            description = "HdaD683FcG7BC3hBEdED-1cdaIEeB6hF8GihGcj3Bee       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.transactionTypeRow.description == "HdaD683FcG7BC3hBEdED-1cdaIEeB6hF8GihGcj3Bee       ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "04".code == "04";
+    expect TransactionTypeRow "04".description == "HdaD683FcG7BC3hBEdED-1cdaIEeB6hF8GihGcj3Bee       ";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "14";
+            description = "0iF03C2FaFBaeJcEe6 2e07j5ccdGc701e68G0            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "11";
+            description = "86B3                                              ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+}
+
+test "generated_045" scenario applyTypeChange {
+    given TransactionTypeRow "09" {
+        code = "09";
+        description = "Seed type 09";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Seed type 12";
+    };
+    given TransactionTypeCategory "spp-composite:MTI.MDAwMQ" {
+        typeCode = "12";
+        categoryCode = "0001";
+        description = "Seed category 12/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "03";
+            description = "C4D H69GfDC-ig-9a i5-cI 02 6Bha5acaGcef4          ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "06";
+            description = "3b4dG-0 -e3JE6 9f875bbB6b- g9a7b3aAhG 2-72E       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+}
+
+test "generated_046" scenario applyTypeChange {
+    given TransactionTypeRow "01" {
+        code = "01";
+        description = "Seed type 01";
+    };
+    given TransactionTypeRow "02" {
+        code = "02";
+        description = "Seed type 02";
+    };
+    given TransactionTypeRow "03" {
+        code = "03";
+        description = "Seed type 03";
+    };
+    given TransactionTypeRow "04" {
+        code = "04";
+        description = "Seed type 04";
+    };
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Seed type 11";
+    };
+    given TransactionTypeCategory "spp-composite:MDQ.MDAwMQ" {
+        typeCode = "04";
+        categoryCode = "0001";
+        description = "Seed category 04/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "04";
+            description = "jB8EAaf-4JAg8HGCj994373A                          ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.transactionTypeRow.description == "jB8EAaf-4JAg8HGCj994373A                          ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect TransactionTypeRow "04".description == "jB8EAaf-4JAg8HGCj994373A                          ";
+}
+
+test "generated_047" scenario applyTypeChange {
+    given TransactionTypeRow "01" {
+        code = "01";
+        description = "Seed type 01";
+    };
+    given TransactionTypeRow "03" {
+        code = "03";
+        description = "Seed type 03";
+    };
+    given TransactionTypeRow "04" {
+        code = "04";
+        description = "Seed type 04";
+    };
+    given TransactionTypeRow "08" {
+        code = "08";
+        description = "Seed type 08";
+    };
+    given TransactionTypeRow "09" {
+        code = "09";
+        description = "Seed type 09";
+    };
+    given TransactionTypeRow "10" {
+        code = "10";
+        description = "Seed type 10";
+    };
+    given TransactionTypeCategory "spp-composite:MDE.MDAwMQ" {
+        typeCode = "01";
+        categoryCode = "0001";
+        description = "Seed category 01/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDE.MDAwMg" {
+        typeCode = "01";
+        categoryCode = "0002";
+        description = "Seed category 01/2";
+    };
+    given TransactionTypeCategory "spp-composite:MDM.MDAwMQ" {
+        typeCode = "03";
+        categoryCode = "0001";
+        description = "Seed category 03/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDQ.MDAwMQ" {
+        typeCode = "04";
+        categoryCode = "0001";
+        description = "Seed category 04/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDg.MDAwMQ" {
+        typeCode = "08";
+        categoryCode = "0001";
+        description = "Seed category 08/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDg.MDAwMg" {
+        typeCode = "08";
+        categoryCode = "0002";
+        description = "Seed category 08/2";
+    };
+    given TransactionTypeCategory "spp-composite:MDk.MDAwMQ" {
+        typeCode = "09";
+        categoryCode = "0001";
+        description = "Seed category 09/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDk.MDAwMg" {
+        typeCode = "09";
+        categoryCode = "0002";
+        description = "Seed category 09/2";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "04";
+            description = "A f61AB6g                                         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.transactionTypeRow.description == "Seed type 04";
+    expect reply.transactionTypeCategorys.size == 1;
+    expect reply.transactionTypeCategorys[0].typeCode == "04";
+    expect reply.transactionTypeCategorys[0].categoryCode == "0001";
+    expect reply.transactionTypeCategorys[0].description == "Seed category 04/1";
+    expect reply.typeChangeResult.outcome == "HasCategories";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "10";
+            description = "BJ 6I5bB46dgEihH8gEa8Cj69dhhC0 1d8eiDFCJj2eeH-C   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "10";
+    expect reply.transactionTypeRow.description == "BJ 6I5bB46dgEihH8gEa8Cj69dhhC0 1d8eiDFCJj2eeH-C   ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "10".description == "BJ 6I5bB46dgEihH8gEa8Cj69dhhC0 1d8eiDFCJj2eeH-C   ";
+    request {
+        typeChangeRequest = {
+            action = "Comment";
+            code = "04";
+            description = "73b4J9i9B0gfeaC1bABaH-GjcG32061Cc0Cg3C0-hhAjE-hI42";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "Ignored";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "03";
+            description = "f3 gbi i6ag                                       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.transactionTypeRow.description == "Seed type 03";
+    expect reply.transactionTypeCategorys.size == 1;
+    expect reply.transactionTypeCategorys[0].typeCode == "03";
+    expect reply.transactionTypeCategorys[0].categoryCode == "0001";
+    expect reply.transactionTypeCategorys[0].description == "Seed category 03/1";
+    expect reply.typeChangeResult.outcome == "HasCategories";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "09";
+            description = "3GJ0F3h3iCCd f6If8g-2BIh7F                        ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "09";
+    expect reply.transactionTypeRow.description == "Seed type 09";
+    expect reply.transactionTypeCategorys.size == 2;
+    expect reply.transactionTypeCategorys[0].typeCode == "09";
+    expect reply.transactionTypeCategorys[0].categoryCode == "0001";
+    expect reply.transactionTypeCategorys[0].description == "Seed category 09/1";
+    expect reply.transactionTypeCategorys[1].typeCode == "09";
+    expect reply.transactionTypeCategorys[1].categoryCode == "0002";
+    expect reply.transactionTypeCategorys[1].description == "Seed category 09/2";
+    expect reply.typeChangeResult.outcome == "HasCategories";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "14";
+            description = "eDjh5FGB8EI98                                     ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.transactionTypeRow.description == "eDjh5FGB8EI98                                     ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "14".code == "14";
+    expect TransactionTypeRow "14".description == "eDjh5FGB8EI98                                     ";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "01";
+            description = "67jFjBaiC5432cbJBFFCEeg6G1bj180bcH22d0hcC0hG      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "01";
+    expect reply.transactionTypeRow.description == "67jFjBaiC5432cbJBFFCEeg6G1bj180bcH22d0hcC0hG      ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect TransactionTypeRow "01".description == "67jFjBaiC5432cbJBFFCEeg6G1bj180bcH22d0hcC0hG      ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "03";
+            description = "                                                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.transactionTypeRow.description == "Seed type 03";
+    expect reply.typeChangeResult.outcome == "AlreadyExists";
+    expect reply.typeChangeJob.returnCode == 4;
+}
+
+test "generated_048" scenario applyTypeChange {
+    given TransactionTypeRow "05" {
+        code = "05";
+        description = "Seed type 05";
+    };
+    given TransactionTypeRow "06" {
+        code = "06";
+        description = "Seed type 06";
+    };
+    given TransactionTypeRow "07" {
+        code = "07";
+        description = "Seed type 07";
+    };
+    given TransactionTypeRow "08" {
+        code = "08";
+        description = "Seed type 08";
+    };
+    given TransactionTypeRow "09" {
+        code = "09";
+        description = "Seed type 09";
+    };
+    given TransactionTypeRow "11" {
+        code = "11";
+        description = "Seed type 11";
+    };
+    given TransactionTypeCategory "spp-composite:MDU.MDAwMQ" {
+        typeCode = "05";
+        categoryCode = "0001";
+        description = "Seed category 05/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDY.MDAwMQ" {
+        typeCode = "06";
+        categoryCode = "0001";
+        description = "Seed category 06/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDY.MDAwMg" {
+        typeCode = "06";
+        categoryCode = "0002";
+        description = "Seed category 06/2";
+    };
+    given TransactionTypeCategory "spp-composite:MDg.MDAwMQ" {
+        typeCode = "08";
+        categoryCode = "0001";
+        description = "Seed category 08/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDg.MDAwMg" {
+        typeCode = "08";
+        categoryCode = "0002";
+        description = "Seed category 08/2";
+    };
+    given TransactionTypeCategory "spp-composite:MTE.MDAwMQ" {
+        typeCode = "11";
+        categoryCode = "0001";
+        description = "Seed category 11/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "03";
+            description = "ja2iJ EJJ2EHbA8304EF487hf0H1                      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "12";
+            description = "20GBH74312JGb78h-J267DEGCD1HB3 -6                 ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "04";
+            description = "8-7a aCdGiFjH497eC7B720chF9-eeEIEh9jcJhj2         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "14";
+            description = "9902eEa23B7DD9gj-i94FCDj 00J-1e4DGEb98FF5jjG      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "12";
+            description = "BHBE8jDJ-abfg hEJic-1DaF                          ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "14";
+            description = "HE4bgH1b4Ge6D0jJ- 9                               ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "10";
+            description = "CgJGC 29e82EedGjD aGC61bEeD4hidJ6jiI54            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "10";
+    expect reply.transactionTypeRow.description == "CgJGC 29e82EedGjD aGC61bEeD4hidJ6jiI54            ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "10".code == "10";
+    expect TransactionTypeRow "10".description == "CgJGC 29e82EedGjD aGC61bEeD4hidJ6jiI54            ";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "08";
+            description = "7                                                 ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "08";
+    expect reply.transactionTypeRow.description == "7                                                 ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect TransactionTypeRow "08".description == "7                                                 ";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "03";
+            description = "7Aei-C1J2I5j36Egh28i0A40HaH 3f J8Dhb72J           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "11";
+            description = "6fC Abb28g728j 06g8BGj                            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "06";
+            description = "jGFFbj659 50cGhb670agH0 Idh4a413E                 ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Comment";
+            code = "12";
+            description = "JJi8J39jhJ92E9bFHGhcDaC3 1JfA                     ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "Ignored";
+}
+
+test "generated_049" scenario applyTypeChange {
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "09";
+            description = "Af                                                ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "09";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "06";
+            description = "CIcIIEi2HgejbE7hJ8bdc7CH3iGc28H7je2F -98          ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "06";
+    expect reply.transactionTypeRow.description == "CIcIIEi2HgejbE7hJ8bdc7CH3iGc28H7je2F -98          ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "06".code == "06";
+    expect TransactionTypeRow "06".description == "CIcIIEi2HgejbE7hJ8bdc7CH3iGc28H7je2F -98          ";
+    request {
+        typeChangeRequest = {
+            action = "Comment";
+            code = "01";
+            description = "35-gBH4bhAHj33g9D8G74if-fc3dgg gGj-G44jEeG7E7     ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "Ignored";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "14";
+            description = "                                                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "07";
+            description = "J0-D7CF5i6CBJ4H46D0aBGg                           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "07";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "11";
+            description = "aGfDIc49BJ f6Cg0dc0baF5a774DG7ad54j66BjJi8EIHgd6  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.typeChangeResult.outcome == "NotFound";
+}
+
+test "generated_050" scenario applyTypeChange {
+    given TransactionTypeRow "02" {
+        code = "02";
+        description = "Seed type 02";
+    };
+    given TransactionTypeRow "04" {
+        code = "04";
+        description = "Seed type 04";
+    };
+    given TransactionTypeRow "06" {
+        code = "06";
+        description = "Seed type 06";
+    };
+    given TransactionTypeRow "10" {
+        code = "10";
+        description = "Seed type 10";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Seed type 12";
+    };
+    given TransactionTypeCategory "spp-composite:MDQ.MDAwMQ" {
+        typeCode = "04";
+        categoryCode = "0001";
+        description = "Seed category 04/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDY.MDAwMQ" {
+        typeCode = "06";
+        categoryCode = "0001";
+        description = "Seed category 06/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "09";
+            description = "B-AgFiaAEDda9CJ6hBa3E8gJcI                        ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "09";
+    expect reply.transactionTypeRow.description == "B-AgFiaAEDda9CJ6hBa3E8gJcI                        ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "09".code == "09";
+    expect TransactionTypeRow "09".description == "B-AgFiaAEDda9CJ6hBa3E8gJcI                        ";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "08";
+            description = "FDGB                                              ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "08";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "10";
+            description = "bI7DFhF5J79H1ABief5                               ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "10";
+    expect reply.transactionTypeRow.description == "bI7DFhF5J79H1ABief5                               ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "10".description == "bI7DFhF5J79H1ABief5                               ";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "06";
+            description = "fhBd                                              ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "06";
+    expect reply.transactionTypeRow.description == "fhBd                                              ";
+    expect reply.typeChangeResult.outcome == "Updated";
+    expect TransactionTypeRow "06".description == "fhBd                                              ";
+}
+
+test "generated_051" scenario applyTypeChange {
+    given TransactionTypeRow "05" {
+        code = "05";
+        description = "Seed type 05";
+    };
+    given TransactionTypeRow "07" {
+        code = "07";
+        description = "Seed type 07";
+    };
+    given TransactionTypeRow "09" {
+        code = "09";
+        description = "Seed type 09";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Seed type 12";
+    };
+    given TransactionTypeCategory "spp-composite:MDU.MDAwMQ" {
+        typeCode = "05";
+        categoryCode = "0001";
+        description = "Seed category 05/1";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "06";
+            description = "f710cacdcGG03hCd428CFI89 bf                       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "12";
+            description = "-eg-9941-6-2J3AE8b6b52EEg0gj-f6ca                 ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "12";
+    expect reply.transactionTypeRow.description == "Seed type 12";
+    expect reply.typeChangeResult.outcome == "Deleted";
+    expect reply.typeChangeJob.returnCode == 0;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "10";
+            description = "615EBDJGiC31c3C2CiE-1JIg-B 39A 3CC1j-iH6a0jG      ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "01";
+            description = "4De8bHJEJ                                         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "01";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "10";
+            description = "Hch6G2hAFAEa jfFHJ2Fc26J077Eg4e9eeB HfccE6AaI F   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "10";
+    expect reply.transactionTypeRow.description == "Hch6G2hAFAEa jfFHJ2Fc26J077Eg4e9eeB HfccE6AaI F   ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "10".code == "10";
+    expect TransactionTypeRow "10".description == "Hch6G2hAFAEa jfFHJ2Fc26J077Eg4e9eeB HfccE6AaI F   ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "02";
+            description = "0gc40IGH2ge43c-JccIHJf-cc5Id-63H1HibegB jhE       ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "02";
+    expect reply.transactionTypeRow.description == "0gc40IGH2ge43c-JccIHJf-cc5Id-63H1HibegB jhE       ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "02".code == "02";
+    expect TransactionTypeRow "02".description == "0gc40IGH2ge43c-JccIHJf-cc5Id-63H1HibegB jhE       ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "14";
+            description = "GC8B2IE-3aI3d H                                   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.transactionTypeRow.description == "GC8B2IE-3aI3d H                                   ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "14".code == "14";
+    expect TransactionTypeRow "14".description == "GC8B2IE-3aI3d H                                   ";
+}
+
+test "generated_052" scenario applyTypeChange {
+    given TransactionTypeRow "02" {
+        code = "02";
+        description = "Seed type 02";
+    };
+    given TransactionTypeRow "09" {
+        code = "09";
+        description = "Seed type 09";
+    };
+    given TransactionTypeCategory "spp-composite:MDI.MDAwMQ" {
+        typeCode = "02";
+        categoryCode = "0001";
+        description = "Seed category 02/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDk.MDAwMQ" {
+        typeCode = "09";
+        categoryCode = "0001";
+        description = "Seed category 09/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDk.MDAwMg" {
+        typeCode = "09";
+        categoryCode = "0002";
+        description = "Seed category 09/2";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "07";
+            description = " 5f56CF4jhHgh1F2f9DhD                             ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "07";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "02";
+            description = "eEj216i9CIbG15IJJ9Bi 8                            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "02";
+    expect reply.transactionTypeRow.description == "Seed type 02";
+    expect reply.transactionTypeCategorys.size == 1;
+    expect reply.transactionTypeCategorys[0].typeCode == "02";
+    expect reply.transactionTypeCategorys[0].categoryCode == "0001";
+    expect reply.transactionTypeCategorys[0].description == "Seed category 02/1";
+    expect reply.typeChangeResult.outcome == "HasCategories";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "04";
+            description = "aI0JDCGc J21375f                                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "04";
+    expect reply.transactionTypeRow.description == "aI0JDCGc J21375f                                  ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "04".code == "04";
+    expect TransactionTypeRow "04".description == "aI0JDCGc J21375f                                  ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "03";
+            description = "4IdEd4                                            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "03";
+    expect reply.transactionTypeRow.description == "4IdEd4                                            ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "03".code == "03";
+    expect TransactionTypeRow "03".description == "4IdEd4                                            ";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "09";
+            description = "7 d7-c579G1h87FcBcJ1j-9H5h Dbg d                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "13";
+            description = "0GaE3CegD-ci4bae9h5551DG-cf2D-dhBG1C9gB6i6e26J2d  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "13";
+    expect reply.transactionTypeRow.description == "0GaE3CegD-ci4bae9h5551DG-cf2D-dhBG1C9gB6i6e26J2d  ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "13".code == "13";
+    expect TransactionTypeRow "13".description == "0GaE3CegD-ci4bae9h5551DG-cf2D-dhBG1C9gB6i6e26J2d  ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "10";
+            description = "Fi bdJi94af 9d74609JI-ic3b14i6Bj1B GJAFI          ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "10";
+    expect reply.transactionTypeRow.description == "Fi bdJi94af 9d74609JI-ic3b14i6Bj1B GJAFI          ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "10".code == "10";
+    expect TransactionTypeRow "10".description == "Fi bdJi94af 9d74609JI-ic3b14i6Bj1B GJAFI          ";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "09";
+            description = "GGJeD9i17Ga590jJ i67H5h                           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "09";
+    expect reply.transactionTypeRow.description == "Seed type 09";
+    expect reply.typeChangeResult.outcome == "AlreadyExists";
+    expect reply.typeChangeJob.returnCode == 4;
+}
+
+test "generated_053" scenario applyTypeChange {
+    given TransactionTypeRow "04" {
+        code = "04";
+        description = "Seed type 04";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Seed type 12";
+    };
+    given TransactionTypeCategory "spp-composite:MTI.MDAwMQ" {
+        typeCode = "12";
+        categoryCode = "0001";
+        description = "Seed category 12/1";
+    };
+    given TransactionTypeCategory "spp-composite:MTI.MDAwMg" {
+        typeCode = "12";
+        categoryCode = "0002";
+        description = "Seed category 12/2";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Comment";
+            code = "01";
+            description = "5CIcICcI9J8Fia4E                                  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "Ignored";
+}
+
+test "generated_054" scenario applyTypeChange {
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "07";
+            description = "c78Faied-Fd2BhCE3-9j28                            ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "07";
+    expect reply.transactionTypeRow.description == "c78Faied-Fd2BhCE3-9j28                            ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "07".code == "07";
+    expect TransactionTypeRow "07".description == "c78Faied-Fd2BhCE3-9j28                            ";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "14";
+            description = "I8J1cD-4eFB-6ih3H9-jDDgjf3F8 fEDCdI79             ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "13";
+            description = "hj9bd BJAbH367e962641H3BB174A5b 7iagBi dGDadjGF4  ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "13";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "11";
+            description = "JH9F1hC iAacB67G8ajD1j20GC4177iE71G459e           ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "11";
+    expect reply.transactionTypeRow.description == "JH9F1hC iAacB67G8ajD1j20GC4177iE71G459e           ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect reply.typeChangeJob.returnCode == 0;
+    expect TransactionTypeRow "11".code == "11";
+    expect TransactionTypeRow "11".description == "JH9F1hC iAacB67G8ajD1j20GC4177iE71G459e           ";
+    request {
+        typeChangeRequest = {
+            action = "Delete";
+            code = "14";
+            description = "Decdd8Ii F0cG7ai09A82CFBg                         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "14";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    expect reply.typeChangeJob.returnCode == 4;
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "03";
+            description = "95D6GGA0afeDhCEhAc                                ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "08";
+            description = "8iIcCfh18d G-c2A37B667-3hbJ9bjHEDhBiiA0IE18e9F5   ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "08";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "08";
+            description = "5HdFic3Aa                                         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+    request {
+        typeChangeRequest = {
+            action = "Update";
+            code = "08";
+            description = "0bEF669504H-i1                                    ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "08";
+    expect reply.typeChangeResult.outcome == "NotFound";
+    request {
+        typeChangeRequest = {
+            action = "Unknown";
+            code = "07";
+            description = "IaJ                                               ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 4;
+        };
+    };
+    expect accepted;
+    expect reply.typeChangeResult.outcome == "InvalidAction";
+}
+
+test "generated_055" scenario applyTypeChange {
+    given TransactionTypeRow "04" {
+        code = "04";
+        description = "Seed type 04";
+    };
+    given TransactionTypeRow "05" {
+        code = "05";
+        description = "Seed type 05";
+    };
+    given TransactionTypeRow "07" {
+        code = "07";
+        description = "Seed type 07";
+    };
+    given TransactionTypeRow "08" {
+        code = "08";
+        description = "Seed type 08";
+    };
+    given TransactionTypeRow "10" {
+        code = "10";
+        description = "Seed type 10";
+    };
+    given TransactionTypeRow "12" {
+        code = "12";
+        description = "Seed type 12";
+    };
+    given TransactionTypeCategory "spp-composite:MDQ.MDAwMQ" {
+        typeCode = "04";
+        categoryCode = "0001";
+        description = "Seed category 04/1";
+    };
+    given TransactionTypeCategory "spp-composite:MDQ.MDAwMg" {
+        typeCode = "04";
+        categoryCode = "0002";
+        description = "Seed category 04/2";
+    };
+    request {
+        typeChangeRequest = {
+            action = "Add";
+            code = "06";
+            description = "37gEAAa5I                                         ";
+        };
+        transactionTypeRow = {};
+        transactionTypeCategorys = [];
+        typeChangeResult = {};
+        typeChangeJob = {
+            returnCode = 0;
+        };
+    };
+    expect accepted;
+    expect reply.transactionTypeRow.code == "06";
+    expect reply.transactionTypeRow.description == "37gEAAa5I                                         ";
+    expect reply.typeChangeResult.outcome == "Inserted";
+    expect TransactionTypeRow "06".code == "06";
+    expect TransactionTypeRow "06".description == "37gEAAa5I                                         ";
+}

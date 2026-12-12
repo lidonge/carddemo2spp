@@ -1,0 +1,598 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "valid_dashed" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 1;
+            day = 20;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "valid_compact" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 1;
+            day = 20;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "leap_day" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2024;
+            month = 2;
+            day = 29;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "century_not_leap" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1900;
+            month = 2;
+            day = 29;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "fourth_century_leap" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2000;
+            month = 2;
+            day = 29;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "year_2100_not_leap" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2100;
+            month = 2;
+            day = 29;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "april_31" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 4;
+            day = 31;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "day_zero" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 5;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "day_32" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 1;
+            day = 32;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "month_zero" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 0;
+            day = 10;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidMonth";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2517;
+}
+
+test "month_13" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 13;
+            day = 10;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidMonth";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2517;
+}
+
+test "year_zero" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 0;
+            month = 6;
+            day = 15;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "YearZero";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2521;
+}
+
+test "year_zero_bad_month" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 0;
+            month = 13;
+            day = 15;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "YearZero";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2521;
+}
+
+test "before_gregorian" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1582;
+            month = 10;
+            day = 14;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "OutOfRange";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2513;
+}
+
+test "gregorian_start" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1582;
+            month = 10;
+            day = 15;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "year_1" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1;
+            month = 1;
+            day = 1;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "OutOfRange";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2513;
+}
+
+test "year_1600_leap" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1600;
+            month = 2;
+            day = 29;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "year_1500_pre_range" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1500;
+            month = 3;
+            day = 1;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "OutOfRange";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2513;
+}
+
+test "nonnumeric_year" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "NonNumeric";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2520;
+}
+
+test "wrong_separator" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "NonNumeric";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2520;
+}
+
+test "blank_date" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "NonNumeric";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2520;
+}
+
+test "compact_letters" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "NonNumeric";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2520;
+}
+
+test "bad_mask" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = false;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "BadMask";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2518;
+}
+
+test "blank_mask" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = false;
+            textNumeric = true;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "BadMask";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2518;
+}
+
+test "compact_with_tail" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 1;
+            day = 20;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "dashed_text_compact_mask" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "NonNumeric";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2520;
+}
+
+test "lowercase_mask" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = false;
+            textNumeric = true;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "BadMask";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2518;
+}
+
+test "day_30_february" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 2;
+            day = 30;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "december_31" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2026;
+            month = 12;
+            day = 31;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "invalid_day_before_range" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1500;
+            month = 2;
+            day = 30;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "InvalidDay";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2508;
+}
+
+test "generated_000" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = false;
+            textNumeric = false;
+            year = 0;
+            month = 0;
+            day = 0;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "BadMask";
+    expect reply.dateVerdict.severity == 3;
+    expect reply.dateVerdict.messageCode == 2518;
+}
+
+test "generated_001" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1900;
+            month = 9;
+            day = 2;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "generated_002" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1900;
+            month = 3;
+            day = 7;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "generated_003" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 2100;
+            month = 12;
+            day = 26;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}
+
+test "generated_004" scenario validateDate {
+    request {
+        dateFacts = {
+            maskSupported = true;
+            textNumeric = true;
+            year = 1900;
+            month = 12;
+            day = 23;
+        };
+        dateVerdict = {};
+    };
+    expect accepted;
+    expect reply.dateVerdict.outcome == "Valid";
+    expect reply.dateVerdict.severity == 0;
+    expect reply.dateVerdict.messageCode == 0;
+}

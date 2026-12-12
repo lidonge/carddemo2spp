@@ -1,0 +1,1076 @@
+domain carddemo;
+application cardDemo;
+datasource "carddemo.spptest.url";
+
+test "summary_without_details" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "summary_with_details" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "summaries_out_of_order" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "details_same_day" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "non_numeric_account" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "unsigned_sign_account" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "invalid_sign_account" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "negative_account" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "zero_and_maximum_accounts" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "garbage_text_fields" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "all_summaries_skipped" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "many_summaries" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_000" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_002" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_003" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_004" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_005" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_006" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_008" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "generated_009" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_010" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_011" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_012" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_013" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "generated_014" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_016" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "generated_017" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_019" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_020" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_021" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_022" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_023" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_025" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = false;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == false;
+}
+
+test "generated_026" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}
+
+test "generated_027" scenario planSummaryUnload {
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+    request {
+        unloadSummary = {
+            accountNumeric = true;
+        };
+        unloadSelection = {};
+    };
+    expect accepted;
+    expect reply.unloadSelection.exported == true;
+}

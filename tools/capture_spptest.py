@@ -9,15 +9,17 @@ from auth_cases import cases as auth_cases
 from auth_difftest import JOBS as AUTH_JOBS
 from candidate import Scenarios, candidate
 from cases import SEEDS, cases
-from difftest_db2 import browse_cases, fraud_cases, maintenance_cases
+from difftest_db2 import batch_cases, browse_cases, fraud_cases, maintenance_cases
 from authorization_fraud import candidate_fraud
 from oracle import ROOT
+from transaction_type_batch import candidate_batch
 from transaction_type_browse import candidate_browse
 from transaction_type_maintenance import candidate_maintenance
 
 DB2 = {"COPAUS2C": (fraud_cases, candidate_fraud),
        "COTRTLIC": (browse_cases, candidate_browse),
-       "COTRTUPC": (maintenance_cases, candidate_maintenance)}
+       "COTRTUPC": (maintenance_cases, candidate_maintenance),
+       "COBTUPDT": (batch_cases, candidate_batch)}
 # The Db2 report fingerprint normalizes the injected database clock.
 DATABASE_DATE = 20261205
 
@@ -45,7 +47,18 @@ def verify_batch(program, fixture, expected, scenarios):
             raise ValueError(f"{field}: expected {digest}, got {actual}")
 
 
+def verify_batch_db2(fixture, records, archived, scenarios):
+    """COBTUPDT: one archived step per case; the oracle hash covers exit, display and the final table."""
+    result = candidate_batch(scenarios, fixture, records)
+    if not records:  # nothing reached the candidate service; the seeded table is unchanged
+        result["database"] = fixture
+    if len(archived) != 1 or archived[0]["differences"] or fingerprint(result) != archived[0]["sha256"]:
+        raise ValueError(f"{archived[0][step]}: recorded Db2 result differs")
+
+
 def verify_db2(program, fixture, steps, archived, scenarios):
+    if program == "COBTUPDT":
+        return verify_batch_db2(fixture, steps, archived, scenarios)
     _, migrate = DB2[program]
     state, rows = None, fixture
     if len(steps) != len(archived):
