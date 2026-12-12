@@ -75,7 +75,7 @@ atomic calculate prepareFraudReport(FraudAuthorizationTime, FraudReportClock, Au
     long minutes = ((time - time % FraudMinutesDivisor) / FraudMinutesDivisor) % FraudTimeComponentBase;
     long seconds = ((time - time % FraudSecondsDivisor) / FraudSecondsDivisor) % FraudTimeComponentBase;
     authorizationFraudRow.authorizationKey = fraudAuthorizationTime.originalDate * FraudTimeWidth + time;
-    if (!isDate(fraudAuthorizationTime.originalDate / 10000, fraudAuthorizationTime.originalDate / 100 % 100, fraudAuthorizationTime.originalDate % 100) || hours >= FraudHoursInDay
+    if (!isDate((fraudAuthorizationTime.originalDate / 10000).floor, (fraudAuthorizationTime.originalDate / 100 % 100).floor, fraudAuthorizationTime.originalDate % 100) || hours >= FraudHoursInDay
             || minutes >= FraudMinutesOrSeconds || seconds >= FraudMinutesOrSeconds) {
         fraudReportResult.outcome = FraudReportOutcome.INVALID_TIMESTAMP;
     }
