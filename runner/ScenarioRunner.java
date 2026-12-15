@@ -4,8 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
-import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
-import com.servpp.service.runtime.GeneratedApplicationDeployment;
+import com.servpp.service.test.GeneratedApp;
 import demo.carddemo.carddemo.model.AddSecurityUserRequest;
 import demo.carddemo.carddemo.model.AuthorizeCardRequest;
 import demo.carddemo.carddemo.model.ValidateSummaryAccountRequest;
@@ -72,8 +71,8 @@ public final class ScenarioRunner {
         var mapper = new ObjectMapper();
         var datasource = new DriverManagerJdbcDataSource(
                 "org.h2.Driver", "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1", null, null);
-        var runtime = LocalGeneratedServiceRuntime.jsonSnapshots(datasource, mapper, ignored -> null);
-        GeneratedApplicationDeployment.install(runtime, "cardDemo");
+        var runtime = GeneratedApp.boot(datasource, mapper);
+        runtime.install("cardDemo");
 
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             for (String line; (line = input.readLine()) != null; ) {
@@ -162,7 +161,7 @@ public final class ScenarioRunner {
                     case "saveCardAccountUpdate" -> mapper.treeToValue(facts, SaveCardAccountUpdateRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
-                runtime.executeGeneratedService("carddemo." + scenario, request);
+                runtime.execute("carddemo." + scenario, request);
                 ObjectNode response = mapper.valueToTree(request);
                 if (scenario.equals("signOn")) {
                     response.retain("signOnResult");
