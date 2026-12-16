@@ -1,10 +1,9 @@
 package demo.carddemo;
 
+import com.servpp.service.test.GeneratedApp;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
-import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
-import com.servpp.service.runtime.GeneratedApplicationDeployment;
 import demo.carddemo.carddemo.model.CalculateCategoryInterestRequest;
 import demo.carddemo.carddemo.model.CompleteInterestGroupRequest;
 import demo.carddemo.carddemo.model.PostCardTransactionRequest;
@@ -19,8 +18,8 @@ public final class ScenarioRunner {
         var mapper = new ObjectMapper();
         var datasource = new DriverManagerJdbcDataSource(
                 "org.h2.Driver", "jdbc:h2:mem:carddemo;DB_CLOSE_DELAY=-1", null, null);
-        var runtime = LocalGeneratedServiceRuntime.jsonSnapshots(datasource, mapper, ignored -> null);
-        GeneratedApplicationDeployment.install(runtime, "cardDemo");
+        var runtime = GeneratedApp.boot(datasource, mapper);
+        runtime.install("cardDemo");
 
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             for (String line; (line = input.readLine()) != null; ) {
@@ -33,7 +32,7 @@ public final class ScenarioRunner {
                     case "completeInterestGroup" -> mapper.treeToValue(facts, CompleteInterestGroupRequest.class);
                     default -> throw new IllegalArgumentException("Unknown scenario " + scenario);
                 };
-                runtime.executeGeneratedService("carddemo." + scenario, request);
+                runtime.execute("carddemo." + scenario, request);
                 System.out.println("@RESULT " + mapper.writeValueAsString(request));
             }
         }
