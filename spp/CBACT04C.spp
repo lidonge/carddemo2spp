@@ -45,6 +45,8 @@ atomic calculate assessInterest(InterestFacts, InterestPlan) {
 Contract InterestSettlement {
     long groupTotal;
     long balanceDelta;
+    long cycleCredit;
+    long cycleDebit;
 }
 
 Role InterestClose {
@@ -64,6 +66,8 @@ Role InterestLegs {
 atomic calculate prepareInterestClose(InterestClose, InterestSettlement) {
     long accountModulus = DisplayBase * 1000;
     interestSettlement.balanceDelta = (interestClose.balance + interestSettlement.groupTotal) % accountModulus - interestClose.balance;
+    interestSettlement.cycleCredit = interestClose.cycleCredit;
+    interestSettlement.cycleDebit = interestClose.cycleDebit;
 }
 
 quantum update closeInterestCycle(InterestClose, InterestLegs, InterestSettlement) {
@@ -72,15 +76,15 @@ quantum update closeInterestCycle(InterestClose, InterestLegs, InterestSettlemen
     } else {
         interestLegs.clearing -> interestClose.balance : interestSettlement.balanceDelta;
     }
-    if (interestClose.cycleCredit < 0) {
-        interestLegs.settledCredits -> interestClose.cycleCredit : -interestClose.cycleCredit;
+    if (interestSettlement.cycleCredit < 0) {
+        interestLegs.settledCredits -> interestClose.cycleCredit : -interestSettlement.cycleCredit;
     } else {
-        interestClose.cycleCredit -> interestLegs.settledCredits : interestClose.cycleCredit;
+        interestClose.cycleCredit -> interestLegs.settledCredits : interestSettlement.cycleCredit;
     }
-    if (interestClose.cycleDebit < 0) {
-        interestLegs.settledDebits -> interestClose.cycleDebit : -interestClose.cycleDebit;
+    if (interestSettlement.cycleDebit < 0) {
+        interestLegs.settledDebits -> interestClose.cycleDebit : -interestSettlement.cycleDebit;
     } else {
-        interestClose.cycleDebit -> interestLegs.settledDebits : interestClose.cycleDebit;
+        interestClose.cycleDebit -> interestLegs.settledDebits : interestSettlement.cycleDebit;
     }
 }
 
